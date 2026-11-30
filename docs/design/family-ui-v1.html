@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f0e6">
+<title>我的家 · 家庭事项 UI V1</title>
+<style>
+:root {
+  color-scheme: light;
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #242d25;
+  background: #e7e2d6;
+  --paper: #f5f0e6;
+  --surface: #fffcf5;
+  --ink: #242d25;
+  --muted: #535c51;
+  --forest: #1d3024;
+  --leaf: #b8e98c;
+  --apricot: #f7d9bc;
+  --amber: #ffe4a4;
+  --line: #e5dfd3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #42694a; outline-offset: 3px; }
+button[hidden], [hidden] { display: none !important; }
+.app { margin: 0 auto; max-width: 480px; min-height: 100dvh; background: var(--paper); }
+main { padding: 22px 16px 20px; }
+header, .section-head, .panel-head, .week-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+header { margin-bottom: 16px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 25px; font-weight: 750; }
+h2 { font-size: 19px; }
+.home-add { min-height: 44px; padding: 0 12px; background: var(--leaf); border: 1px solid #a3d577; border-radius: 13px; font-weight: 700; font-size: 14px; flex: none; }
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 170px;
+  display: grid;
+  align-content: space-between;
+  gap: 14px;
+  background: var(--forest);
+  color: #fafff5;
+  padding: 18px;
+  border-radius: 24px;
+}
+.hero::before, .hero::after { content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%; }
+.hero::before { inset: -76px -93px auto auto; width: 255px; height: 255px; background: repeating-radial-gradient(circle at center,#b8e98c44 0 1px, transparent 1px 13px); }
+.hero::after { width: 100px; height: 100px; top: 14px; right: 16px; background: radial-gradient(circle at 36% 35%, #e4f9b9, #a6da7f 58%, #638a4e); box-shadow: 0 0 30px #b8e98c28; }
+.hero-date { font-size: 13px; color: #e3eedb; }
+.hero-count { display: flex; align-items: baseline; gap: 8px; font-size: 15px; }
+.hero-count strong { font-size: 55px; line-height: 1; letter-spacing: -.06em; color: #e7ffd3; font-variant-numeric: tabular-nums; }
+.hero-next { width: fit-content; max-width: 100%; font-size: 13px; border-radius: 10px; background: #2c4433; padding: 8px 10px; overflow-wrap: anywhere; }
+section { margin-top: 20px; }
+.section-head { margin-bottom: 8px; }
+.total { color: var(--muted); font-size: 13px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.row { width: 100%; min-height: 60px; display: flex; align-items: center; text-align: left; gap: 10px; border: 0; background: transparent; padding: 8px 10px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row:hover { background: #f7f4ea; }
+.row-main { min-width: 0; flex: 1; }
+.row-title { display: block; font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.row-meta { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+.badge { display: inline-block; padding: 4px 7px; border-radius: 7px; background: #e6ede2; color: #354b3a; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.badge.confirm { background: var(--amber); color: #69450a; }
+.badge.handoff { background: var(--apricot); color: #723c20; }
+.badge.done { background: #d4eac5; color: #31502d; }
+.row-arrow { color: var(--muted); font-size: 20px; }
+.agenda { padding: 12px; background: #fae5d0; border-color: #ead0b6; }
+.week-head { margin-bottom: 8px; }
+.week-label { font-size: 12px; font-weight: 600; color: #654d3d; }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 3px; margin-bottom: 10px; }
+.day { min-width: 0; min-height: 46px; border: 0; border-radius: 9px; background: transparent; padding: 4px 0; font-variant-numeric: tabular-nums; }
+.day span { display: block; font-size: 11px; }
+.day strong { font-size: 14px; }
+.day[aria-pressed="true"] { background: var(--forest); color: white; }
+.time { flex: 0 0 36px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.empty { padding: 12px 10px; font-size: 13px; color: var(--muted); }
+.dialog { background: var(--paper); border: 0; padding: 16px; border-radius: 20px; width: min(448px, calc(100% - 24px)); max-height: 90dvh; color: var(--ink); }
+.dialog::backdrop { background: #1d302477; }
+.panel-head { align-items: start; margin-bottom: 10px; }
+.panel-head h2 { overflow-wrap: anywhere; }
+.close { border: 0; border-radius: 50%; width: 44px; height: 44px; flex: none; background: #e5eadf; font-size: 23px; }
+.detail-meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.panel-action { display: block; min-height: 44px; width: 100%; border: 0; border-radius: 10px; background: var(--forest); color: white; font-weight: 700; margin-top: 12px; }
+.list-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.list-title h3 { font-size: 16px; }
+.check { display: flex; align-items: center; min-height: 44px; gap: 8px; padding-inline: 8px; overflow-wrap: anywhere; }
+.check input { accent-color: #446044; width: 17px; height: 17px; flex: none; }
+form label { display: block; font-size: 13px; margin-top: 10px; }
+form input:not([type="checkbox"]), form select { display: block; width: 100%; min-height: 44px; margin-top: 4px; border: 1px solid #d7d5cb; border-radius: 9px; padding: 8px; background: white; color: var(--ink); }
+.add-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 8px; }
+.add-row input { margin: 0 !important; }
+.add-row button { border: 0; border-radius: 9px; padding: 0 10px; background: var(--leaf); }
+@media (min-width: 520px) { body { padding: 24px 0; } .app { min-height: calc(100dvh - 48px); border-radius: 28px; box-shadow: 0 18px 56px #34372523; } main { padding-inline: 22px; } }
+@media (max-width: 340px) { .row { gap: 6px; } .hero::after { right: 12px; width: 87px; height: 87px; } }
+
+.app { display:flex; flex-direction:column; }
+.app main { flex:1; }
+.tabs { position:sticky; bottom:0; z-index:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin-top:auto; padding:8px 12px max(8px,env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--surface); }
+.tab { display:grid; justify-items:center; align-content:center; gap:2px; min-height:54px; padding:2px 0; border:0; border-radius:11px; background:transparent; color:var(--muted); font-size:12px; font-weight:650; line-height:1.25; }
+.tab-icon { display:grid; width:44px; height:28px; place-items:center; border-radius:9px; }
+.tab-icon img { grid-area:1 / 1; display:block; width:24px; height:24px; }
+.tab-icon .icon-selected,.tab[aria-current="page"] .icon-default { visibility:hidden; }
+.tab[aria-current="page"] .icon-selected { visibility:visible; }
+.tab[aria-current="page"] .tab-icon { background:#d8f5bf; }
+.tab[aria-current="page"] { color:var(--forest); font-weight:750; }
+.secondary { min-height:44px; padding:0 12px; border:1px solid #cfd6c9; border-radius:10px; background:var(--surface); color:var(--forest); font-size:13px; font-weight:650; }
+.secondary:disabled { background:#ede9e0; border-color:#ded9d0; color:#66685f; cursor:default; }
+.toolbar { display:flex; gap:8px; justify-content:space-between; align-items:center; margin:8px 0 12px; flex-wrap:wrap; }
+.account { padding:14px; background:#eadfcf; }
+.account p { font-size:13px; color:var(--muted); margin-top:6px; }
+.account .secondary { margin-top:12px; }
+.family-option[aria-pressed="true"] { background:#e4eddb; }
+.share-heading { padding:16px; background:var(--forest); color:white; }
+.share-heading small { color:#d8eed0; }
+.share-heading h3 { margin:4px 0; font-size:22px; }
+.poster-row { padding:10px 12px; display:grid; grid-template-columns:40px minmax(0,1fr); gap:8px; font-size:13px; }
+.poster-row + .poster-row { border-top:1px solid var(--line); }
+.poster-row .badge { margin-top:6px; }
+.poster-foot { padding:10px 12px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); }
+.detail-meta { line-height:1.65; }
+
+.menu { margin-top:12px; }
+.menu .row { justify-content:space-between; padding-inline:12px; font-weight:650; }
+.menu-detail { color:var(--muted); font-size:13px; font-weight:400; }
+.panel-copy { font-size:14px; line-height:1.6; color:var(--muted); margin-bottom:12px; }
+.panel-menu { display:grid; gap:8px; }
+.panel-menu .secondary { text-align:left; }
+.profile-mark { width:44px; height:44px; border-radius:50%; background:var(--leaf); color:var(--forest); display:grid; place-items:center; font-weight:750; }
+.invite-code { font:700 30px/1.3 ui-monospace,monospace; letter-spacing:4px; text-align:center; padding:16px 8px; border-radius:14px; background:var(--apricot); }
+.actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.actions .secondary { flex:1 0 auto; }
+.danger { color:#873a34; border-color:#e6c5bd; }
+.state-card { padding:16px; border-radius:14px; background:#f7e5cb; }
+.state-card strong { display:block; margin-bottom:6px; }
+.state-card p { color:#655243; font-size:13px; line-height:1.6; }
+.events { margin:14px 0 0; border-top:1px solid var(--line); padding-top:10px; }
+.events summary { min-height:44px; display:list-item; padding:10px 0; font-weight:650; cursor:pointer; }
+.events ul { padding-left:18px; margin:4px 0; color:var(--muted); font-size:13px; line-height:1.65; }
+dialog form .error-copy { color:#873a34; margin:8px 0 0; }
+</style>
+</head>
+<body>
+<div class="app">
+<main>
+  <header><h1 id="page-title">我的家</h1><button class="home-add" id="open-add" type="button">＋ 添加事项</button></header>
+  <div id="home-screen">
+  <div class="hero">
+    <p class="hero-date">11 月 30 日 · 星期一</p>
+    <p class="hero-count"><strong id="today-count">03</strong>今日安排</p>
+    <p class="hero-next" id="today-next">下一项　16:30 · 接孩子放学</p>
+  </div>
+  <section aria-labelledby="pending-heading">
+    <div class="section-head"><h2 id="pending-heading">我的待处理</h2><span class="total" id="pending-count"></span></div>
+    <div class="card" id="pending-list"></div>
+  </section>
+  </div>
+  <section id="calendar-screen" aria-labelledby="agenda-heading">
+    <div class="section-head"><h2 id="agenda-heading">家庭日历</h2></div>
+    <div class="card agenda">
+      <div class="week-head"><span class="week-label" id="week-label"></span><span class="week-label" id="day-count"></span></div>
+      <div class="week" id="week" aria-label="未来七天"></div>
+      <div class="card" id="agenda-list"></div>
+      <div class="toolbar"><button class="secondary" id="back-today" type="button">回到今天</button><button class="secondary" id="open-share" type="button">分享图片</button></div>
+    </div>
+  </section>
+  <section id="profile-screen" aria-labelledby="profile-title" hidden>
+    <div class="section-head"><h2 id="profile-title">家庭管理</h2></div>
+    <div class="account card"><h3 id="family-name"></h3><p id="family-role"></p><button class="secondary" id="open-families" type="button">切换家庭 ›</button></div>
+    <div class="card menu" id="profile-menu">
+      <button class="row" type="button" data-panel="profile"><span>编辑个人资料</span><span class="menu-detail" id="profile-nickname"></span></button>
+      <button class="row" type="button" data-panel="members"><span>家庭成员</span><span class="menu-detail" id="member-count"></span></button>
+      <button class="row" type="button" data-panel="invite"><span>邀请家人</span><span class="menu-detail" aria-hidden="true">›</span></button>
+      <button class="row" type="button" data-panel="settings"><span>家庭设置</span><span class="menu-detail" aria-hidden="true">›</span></button>
+      <button class="row" type="button" data-panel="welcome"><span>创建或加入家庭</span><span class="menu-detail" aria-hidden="true">›</span></button>
+      <button class="row" type="button" data-panel="states"><span>预览加载与异常状态</span><span class="menu-detail" aria-hidden="true">›</span></button>
+    </div>
+  </section>
+</main>
+<nav class="tabs" aria-label="主导航">
+  <button type="button" class="tab" data-screen="home" aria-current="page">
+    <span class="tab-icon" aria-hidden="true"><img class="icon-default" src="icons/tabbar-v1/home.png" alt="" width="24" height="24"><img class="icon-selected" src="icons/tabbar-v1/home-selected.png" alt="" width="24" height="24"></span>
+    <span>首页</span>
+  </button>
+  <button type="button" class="tab" data-screen="calendar">
+    <span class="tab-icon" aria-hidden="true"><img class="icon-default" src="icons/tabbar-v1/calendar.png" alt="" width="24" height="24"><img class="icon-selected" src="icons/tabbar-v1/calendar-selected.png" alt="" width="24" height="24"></span>
+    <span>日历</span>
+  </button>
+  <button type="button" class="tab" data-screen="profile">
+    <span class="tab-icon" aria-hidden="true"><img class="icon-default" src="icons/tabbar-v1/profile.png" alt="" width="24" height="24"><img class="icon-selected" src="icons/tabbar-v1/profile-selected.png" alt="" width="24" height="24"></span>
+    <span>我的</span>
+  </button>
+</nav>
+</div>
+<dialog class="dialog" id="detail" aria-labelledby="detail-title">
+  <div class="panel-head"><h2 id="detail-title">事项详情</h2><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div>
+  <p class="detail-meta" id="detail-meta"></p>
+  <div id="detail-content"></div>
+</dialog>
+<dialog class="dialog" id="add" aria-labelledby="add-title">
+  <div class="panel-head"><h2 id="add-title">添加事项</h2><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div>
+  <form id="add-form">
+    <label>事项<input name="title" maxlength="30" required placeholder="例如：给家人订蛋糕"></label>
+    <label>日期<select name="date"></select></label>
+    <label>开始时间（选填）<input name="time" type="time"></label>
+    <details><summary class="panel-copy">更多信息</summary><label>结束时间（选填）<input name="timeEnd" type="time"></label><label>备注（选填）<input name="note" maxlength="200"></label></details>
+    <label>地点（选填）<input name="place" maxlength="50" placeholder="例如：社区超市"></label>
+    <label>负责人（选填）<select name="owner" id="owner"></select></label>
+    <label><input type="checkbox" name="confirmation"> 需要负责人确认</label>
+    <p class="detail-meta error-copy" id="form-error" role="alert" hidden></p>
+    <button class="panel-action">保存事项</button>
+  </form>
+</dialog>
+<dialog class="dialog" id="share" aria-labelledby="share-title">
+  <div class="panel-head"><h2 id="share-title">分享图片</h2><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div>
+  <div class="card" id="poster"></div>
+  <button class="panel-action" id="download-poster" type="button">下载图片</button>
+  <div class="actions"><button class="secondary" id="open-visitor" type="button">预览只读分享</button></div>
+</dialog>
+<dialog class="dialog" id="visitor" aria-labelledby="visitor-title">
+  <div class="panel-head"><h2 id="visitor-title">家庭安排</h2><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div>
+  <p class="panel-copy">家人分享给你的当天安排</p>
+  <div class="card" id="visitor-content"></div>
+</dialog>
+<dialog class="dialog" id="families" aria-labelledby="families-title">
+  <div class="panel-head"><h2 id="families-title">切换家庭</h2><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div>
+  <div class="card" id="family-options"></div>
+  <div class="actions"><button class="secondary" type="button" data-family-entry="create">创建家庭</button><button class="secondary" type="button" data-family-entry="join">加入家庭</button></div>
+</dialog>
+<dialog class="dialog" id="manage" aria-labelledby="manage-title">
+  <div class="panel-head"><h2 id="manage-title"></h2><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div>
+  <div id="manage-content"></div>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const dates = ['11月30日','12月1日','12月2日','12月3日','12月4日','12月5日','12月6日'];
+const weekdays = ['一','二','三','四','五','六','日'];
+const states = { confirm:'等我确认', handoff:'邀请我接任', owned:'我负责且未完成' };
+const firstFamilyItems = [
+  { id:1, day:0, time:'', title:'周末采购', place:'社区超市', owner:'我', pending:'owned', list:[['牛奶',true],['鸡蛋',true],['纸巾',false]] },
+  { id:2, day:0, time:'16:30', title:'接孩子放学', place:'学校南门', owner:'我', pending:'confirm' },
+  { id:3, day:0, time:'18:30', title:'家庭聚餐', place:'外婆家', owner:'爸爸' },
+  { id:4, day:2, time:'19:00', title:'预订聚餐餐厅', owner:'妈妈', pending:'handoff' }
+];
+const familyList = [
+  { name:'我的家', role:'管理员', members:['我','爸爸','妈妈'], items:firstFamilyItems },
+  { name:'爷爷奶奶家', role:'成员', members:['我','爷爷','奶奶'], items:[
+    { id:8, day:0, time:'17:00', title:'给奶奶送水果', place:'奶奶家', owner:'我', pending:'owned' }
+  ] }
+];
+familyList[0].code = 'FAM826';
+familyList[1].code = 'HOME26';
+let currentFamily = familyList[0];
+let nickname = '小林';
+let editingItem = null;
+let nextInvite = 1;
+let activeScreen = 'home';
+let selectedDay = 0;
+let nextId = 9;
+function make(tag, css, text) {
+  const element = document.createElement(tag);
+  if (css) element.className = css;
+  if (text) element.textContent = text;
+  return element;
+}
+function row(item, pending) {
+  const button = make('button','row');
+  button.type = 'button';
+  if (!pending) button.append(make('span','time',item.time || '当天'));
+  const main = make('span','row-main');
+  main.append(make('strong','row-title',item.title),make('span','row-meta',pending ? dates[item.day] + ' · ' + (item.time || '当天') : item.owner || '未指定负责人'));
+  const state = item.cancelled ? '已取消' : item.done ? '已完成' : '待处理';
+  button.append(main,make('span','badge ' + (pending ? item.pending : item.done && !item.cancelled ? 'done' : ''),pending ? states[item.pending] : state));
+  const arrow = make('span','row-arrow','›');
+  arrow.setAttribute('aria-hidden','true');
+  button.append(arrow);
+  button.addEventListener('click',()=>openDetail(item));
+  return button;
+}
+function render() {
+  const items = currentFamily.items;
+  const today = items.filter(item=>item.day === 0);
+  const next = today.filter(item=>!item.done && !item.cancelled && item.time).sort((a,b)=>a.time.localeCompare(b.time))[0];
+  $('today-count').textContent = String(today.length).padStart(2,'0');
+  $('today-next').textContent = next ? '下一项　' + next.time + ' · ' + next.title : '今天暂无定时待办';
+  const pending = items.filter(item=>item.pending && !item.done && !item.cancelled).sort((a,b)=>Object.keys(states).indexOf(a.pending)-Object.keys(states).indexOf(b.pending));
+  $('pending-count').textContent = pending.length + ' 项';
+  $('pending-list').replaceChildren(...(pending.length ? pending.map(item=>row(item,true)) : [make('p','empty','暂无需要你处理的事项')]));
+  $('week-label').textContent = dates[selectedDay] + ' · 星期' + weekdays[selectedDay];
+  for (const [index,button] of [...$('week').children].entries()) button.setAttribute('aria-pressed',String(index === selectedDay));
+  const agenda = items.filter(item=>item.day === selectedDay).sort((a,b)=>a.time.localeCompare(b.time));
+  $('day-count').textContent = agenda.length + ' 条安排';
+  $('open-share').disabled = !agenda.length;
+  $('page-title').textContent = {home:currentFamily.name,calendar:'家庭事项',profile:'我的'}[activeScreen];
+  $('family-name').textContent = currentFamily.name;
+  const hasFamily = familyList.includes(currentFamily);
+  $('family-role').textContent = hasFamily ? currentFamily.role + ' · ' + currentFamily.members.length + ' 位家人' : '还没有加入家庭';
+  $('open-families').disabled = !familyList.length;
+  for (const button of $('profile-menu').querySelectorAll('[data-panel]')) {
+    button.hidden = !hasFamily && !['welcome','states','profile'].includes(button.dataset.panel);
+  }
+  $('profile-nickname').textContent = nickname + ' ›';
+  $('member-count').textContent = currentFamily.members.length + ' 人 ›';
+  $('agenda-list').replaceChildren(...(agenda.length ? agenda.map(item=>row(item,false)) : [make('p','empty','这一天还没有安排')]));
+}
+function openDetail(item) {
+  $('detail-title').textContent = item.title;
+  $('detail-meta').textContent = [
+    dates[item.day],item.time ? item.time + (item.timeEnd ? '—' + item.timeEnd : '') : '当天',item.place,item.owner || '未指定负责人',
+    item.confirmed ? '已确认负责' : '',item.done ? '已完成' : item.cancelled ? '已取消' : '待处理'
+  ].filter(Boolean).join(' · ');
+  const content = $('detail-content');
+  content.replaceChildren();
+  if (item.note) content.append(make('p','panel-copy',item.note));
+  if (item.list) {
+    const heading = make('div','list-title');
+    const count = make('span','badge done');
+    heading.append(make('h3','','清单'),count);
+    const list = make('div','card');
+    const refreshCount = ()=>{ count.textContent = '已完成 ' + item.list.filter(entry=>entry[1]).length + '/' + item.list.length; };
+    const appendEntry = entry=>{
+      const label = make('label','check');
+      const input = make('input');
+      input.type = 'checkbox';
+      input.checked = entry[1];
+      input.addEventListener('change',()=>{ entry[1] = input.checked; record(item,(input.checked ? '勾选了「' : '取消勾选「') + entry[0] + '」'); refreshCount(); fillHistory(); });
+      label.append(input,make('span','',entry[0]));
+      list.append(label);
+    };
+    item.list.forEach(appendEntry);
+    refreshCount();
+    const form = make('form','add-row');
+    const input = make('input');
+    input.placeholder = '添加子项';
+    input.maxLength = 30;
+    input.required = true;
+    input.setAttribute('aria-label','子项名称');
+    form.append(input,make('button','','添加'));
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      const title = input.value.trim();
+      if (!title) return;
+      const entry = [title,false];
+      item.list.push(entry);
+      record(item,'添加了子项「' + title + '」');
+      fillHistory();
+      appendEntry(entry);
+      refreshCount();
+      form.reset();
+    });
+    content.append(heading,list,form);
+  }
+  if (item.pending && !item.done && !item.cancelled) {
+    const action = make('button','panel-action',item.pending === 'confirm' ? '确认负责' : item.pending === 'handoff' ? '确认接任' : '标记已完成');
+    action.type = 'button';
+    action.addEventListener('click',()=>{
+      if (item.pending === 'owned') {
+        item.done = true;
+        record(item,'标记事项已完成');
+      } else {
+        record(item,item.pending === 'handoff' ? '确认接任' : '确认负责');
+        item.pending = 'owned'; item.owner = '我'; item.confirmed = true;
+      }
+      render();
+      openDetail(item);
+    });
+    content.append(action);
+  }
+  if (currentFamily.role === '管理员' || item.createdByMe) {
+    const actions = make('div','actions');
+    actions.append(control('编辑事项',()=>{
+      $('detail').close();
+      openForm(item);
+    }));
+    actions.append(control(item.cancelled || item.done ? '恢复待处理' : '取消事项',()=>{
+      const restore = item.cancelled || item.done;
+      if (!restore && !window.confirm('取消这件事项？')) return;
+      item.cancelled = !restore;
+      item.done = false;
+      record(item,restore ? '恢复待处理' : '取消事项');
+      render();
+      openDetail(item);
+    }));
+    content.append(actions);
+  }
+  const history = make('details','events');
+  const historyList = make('ul');
+  function fillHistory() {
+    historyList.replaceChildren(...(item.events || ['新增事项']).map(event=>make('li','',event)));
+  }
+  fillHistory();
+  history.append(make('summary','','变更记录'),historyList);
+  content.append(history);
+  if (!$('detail').open) $('detail').showModal();
+}
+for (const [index,date] of dates.entries()) {
+  const day = make('button','day');
+  day.type = 'button';
+  day.setAttribute('aria-label',date + ' 星期' + weekdays[index]);
+  day.append(make('span','',weekdays[index]),make('strong','',date.split('月')[1].slice(0,-1)));
+  day.addEventListener('click',()=>{ selectedDay = index; render(); });
+  $('week').append(day);
+  const option = make('option','',date);
+  option.value = index;
+  $('add-form').elements.date.append(option);
+}
+function openForm(item = null) {
+  editingItem = item;
+  const form = $('add-form');
+  form.reset();
+  $('add-title').textContent = item ? '编辑事项' : '添加事项';
+  form.elements.date.value = item ? item.day : selectedDay;
+  $('form-error').hidden = true;
+  $('owner').replaceChildren(...['暂不指定',...currentFamily.members].map((owner,index)=>{
+    const option = make('option','',owner);
+    option.value = index ? owner : '';
+    return option;
+  }));
+  if (item) {
+    for (const field of ['title','time','timeEnd','place','note','owner']) form.elements[field].value = item[field] || '';
+    form.elements.confirmation.checked = Boolean(item.requiresConfirmation || item.confirmed || item.pending === 'confirm');
+  }
+  $('add').showModal();
+}
+$('open-add').addEventListener('click',()=>openForm());
+$('add-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const { title,date,time,timeEnd,place,note,owner,confirmation } = event.currentTarget.elements;
+  if (!title.value.trim()) return;
+  if (confirmation.checked && !owner.value) {
+    $('form-error').textContent = '开启负责人确认时，请先选择负责人。';
+    $('form-error').hidden = false;
+    return;
+  }
+  if (timeEnd.value && (!time.value || timeEnd.value <= time.value)) {
+    $('form-error').textContent = '结束时间需要晚于开始时间。';
+    $('form-error').hidden = false;
+    return;
+  }
+  selectedDay = Number(date.value);
+  const confirmed = Boolean(editingItem?.confirmed && editingItem.owner === owner.value);
+  const fields = {
+    day:selectedDay,time:time.value,timeEnd:timeEnd.value,title:title.value.trim(),place:place.value.trim(),note:note.value.trim(),
+    owner:owner.value,requiresConfirmation:confirmation.checked,confirmed:confirmed && confirmation.checked,
+    pending:owner.value === '我' ? (confirmation.checked && !confirmed ? 'confirm' : 'owned') : '',
+  };
+  if (editingItem) {
+    Object.assign(editingItem,fields);
+    record(editingItem,'编辑事项');
+  } else {
+    currentFamily.items.push({id:nextId++,createdByMe:true,...fields});
+  }
+  $('add').close();
+  showScreen('calendar');
+  $('agenda-heading').scrollIntoView({block:'nearest'});
+});
+
+function showScreen(screen) {
+  activeScreen = screen;
+  $('home-screen').hidden = screen !== 'home';
+  $('calendar-screen').hidden = screen === 'profile';
+  $('profile-screen').hidden = screen !== 'profile';
+  $('open-add').hidden = screen === 'profile' || !familyList.length;
+  for (const tab of document.querySelectorAll('.tab')) {
+    if (tab.dataset.screen === screen) tab.setAttribute('aria-current','page');
+    else tab.removeAttribute('aria-current');
+  }
+  render();
+  window.scrollTo(0,0);
+}
+for (const tab of document.querySelectorAll('.tab')) tab.addEventListener('click',()=>showScreen(tab.dataset.screen));
+$('back-today').addEventListener('click',()=>{ selectedDay = 0; render(); });
+$('open-families').addEventListener('click',()=>{
+  $('family-options').replaceChildren(...familyList.map(family=>{
+    const button = make('button','row family-option');
+    button.type = 'button';
+    button.setAttribute('aria-pressed',String(currentFamily === family));
+    button.append(make('strong','row-main',family.name),make('span','badge',family.role));
+    if (currentFamily === family) button.append(make('span','row-arrow','✓'));
+    button.addEventListener('click',()=>{
+      currentFamily = family;
+      selectedDay = 0;
+      $('families').close();
+      render();
+    });
+    return button;
+  }));
+  $('families').showModal();
+});
+for (const button of $('families').querySelectorAll('[data-family-entry]')) {
+  button.addEventListener('click',()=>{
+    $('families').close();
+    openPanel(button.dataset.familyEntry);
+  });
+}
+function selectedItems() {
+  return currentFamily.items.filter(item=>item.day === selectedDay).sort((a,b)=>a.time.localeCompare(b.time));
+}
+$('open-share').addEventListener('click',()=>{
+  const items = selectedItems();
+  if (!items.length) return;
+  const heading = make('div','share-heading');
+  heading.append(make('small','',currentFamily.name),make('h3','','家庭安排'),make('p','',dates[selectedDay]));
+  const rows = items.map(item=>{
+    const row = make('div','poster-row');
+    const detail = make('div','row-main');
+    detail.append(make('strong','row-title',item.title),make('span','row-meta',[item.place,item.owner].filter(Boolean).join(' · ') || '未指定负责人'),
+      make('span','badge '+(item.cancelled ? '' : item.done ? 'done' : 'confirm'),item.cancelled ? '已取消' : item.done ? '已完成' : '待处理'));
+    row.append(make('span','time',item.time || '当天'),detail);
+    return row;
+  });
+  $('poster').replaceChildren(heading,...rows,make('p','poster-foot','仅发给家人 · 安排变更后请重新生成'));
+  $('share').showModal();
+});
+$('open-visitor').addEventListener('click',()=>{
+  $('visitor-content').replaceChildren(...Array.from($('poster').children,child=>child.cloneNode(true)));
+  $('share').close();
+  $('visitor').showModal();
+});
+$('download-poster').addEventListener('click',()=>{
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const items = selectedItems();
+  canvas.width = 720;
+  canvas.height = 250 + items.length * 128;
+  ctx.fillStyle = '#fffcf5';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#1d3024';
+  ctx.fillRect(0,0,canvas.width,184);
+  const write = (value,x,y,size,color,width=620)=>{
+    ctx.font = size + 'px system-ui, sans-serif';
+    ctx.fillStyle = color;
+    ctx.fillText(value,x,y,width);
+  };
+  write(currentFamily.name,36,58,28,'#d8eed0');
+  write('家庭安排',36,110,44,'#ffffff');
+  write(dates[selectedDay],36,156,26,'#d8eed0');
+  items.forEach((item,index)=>{
+    const y = 225 + index * 128;
+    write(item.time || '当天',36,y,24,'#354b3a',80);
+    write(item.title,132,y,30,'#242d25',550);
+    write([item.place,item.owner,item.cancelled ? '已取消' : item.done ? '已完成' : '待处理'].filter(Boolean).join(' · '),132,y+43,24,'#535c51',550);
+  });
+  write('仅发给家人 · 安排变更后请重新生成',36,canvas.height-24,24,'#535c51');
+  const link = make('a');
+  link.href = canvas.toDataURL('image/png');
+  link.download = '家庭安排-' + dates[selectedDay] + '.png';
+  link.click();
+});
+
+
+function record(item, action) {
+  (item.events ||= ['新增事项']).unshift('我 · ' + action);
+}
+function control(label,onClick,css = 'secondary') {
+  const button = make('button',css,label);
+  button.type = 'button';
+  button.addEventListener('click',onClick);
+  return button;
+}
+function makeForm(label,{value='',max=24,placeholder=''}={},submit) {
+  const form = make('form');
+  const field = make('label','',label);
+  const input = make('input');
+  input.required = true;
+  input.maxLength = max;
+  input.value = value;
+  input.placeholder = placeholder;
+  field.append(input);
+  const error = make('p','error-copy panel-copy');
+  error.setAttribute('role','alert');
+  error.hidden = true;
+  form.append(field,error,make('button','panel-action','保存'));
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const message = input.value.trim() ? submit(input.value.trim()) : '请输入有效内容。';
+    error.hidden = !message;
+    error.textContent = message || '';
+  });
+  return form;
+}
+function finishPanel() {
+  $('manage').close();
+  render();
+}
+function openPanel(panel) {
+  const names = {welcome:'欢迎回家',create:'创建家庭',join:'加入家庭',profile:'编辑我的资料',members:'家庭成员',invite:'邀请家人',settings:'家庭设置',rename:'修改家庭名称',transfer:'移交管理员',states:'加载与异常状态'};
+  $('manage-title').textContent = names[panel];
+  const content = $('manage-content');
+  content.replaceChildren();
+  const admin = currentFamily.role === '管理员';
+  const hint = message=>content.append(make('p','panel-copy',message));
+  const menu = make('div','panel-menu');
+  const open = (label,target)=>control(label,()=>openPanel(target));
+  if (panel === 'welcome') {
+    hint('先建一个家，或加入家人已建好的家。');
+    menu.append(open('＋ 创建家庭','create'),open('加入家庭','join'));
+  } else if (panel === 'create') {
+    hint('创建后，你将成为这个家庭的管理员。');
+    content.append(makeForm('家庭名称',{max:20,placeholder:'例如：周末之家'},name=>{
+      currentFamily = {name,role:'管理员',members:['我'],items:[],code:'FAM' + String(nextInvite++).padStart(3,'0')};
+      familyList.push(currentFamily);
+      selectedDay = 0;
+      finishPanel();
+      showScreen('home');
+    }));
+  } else if (panel === 'join') {
+    hint('请输入家人给你的 6 位邀请码。预览示例可用 DEMO26。');
+    content.append(makeForm('邀请码',{max:6},code=>{
+      const normalized = code.toUpperCase();
+      let joined = familyList.find(family=>family.code === normalized);
+      if (!joined && normalized !== 'DEMO26') return '邀请码无效，请核对后重试。';
+      if (!joined) {
+        joined = {name:'家人共享之家',role:'成员',members:['我','小满'],items:[],code:'DEMO26'};
+        familyList.push(joined);
+      }
+      currentFamily = joined;
+      selectedDay = 0;
+      finishPanel();
+      showScreen('home');
+    }));
+  } else if (panel === 'profile') {
+    content.append(make('div','profile-mark',nickname.slice(0,1)));
+    hint('昵称会显示给你的家人。');
+    content.append(makeForm('昵称',{value:nickname,max:20},value=>{ nickname = value; finishPanel(); }));
+  } else if (panel === 'members' || panel === 'transfer') {
+    hint(panel === 'transfer' ? '选择一位接任人。每个家庭只有一位管理员。' : currentFamily.name + ' · ' + currentFamily.members.length + ' 位家人');
+    const members = make('div','card');
+    currentFamily.members.forEach(member=>{
+      const row = make('div','row');
+      const isMe = member === '我';
+      const role = isMe ? currentFamily.role : currentFamily.admin === member ? '管理员' : '成员';
+      row.append(make('span','row-main',isMe ? nickname + '（我）' : member),make('span','badge',role));
+      if (panel === 'members' && admin && !isMe) row.append(control('移除',()=>{
+        if (!window.confirm('将' + member + '移出家庭？对方需要新的邀请码才能重新加入。')) return;
+        currentFamily.members = currentFamily.members.filter(name=>name !== member);
+        currentFamily.code = 'FAM' + String(nextInvite++).padStart(3,'0');
+        render();
+        openPanel('members');
+      },'secondary danger'));
+      if (panel === 'transfer' && admin && !isMe) row.append(control('移交给 TA',()=>{
+        if (!window.confirm('确认将管理员移交给' + member + '？移交后你将成为普通成员。')) return;
+        currentFamily.role = '成员';
+        currentFamily.admin = member;
+        render();
+        openPanel('members');
+      }));
+      members.append(row);
+    });
+    content.append(members);
+  } else if (panel === 'invite') {
+    hint('把邀请码发给家人，对方在「加入家庭」中填写即可。');
+    const code = make('p','invite-code',currentFamily.code);
+    const feedback = make('p','panel-copy');
+    feedback.setAttribute('role','status');
+    const actions = make('div','actions');
+    actions.append(control('复制邀请码',async()=>{
+      try {
+        await navigator.clipboard.writeText(currentFamily.code);
+        feedback.textContent = '邀请码已复制。';
+      } catch {
+        feedback.textContent = '请手动复制 ' + currentFamily.code + '。';
+      }
+    }));
+    if (admin) actions.append(control('刷新邀请码',()=>{
+      if (!window.confirm('刷新后，旧邀请码将失效。')) return;
+      currentFamily.code = 'FAM' + String(nextInvite++).padStart(3,'0').slice(-3);
+      code.textContent = currentFamily.code;
+      feedback.textContent = '邀请码已刷新。';
+    }));
+    content.append(code,actions,feedback);
+  } else if (panel === 'settings') {
+    hint(currentFamily.name + ' · ' + currentFamily.role);
+    if (admin) {
+      const rename = open('修改家庭名称','rename');
+      rename.disabled = Boolean(currentFamily.renamed);
+      const transfer = open('移交管理员','transfer');
+      transfer.disabled = currentFamily.members.length < 2;
+      menu.append(rename,make('p','panel-copy',currentFamily.renamed ? '下次可修改：12月30日 · 北京时间' : '家庭名称每 30 天可修改一次。'),transfer,open('管理家庭成员','members'));
+      const dissolve = control('解散家庭',()=>{
+        if (!window.confirm('解散「' + currentFamily.name + '」？家庭资料将被删除。')) return;
+        familyList.splice(familyList.indexOf(currentFamily),1);
+        currentFamily = familyList[0] || {name:'我的家',role:'',members:[],items:[]};
+        selectedDay = 0;
+        finishPanel();
+        showScreen(familyList.length ? 'home' : 'profile');
+        if (!familyList.length) openPanel('welcome');
+      },'secondary danger');
+      dissolve.disabled = currentFamily.members.length > 1;
+      menu.append(dissolve,make('p','panel-copy','家庭仅剩管理员本人时可解散。'));
+    } else {
+      hint('家庭设置由管理员管理。你仍可查看成员和邀请家人。');
+      menu.append(open('查看家庭成员','members'),open('邀请家人','invite'));
+    }
+  } else if (panel === 'rename' && admin && !currentFamily.renamed) {
+    hint('家庭名称每 30 天可修改一次。');
+    content.append(makeForm('新的家庭名称',{value:currentFamily.name,max:20},name=>{
+      if (name === currentFamily.name) return '名称没有变化。';
+      currentFamily.name = name;
+      currentFamily.renamed = true;
+      render();
+      openPanel('settings');
+    }));
+  } else if (panel === 'states') {
+    hint('这里用示例复现小程序中的几种反馈。');
+    const state = make('div','state-card');
+    const stateTitle = make('strong');
+    const message = make('p');
+    state.setAttribute('role','status');
+    state.append(stateTitle,message);
+    const scenarios = {
+      '加载中':['正在读取家庭安排…','读取成功后会显示当天事项。'],
+      '列表失败':['暂时无法读取安排','请检查网络后重试。'],
+      '分享失效':['链接已失效','请让家人重新分享当天安排。'],
+      '保存失败':['事项未保存','已保留草稿，恢复连接后可重新保存。'],
+      '结果待确认':['保存结果待确认','请先核对上次结果，草稿仍保留。'],
+      '编辑冲突':['家人刚修改了这件事项','查看最新内容后再继续编辑，草稿仍保留。'],
+      '图片失败':['图片生成失败','可重试生成当天安排。'],
+      '相册权限':['相册权限未开启','开启权限后可保存图片。'],
+    };
+    const select = title=>{
+      [stateTitle.textContent,message.textContent] = scenarios[title];
+    };
+    select('加载中');
+    const actions = make('div','actions');
+    for (const title of Object.keys(scenarios)) actions.append(control(title,()=>select(title)));
+    content.append(state,actions);
+  }
+  if (menu.childElementCount) content.append(menu);
+  if (!$('manage').open) $('manage').showModal();
+}
+for (const button of $('profile-menu').querySelectorAll('[data-panel]')) button.addEventListener('click',()=>openPanel(button.dataset.panel));
+
+render();
+</script>
+</body>
+</html>

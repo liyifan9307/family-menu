@@ -5,13 +5,13 @@ const api = require('../../utils/api')
 const POSTER_WIDTH = 600
 const CANVAS_HEIGHT = 1800
 const COLORS = {
-  paper: '#fffdf8', heading: '#e4eddf', ink: '#263e32',
-  muted: '#536458', green: '#3d634b', line: '#e7e9de',
+  paper: '#fffdf8', heading: '#c0f0d9', ink: '#263e32',
+  muted: '#46594d', green: '#3d634b', line: '#e7e9de',
 }
 const STATUS_COLORS = {
-  pending: ['#e8f0e5', '#3b5a44'],
-  done: ['#eeeee7', '#536052'],
-  cancelled: ['#f2e7dc', '#795036'],
+  pending: ['#ffe3a2', '#704706'],
+  done: ['#c7f0d9', '#235b43'],
+  cancelled: ['#ffd7dc', '#8b3448'],
 }
 
 function posterDate(value) {

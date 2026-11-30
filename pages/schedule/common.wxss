@@ -1,12 +1,12 @@
 /* 依据完整 UI 预览稿。正文 32rpx，卡片内边距 32rpx，通用控件高度 88rpx。 */
 page { background:#f7f7f2; color:#263e32; font-size:32rpx; }
 .schedule-page { padding:36rpx 40rpx calc(200rpx + env(safe-area-inset-bottom)); }
-.schedule-page button { box-sizing:border-box; width:100%; min-height:88rpx; margin:0; padding:18rpx 24rpx; border-radius:14rpx; background:#fff; color:#46765a; font-size:30rpx; font-weight:500; line-height:1.5; }
+.schedule-page button { box-sizing:border-box; width:100%; min-height:88rpx; margin:0; padding:18rpx 24rpx; border-radius:14rpx; background:#fff; color:var(--brand); font-size:30rpx; font-weight:500; line-height:1.5; }
 .schedule-page button::after { border:0; }
 .schedule-page button[disabled] { opacity:.55; }
-.schedule-page button.primary { background:#46765a; color:#fff; font-size:34rpx; font-weight:600; }
-.schedule-page button.ghost { border:2rpx solid #46765a; background:#fff; }
-.schedule-page button.text-button { width:auto; min-height:88rpx; padding:18rpx 0; background:transparent; color:#46765a; font-size:30rpx; font-weight:400; }
+.schedule-page button.primary { background:var(--brand); color:#fff; font-size:34rpx; font-weight:600; }
+.schedule-page button.ghost { border:2rpx solid var(--brand); background:#fff; }
+.schedule-page button.text-button { width:auto; min-height:88rpx; padding:18rpx 0; background:transparent; color:var(--brand); font-size:30rpx; font-weight:400; }
 .date-nav { display:flex; align-items:center; justify-content:space-between; background:#fff; border:1rpx solid #e3e8e4; border-radius:14rpx; min-height:96rpx; }
 .schedule-page .date-nav button { width:88rpx; flex:0 0 88rpx; padding:0; background:transparent; font-size:40rpx; line-height:88rpx; }
 .date-label { font-size:30rpx; font-weight:500; text-align:center; }
@@ -15,21 +15,22 @@ page { background:#f7f7f2; color:#263e32; font-size:32rpx; }
 .schedule-card { background:#fff; border:1rpx solid #e3e8e4; border-radius:24rpx; padding:32rpx; word-break:break-word; }
 .day-item { display:flex; align-items:flex-start; gap:24rpx; }
 .time-col { flex:0 0 104rpx; text-align:center; padding-top:2rpx; }
-.time-start { font-size:34rpx; line-height:1.3; font-weight:600; font-variant-numeric:tabular-nums; }
-.time-end { font-size:32rpx; color:#657368; margin-top:6rpx; }
+.time-start { white-space:nowrap; font-size:34rpx; line-height:1.3; font-weight:600; font-variant-numeric:tabular-nums; }
+.time-end { white-space:nowrap; font-size:32rpx; color:#657368; margin-top:6rpx; }
 .item-main { flex:1; min-width:0; }
 .item-heading { display:flex; align-items:center; gap:12rpx; flex-wrap:wrap; }
 .item-title { flex:1; min-width:100rpx; font-size:32rpx; font-weight:500; line-height:1.45; overflow-wrap:break-word; }
 .who-dot { display:inline-block; width:18rpx; height:18rpx; border-radius:50%; flex:0 0 18rpx; }
-.badge { display:inline-block; border-radius:16rpx; padding:3rpx 12rpx; background:#eaf0e6; color:#46765a; font-size:24rpx; font-weight:400; line-height:1.5; }
+.badge { display:inline-block; border-radius:16rpx; padding:3rpx 12rpx; background:var(--sage-surface); color:var(--sage-ink); font-size:24rpx; font-weight:400; line-height:1.5; }
 .place { font-size:32rpx; line-height:1.6; margin-top:10rpx; white-space:pre-wrap; overflow-wrap:break-word; }
 .meta { color:#657368; font-size:32rpx; line-height:1.6; margin-top:6rpx; overflow-wrap:break-word; }
 .done .item-title,.done .time-start { color:#657368; }
-.done .badge { color:#657368; background:#eef0ee; }
-.cancelled .badge { color:#8a624c; background:#f6eee7; }
+.pending .badge { color:var(--amber-ink); background:var(--amber-surface); }
+.done .badge { color:var(--sage-ink); background:var(--sage-surface); }
+.cancelled .badge { color:var(--rose-ink); background:var(--rose-surface); }
 .cancelled .item-title { text-decoration:line-through; color:#657368; }
 .state { text-align:center; padding:80rpx 20rpx; color:#657368; line-height:1.8; }
-.state-symbol { width:88rpx; height:88rpx; border-radius:50%; background:#eaf0e6; color:#46765a; line-height:88rpx; margin:0 auto 24rpx; font-size:40rpx; }
+.state-symbol { width:88rpx; height:88rpx; border-radius:50%; background:#eaf0e6; color:var(--brand); line-height:88rpx; margin:0 auto 24rpx; font-size:40rpx; }
 .schedule-page .state button { margin-top:24rpx; }
 .bottom-actions { position:fixed; bottom:0; left:0; right:0; z-index:5; padding:20rpx 40rpx calc(28rpx + env(safe-area-inset-bottom)); background:#fff; border-top:1rpx solid #e3e8e4; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) 88rpx; gap:16rpx; align-items:stretch; }
 .schedule-page .bottom-actions button { display:grid; place-items:center; min-width:0; padding:12rpx 8rpx; font-size:30rpx; }
@@ -68,7 +69,7 @@ page { background:#f7f7f2; color:#263e32; font-size:32rpx; }
 .chips { margin-top:12rpx; }
 .schedule-page .chips button,.schedule-page .people button { width:auto; min-height:88rpx; font-size:30rpx; padding:16rpx 20rpx; }
 .schedule-page .people button { display:flex; align-items:center; gap:10rpx; border:1rpx solid #e3e8e4; border-radius:44rpx; color:#263e32; font-weight:400; }
-.schedule-page .people button.selected { border-color:#46765a; background:#eaf0e6; color:#46765a; font-weight:500; }
+.schedule-page .people button.selected { border-color:var(--brand); background:#eaf0e6; color:var(--brand); font-weight:500; }
 .error { color:#b1372c; font-size:28rpx; line-height:1.6; margin:16rpx 0; }
 .form-footer { position:fixed; left:0; right:0; bottom:0; padding:24rpx 40rpx calc(32rpx + env(safe-area-inset-bottom)); background:#fff; border-top:1rpx solid #e3e8e4; z-index:5; }
 .readonly-banner { background:#eaf0e6; border-radius:14rpx; padding:20rpx 24rpx; color:#3a715a; font-size:26rpx; line-height:1.6; margin-bottom:32rpx; }
@@ -96,5 +97,10 @@ page { background:#f7f7f2; color:#263e32; font-size:32rpx; }
   border-radius:24rpx;
   background:#edf2e9;
 }
+.confirmation-panel.awaiting-confirmation { background:#fff1c7; }
+.confirmation-panel.awaiting-confirmation .badge { color:var(--amber-ink); background:var(--amber-surface); }
 .confirmation-panel .hint { margin-top:12rpx; }
 .schedule-page .confirmation-panel button { margin-top:12rpx; }
+
+.schedule-page button.primary.button-pending[disabled] { opacity:1; background:var(--brand); color:#fff; }
+.schedule-page .bottom-actions button.ghost.button-pending[disabled] { background:#fff; border-color:var(--brand); color:var(--brand); }

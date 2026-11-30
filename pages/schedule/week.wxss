@@ -6,3 +6,8 @@
 .weekly button.weekly-item { border-top:1rpx solid #e3e8e4; border-radius:0; color:#263e32; }
 .weekly-time { width:86rpx; font-variant-numeric:tabular-nums; flex-shrink:0; }
 .weekly-item .item-title { min-width:0; }
+
+.weekly .weekly-today { border-color:#9cdec0; background:#dcf6e5; }
+.weekly-date { display:flex; align-items:baseline; flex-wrap:wrap; gap:8rpx 16rpx; }
+.weekly-date-number { color:#657368; font-weight:400; font-size:26rpx; }
+.weekly .weekly-item { background:transparent; }

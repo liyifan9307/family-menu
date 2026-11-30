@@ -1,1 +1,6 @@
 @import "./common.wxss";
+
+.edit-page .setting-card { padding:16rpx 24rpx; border:1rpx solid #e3e8e4; border-radius:16rpx; background:#fff; }
+.setting-card .confirmation-setting { min-height:72rpx; }
+.setting-card .confirmation-setting label { margin:0; color:#263e32; font-size:30rpx; font-weight:500; }
+.setting-card .hint { margin-top:8rpx; font-size:26rpx; }

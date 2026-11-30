@@ -190,3 +190,22 @@ test('从子项更多菜单改名和删除，取消删除保留子项',async()=>
  assert.equal(lastAction,'deleteChecklistItem')
  assert.equal(page.data.detail.checklist.length,0)
 })
+
+test('从其他日期回到今天时重新加载当天事项',async()=>{
+ const today='2026-11-30'
+ const {page}=load('pages/schedule/schedule.js',{
+  today:()=>today,
+  all:async(action,params)=>{
+   assert.equal(action,'listByDate')
+   assert.equal(params.date,today)
+   assert.equal(params.familyId,'a')
+   return {items:[{_id:'today-item'}]}
+  },
+  display:items=>items,
+ })
+ page.setData({date:'2026-12-04',items:[{_id:'other-day'}],shareReady:true})
+ await page.today()
+ assert.equal(page.data.date,today)
+ assert.equal(page.data.items[0]._id,'today-item')
+ assert.equal(page.data.shareReady,false)
+})

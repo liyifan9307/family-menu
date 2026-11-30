@@ -343,7 +343,6 @@ Page({
       return
     }
     this.setData({ profileSaving: true })
-    wx.showLoading({ title: '保存中' })
     try {
       // 先提交昵称，审核失败时两个字段都留在资料编辑框里。
       if (nickName && nickName !== (this.data.me && this.data.me.nickName)) await api.updateProfile(nickName)
@@ -351,12 +350,10 @@ Page({
       // 刷新本地 member 缓存 + 成员列表，头像昵称立即生效、跨家庭一致
       await api.login(true).catch(() => {})
       await this.reload()
-      wx.hideLoading()
       this.setData({ showProfile: false, profileSaving: false })
       wx.showTabBar({ animation: false })
       wx.showToast({ title: '资料已保存', icon: 'success' })
     } catch (err) {
-      wx.hideLoading()
       this.setData({ profileSaving: false })
       console.error('[home] 资料保存失败', err)
       wx.showToast({ title: err.message || '保存失败', icon: 'none', duration: 2500 })

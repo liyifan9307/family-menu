@@ -2,29 +2,29 @@
   <view wx:if="{{loading}}" class="state">正在加载…</view>
   <view wx:elif="{{error}}" class="load-error"><view>{{error}}</view><button class="primary-btn" bindtap="reload">重新加载</button></view>
   <block wx:else>
-    <view class="welcome"><view class="family-title">{{familyName}}</view><view class="greeting">一家人的日常，都在这里。</view></view>
-    <view class="section-label pending-heading">我的待处理</view>
+    <view class="welcome"><view class="family-title">{{familyName}}</view><button class="home-entry" bindtap="gotoSchedule">家庭事项 <text aria-hidden="true">›</text></button></view>
+    <view class="section-label pending-heading"><text>我的待处理</text><text wx:if="{{pendingItems.length}}" class="pending-total">{{pendingItems.length}} 项</text></view>
     <view class="pending-list">
       <view wx:if="{{pendingLoading}}" class="pending-state">正在读取待处理事项…</view>
       <view wx:elif="{{pendingError}}" class="pending-state">{{pendingError}}<button class="pending-retry" bindtap="retryPending">重试</button></view>
       <view wx:elif="{{!pendingItems.length}}" class="pending-state">暂无需要你处理的事项</view>
       <block wx:else><button wx:for="{{pendingItems}}" wx:key="id" class="pending-row" data-id="{{item.id}}" bindtap="openPending">
         <view class="pending-main">
-          <view class="pending-category">{{item.category}}</view>
+          <view class="pending-category {{item.group}}">{{item.category}}</view>
           <view class="pending-title">{{item.title}}</view>
-          <view class="pending-date">{{item.dateLabel}} · {{item.timeStart || '当天'}}{{item.overdue ? ' · 已过日期' : ''}}</view>
+          <view class="pending-date {{item.overdue ? 'overdue' : ''}}">{{item.dateLabel}} · {{item.timeStart || '当天'}}{{item.overdue ? ' · 已过日期' : ''}}</view>
         </view>
         <text class="pending-arrow" aria-hidden="true">›</text>
       </button></block>
     </view>
     <view class="section-label"><text>今天的事项</text><text class="section-caption">{{todayLabel}}</text></view>
     <button class="schedule-entry" bindtap="gotoSchedule">
-      <view class="schedule-top"><text class="feature-tag">家庭事项</text><text wx:if="{{!scheduleLoading && !scheduleError}}" class="schedule-count">今天 {{scheduleCount}} 条</text></view>
+      <view class="schedule-top"><text class="feature-tag">{{nextSchedule ? '接下来的安排' : '今日概况'}}</text><text wx:if="{{!scheduleLoading && !scheduleError}}" class="schedule-count">今天 {{scheduleCount}} 条</text></view>
       <view wx:if="{{scheduleLoading}}" class="schedule-empty">正在读取安排…</view>
       <view wx:elif="{{scheduleError}}" class="schedule-empty">{{scheduleError}}</view>
       <block wx:elif="{{nextSchedule}}"><view class="schedule-next"><text class="schedule-time">{{nextSchedule.timeStart || '当天'}}</text><text class="schedule-title">{{nextSchedule.title}}</text></view><view class="schedule-place">{{nextSchedule.place ? nextSchedule.place + ' · ' : ''}}{{nextSchedule.ownerName}}{{nextSchedule.confirmationLabel ? ' · ' + nextSchedule.confirmationLabel : ''}}</view></block>
       <view wx:else class="schedule-empty">{{scheduleSummary}}</view>
-      <view class="schedule-foot"><text>{{scheduleCount ? '查看今日全部安排' : '为家人加一条安排'}}</text><text>›</text></view>
+      <view class="schedule-foot"><text>{{scheduleCount ? '查看今日全部安排' : '打开家庭事项'}}</text><text>›</text></view>
     </button>
     <button class="feature" bindtap="gotoDish"><view class="feature-title">今天吃点什么？</view><view class="feature-description">家庭点菜 · 即将开放</view></button>
     <view class="more">更多家庭小工具，正在准备中</view>

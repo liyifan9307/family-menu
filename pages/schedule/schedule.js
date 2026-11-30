@@ -43,7 +43,10 @@ Page({
  },
  onPullDownRefresh(){if(this.data.busy){wx.stopPullDownRefresh();return}return (this.data.detail?this.refreshDetail():this.onShow()).finally(()=>wx.stopPullDownRefresh())},
  changeDate(e){this.setData({date:S.shift(this.data.date,Number(e.currentTarget.dataset.days))});this.reload()},
- today(){this.setData({date:options.familyId===auth.getCurrentFamilyId()&&/^\d{4}-\d{2}-\d{2}$/.test(options.date)?options.date:S.today()});this.reload()},
+ today(){
+  this.setData({date:S.today()})
+  return this.reload()
+ },
  add(){wx.navigateTo({url:'/pages/schedule/edit?date='+this.data.date})},
  async open(e){
   const seq=this.seq

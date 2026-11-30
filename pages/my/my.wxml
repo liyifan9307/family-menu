@@ -134,7 +134,7 @@
 
       <view class="pf-actions">
         <view class="pf-btn ghost" bindtap="closeProfile">取消</view>
-        <view class="pf-btn" bindtap="saveProfile">{{profileSaving ? '保存中…' : '保存'}}</view>
+        <button class="pf-btn {{profileSaving ? 'button-pending' : ''}}" bindtap="saveProfile" disabled="{{profileSaving}}" aria-busy="{{profileSaving}}"><text class="button-pending-label">保存</text></button>
       </view>
     </view>
   </view>

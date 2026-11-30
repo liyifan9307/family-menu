@@ -1,13 +1,21 @@
 /* 全局样式 —— 扁平化配色（对齐 UI 稿 V3.5 / 技术设计 v2.1）
    统一字号：正文 16px、说明 13px、命中区至少 44px */
 page {
-  --brand: #46765a;          /* 松绿主色 */
-  --brand-dark: #3a715a;
+  --brand: #087459;          /* 清绿主色 */
+  --brand-dark: #065e49;
   --ink: #263e32;            /* 主文字，对比度 > 7:1 */
   --ink2: #657368;           /* 次要文字，约 6:1 */
   --line: #e3e8e4;
   --bg: #f7f7f2;
   --card: #ffffff;
+  --sage-surface: #c7f0d9;
+  --sage-ink: #235b43;
+  --blue-surface: #cae8ff;
+  --blue-ink: #224f78;
+  --amber-surface: #ffe3a2;
+  --amber-ink: #704706;
+  --rose-surface: #ffd7dc;
+  --rose-ink: #8b3448;
   --danger: #c0392b;
   --radius: 14rpx;
 
@@ -134,10 +142,44 @@ view, text, input, button {
   padding: 0;
   border-radius: 50%;
   background: #eaf0e6;
-  color: #46765a;
+  color: #087459;
   font-size: 40rpx;
   font-weight: 400;
   line-height: 1;
 }
 .sheet-heading button.sheet-close::after,
 .sheet-top button.sheet-close::after { border: 0; }
+
+/* 遮罩只覆盖提交中的按钮，转圈与文案同一行并垂直居中。 */
+.button-pending-label { display:inline-block; position:relative; }
+.button-pending { position:relative; }
+.button-pending::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:rgba(18,40,29,.14);
+  pointer-events:none;
+}
+.button-pending .button-pending-label { z-index:1; }
+.button-pending .button-pending-label::before {
+  content:"";
+  position:absolute;
+  top:50%;
+  right:calc(100% + 4px);
+  box-sizing:border-box;
+  width:10px;
+  height:10px;
+  border:1.5px solid currentColor;
+  border-right-color:transparent;
+  border-radius:50%;
+  transform:translateY(-50%);
+  animation:button-pending-spin .7s linear infinite;
+  pointer-events:none;
+}
+@keyframes button-pending-spin {
+  to { transform:translateY(-50%) rotate(360deg); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .button-pending .button-pending-label::before { animation:none; }
+}
