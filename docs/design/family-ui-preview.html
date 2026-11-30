@@ -487,6 +487,42 @@ body {
 #member-detail [data-pickup="ask"],#member-detail [data-pickup="reply"]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #member-detail [data-pickup="waiting"]:empty,#member-detail [data-pickup="event"]:empty{display:none}
 #empty-day .bottom-bar button:disabled{background:#eff1ec;border-color:#e3e8e0;color:#626e65;cursor:default;font:inherit;}
+
+/* 首页的待处理入口采用可直接打开详情的列表行。 */
+#my-pending{margin-top:var(--space-16);scroll-margin-top:var(--space-16)}
+#my-pending h4{font-size:16px;margin:0 0 var(--space-8);color:var(--ink)}
+.pending-list{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--card);padding:0 var(--space-12)}
+.pending-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);padding:var(--space-8) var(--space-4);min-height:44px;text-decoration:none;color:var(--ink)}
+.pending-row+.pending-row{border-top:1px solid var(--line)}
+.pending-row strong,.pending-row small{display:block}
+.pending-row strong{font-size:15px;font-weight:600}
+.pending-row small{font-size:12px;color:var(--ink2)}
+.pending-category{color:var(--brand);font-size:12px;font-weight:600}
+.pending-row:hover,.pending-row:focus-visible{background:var(--soft)}
+
+.shopping-list { display:grid; gap:var(--space-8); margin:var(--space-12) 0; padding:var(--space-12); border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--card); }
+.shopping-heading { display:flex; justify-content:space-between; align-items:center; gap:var(--space-8); }
+.shopping-heading h4 { margin:0; font-size:16px; }
+.shopping-heading [role="status"] { color:var(--brand); font-size:13px; }
+.shopping-list ul { list-style:none; padding:0; margin:0; }
+.shopping-list li+li { border-top:1px solid var(--line); }
+.shopping-list li label { display:flex; align-items:center; gap:var(--space-8); min-height:44px; cursor:pointer; overflow-wrap:anywhere; }
+.shopping-list li input { flex:none; width:18px; height:18px; margin:0; accent-color:var(--brand); }
+.shopping-list li input:checked+span { color:var(--ink2); }
+.shopping-add { display:flex; align-items:stretch; gap:var(--space-8); }
+.shopping-add input { flex:1; min-width:0; padding:var(--space-8); border:1px solid var(--line); border-radius:var(--radius); font:inherit; }
+.shopping-add .btn { flex:none; padding-inline:var(--space-12); cursor:pointer; }
+#shopping-checklist [data-shopping-complete] { border:0; cursor:pointer; }
+.shopping-list [data-shopping-items] li { display:flex; align-items:center; gap:6px; }
+.shopping-list [data-shopping-items] label { flex:1; min-width:0; }
+.shopping-row-action { min-height:44px; padding:0 4px; background:none; border:0; font:inherit; font-size:13px; color:var(--brand); cursor:pointer; }
+.week-sample { display:grid; gap:10px; }
+.week-day { padding:12px; border:1px solid var(--line); border-radius:var(--radius); background:var(--card); }
+.week-day h4 { margin:0 0 6px; font-size:14px; }
+.week-day p { margin:4px 0; color:var(--ink2); font-size:13px; }
+.week-day a { color:var(--brand); }
+[data-repeat-week]:not(:checked) ~ .repeat-dates { display:none; }
+
 </style>
 </head>
 <body>
@@ -541,9 +577,9 @@ body {
       </div>
     </div>
   </div></section>
-<section id="home" class="preview schedule"><h2 class="section-title">主页</h2><p class="section-note">首页显示当天安排和下一条待处理，底部保留「主页」「我的」。</p><div class="gallery">
+<section id="home" class="preview schedule"><h2 class="section-title">主页</h2><p class="section-note">首页同时显示跨日期的个人待处理和今天的家庭事项。</p><div class="gallery">
   <div class="item">
-    <p class="item-label">今天的事项</p>
+    <p class="item-label">我的待处理与今日事项</p>
     <div class="phone">
       <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⌁ ▰</span></div>
       <div class="navbar">主页</div>
@@ -551,6 +587,21 @@ body {
         <div class="page">
           <div class="family-title"><span>我的家</span></div>
           <div class="greeting">一家人的日常，都在这里。</div>
+
+          <section id="my-pending" aria-labelledby="my-pending-title">
+            <h4 id="my-pending-title">我的待处理</h4>
+            <div class="pending-list">
+              <a class="pending-row" href="#pending-confirm">
+                <div><span class="pending-category">等我确认</span><strong>接孩子放学</strong><small>11月27日 · 15:10</small></div><span aria-hidden="true">›</span>
+              </a>
+              <a class="pending-row" href="#pending-handoff">
+                <div><span class="pending-category">邀请我接任</span><strong>预订家庭聚餐餐厅</strong><small>11月29日 · 当天</small></div><span aria-hidden="true">›</span>
+              </a>
+              <a class="pending-row" href="#pending-owned">
+                <div><span class="pending-category">我负责且未完成</span><strong>领取快递</strong><small>11月26日 · 当天 · 已过日期</small></div><span aria-hidden="true">›</span>
+              </a>
+            </div>
+          </section>
 
           <div class="sec-label"><span>今天的事项</span><small>11月27日 周五</small></div>
           <div class="sched-card">
@@ -571,7 +622,7 @@ body {
     </div>
   </div>
 </div></section>
-<section id="list" class="preview schedule"><h2 class="section-title">家庭事项</h2><p class="section-note">接送、买菜和聚餐按天查看。</p><div class="gallery">
+<section id="list" class="preview schedule"><h2 class="section-title">家庭事项</h2><p class="section-note">接送、买菜和聚餐按天查看。<a href="#shopping-checklist">体验周末采购清单</a></p><div class="gallery">
   <div class="item">
     <p class="item-label">事项列表</p>
     <div class="phone">
@@ -580,7 +631,7 @@ body {
       <div class="screen no-tab with-footer">
         <div class="page">
           <div class="date-switch"><span class="arrow">‹</span><span>11月27日 周五</span><span class="arrow">›</span></div>
-          <div class="list-tools"><a href="#list">回到今天</a><a href="#notice-state">开启变更通知</a></div><div class="day-list">
+          <div class="list-tools"><a href="#list">回到今天</a><a href="#week-overview">未来七天</a><a href="#notice-state">开启变更通知</a></div><div class="day-list">
             <div class="day-item done">
               <div class="time-col"><div class="time-h">当天</div></div>
               <div class="item-main">
@@ -594,7 +645,7 @@ body {
               <div class="item-main">
                 <div class="item-t"><span class="who-dot" style="background:#c48494"></span>接孩子放学<span class="st">待处理</span></div>
                 <div class="item-p">春和路 18 号 · 南门</div>
-                <div class="item-child">爸爸 · 已确认</div>
+                <div class="item-child">爸爸 · 待确认</div>
               </div>
             </div>
             <div class="day-item">
@@ -615,11 +666,26 @@ body {
       </div>
     </div>
   </div>
+  <article class="item" id="week-overview">
+    <h3 class="item-label">未来七天 · 按日期查看</h3>
+    <div class="phone"><div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⌁ ▰</span></div>
+      <div class="navbar"><a class="back" href="#list" aria-label="返回家庭事项">‹</a>未来七天</div>
+      <div class="screen no-tab"><div class="page week-sample">
+        <section class="week-day"><h4>11月27日 · 今天 · 周五</h4><p>当天　买牛奶和鸡蛋 · 已完成</p><p><a href="#detail-view">15:10　接孩子放学 · 爸爸</a></p><p>18:00　家庭聚餐</p></section>
+        <section class="week-day"><h4>11月28日 · 周六</h4><p><a href="#shopping-checklist">当天　周末采购</a></p></section>
+        <section class="week-day"><h4>11月29日 · 周日</h4><p><a href="#pending-handoff">当天　预订家庭聚餐餐厅 · 妈妈</a></p></section>
+        <section class="week-day"><h4>11月30日 · 周一</h4><p>当天暂无安排</p></section>
+        <section class="week-day"><h4>12月1日 · 周二</h4><p>当天暂无安排</p></section>
+        <section class="week-day"><h4>12月2日 · 周三</h4><p>当天暂无安排</p></section>
+        <section class="week-day"><h4>12月3日 · 周四</h4><p>当天暂无安排</p></section>
+      </div></div>
+    </div>
+  </article>
 </div></section>
 <section id="detail" class="preview schedule"><h2 class="section-title">事项详情</h2><p class="section-note">操作随权限变化。负责人可以处理状态，创建人和管理员可编辑、删除。</p><div class="gallery"><article class="item" id="detail-view"><h3 class="item-label">事项详情 · 创建人或管理员</h3>
 <div class="phone"><div class="statusbar" aria-hidden="true"><span>9:41</span><span>▮▮▮ ⌁ ▰</span></div>
 <div class="navbar"><a class="back" href="#list" aria-label="返回事项列表">‹</a>家庭事项</div>
-<div class="screen no-tab"><div class="page"><div class="detail-shade"><div class="detail-sheet"><div class="grip"></div><div class="detail-head"><strong>事项详情</strong><a class="sheet-close" href="#list" aria-label="关闭">×</a></div><div class="detail-data"><strong class="detail-title">接孩子放学</strong><span class="st">待处理</span><dl><div><dt>负责人确认</dt><dd>已确认</dd></div><div><dt>时间</dt><dd>11月27日 · 15:10—16:10</dd></div><div><dt>地点</dt><dd>春和路 18 号 · 南门</dd></div><div><dt>孩子 / 负责人</dt><dd>茂茂 · 爸爸</dd></div><div><dt>备注</dt><dd>到南门后在家人群说一声。</dd></div></dl></div><div class="detail-buttons"><a class="btn primary" href="#edit">编辑安排</a><a class="btn ghost" href="#history">查看变更记录</a><a class="btn ghost" href="#member-detail">查看负责人确认与换人</a><div class="btn ghost">取消安排</div><div class="btn danger">删除安排</div></div></div></div></div></div>
+<div class="screen no-tab"><div class="page"><div class="detail-shade"><div class="detail-sheet"><div class="grip"></div><div class="detail-head"><strong>事项详情</strong><a class="sheet-close" href="#list" aria-label="关闭">×</a></div><div class="detail-data"><strong class="detail-title">接孩子放学</strong><span class="st">待处理</span><dl><div><dt>负责人确认</dt><dd>待确认</dd></div><div><dt>时间</dt><dd>11月27日 · 15:10—16:10</dd></div><div><dt>地点</dt><dd>春和路 18 号 · 南门</dd></div><div><dt>孩子 / 负责人</dt><dd>茂茂 · 爸爸</dd></div><div><dt>备注</dt><dd>到南门后在家人群说一声。</dd></div></dl></div><div class="detail-buttons"><a class="btn primary" href="#edit">编辑安排</a><a class="btn ghost" href="#history">查看变更记录</a><a class="btn ghost" href="#member-detail">查看负责人确认与换人</a><div class="btn ghost">取消安排</div><div class="btn danger">删除安排</div></div></div></div></div></div>
 </div></article><article class="item" id="member-detail"><h3 class="item-label">负责人确认与换人</h3><div class="pickup-tools"><label>预览身份 <select data-pickup="viewer"><option>爸爸</option><option>奶奶</option><option value="妈妈">妈妈（创建人）</option></select></label>
 <label><input type="checkbox" data-pickup="optional" checked> 需要确认</label><button type="button" data-act="reset">重新演练</button></div>
 <div class="phone"><div class="statusbar" aria-hidden="true"><span>9:41</span><span>▮▮▮ ⌁ ▰</span></div>
@@ -633,15 +699,97 @@ body {
 <button class="btn ghost" data-pickup="withdraw" data-act="withdraw" hidden>撤回邀请</button>
 <div data-pickup="reply" hidden><button class="btn primary" data-act="take">确认接任</button><button class="btn ghost" data-act="decline">无法接任</button></div>
 <small role="status" data-pickup="event"></small></div></div></div></div></div>
-</div></article></div></section>
+</div></article>
+<article class="item" id="pending-confirm">
+  <h3 class="item-label">事项详情 · 等我确认</h3>
+  <div class="phone">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>▮▮▮ ⌁ ▰</span></div>
+    <div class="navbar"><a class="back" href="#my-pending" aria-label="返回我的待处理">‹</a>家庭事项</div>
+    <div class="screen no-tab"><div class="page"><div class="detail-shade"><div class="detail-sheet">
+      <div class="grip"></div>
+      <div class="detail-head"><strong>事项详情</strong><a class="sheet-close" href="#my-pending" aria-label="关闭">×</a></div>
+      <div class="detail-data">
+        <strong class="detail-title">接孩子放学</strong><span class="st">待处理</span>
+        <dl><div><dt>时间</dt><dd>11月27日 · 15:10–16:10</dd></div><div><dt>地点</dt><dd>学校南门</dd></div><div><dt>当前负责人</dt><dd>我（爸爸）</dd></div><div><dt>负责人确认</dt><dd>待确认</dd></div></dl>
+        <p class="hint">你可以在详情中确认负责。</p>
+      </div>
+      <div class="detail-buttons"><a class="btn ghost" href="#my-pending">返回我的待处理</a></div>
+    </div></div></div></div>
+  </div>
+</article>
+<article class="item" id="pending-handoff">
+  <h3 class="item-label">事项详情 · 邀请我接任</h3>
+  <div class="phone">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>▮▮▮ ⌁ ▰</span></div>
+    <div class="navbar"><a class="back" href="#my-pending" aria-label="返回我的待处理">‹</a>家庭事项</div>
+    <div class="screen no-tab"><div class="page"><div class="detail-shade"><div class="detail-sheet">
+      <div class="grip"></div>
+      <div class="detail-head"><strong>事项详情</strong><a class="sheet-close" href="#my-pending" aria-label="关闭">×</a></div>
+      <div class="detail-data">
+        <strong class="detail-title">预订家庭聚餐餐厅</strong><span class="st">待处理</span>
+        <dl><div><dt>时间</dt><dd>11月29日 · 当天</dd></div><div><dt>地点</dt><dd>电话预订</dd></div><div><dt>当前负责人</dt><dd>妈妈</dd></div><div><dt>换人邀请</dt><dd>等待我答复</dd></div></dl>
+        <p class="hint">妈妈邀请你接任。你确认后，负责人会从妈妈换成你。</p>
+      </div>
+      <div class="detail-buttons"><a class="btn ghost" href="#my-pending">返回我的待处理</a></div>
+    </div></div></div></div>
+  </div>
+</article>
+<article class="item" id="pending-owned">
+  <h3 class="item-label">事项详情 · 我负责且未完成</h3>
+  <div class="phone">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>▮▮▮ ⌁ ▰</span></div>
+    <div class="navbar"><a class="back" href="#my-pending" aria-label="返回我的待处理">‹</a>家庭事项</div>
+    <div class="screen no-tab"><div class="page"><div class="detail-shade"><div class="detail-sheet">
+      <div class="grip"></div>
+      <div class="detail-head"><strong>事项详情</strong><a class="sheet-close" href="#my-pending" aria-label="关闭">×</a></div>
+      <div class="detail-data">
+        <strong class="detail-title">领取快递</strong><span class="st">待处理</span>
+        <dl><div><dt>时间</dt><dd>11月26日 · 当天</dd></div><div><dt>地点</dt><dd>小区快递柜</dd></div><div><dt>当前负责人</dt><dd>我（爸爸）</dd></div></dl>
+
+      </div>
+      <div class="detail-buttons"><a class="btn ghost" href="#my-pending">返回我的待处理</a></div>
+    </div></div></div></div>
+  </div>
+</article>
+
+<article class="item" id="shopping-checklist">
+  <h3 class="item-label">事项详情 · 周末采购清单</h3>
+  <div class="phone">
+    <div class="statusbar" aria-hidden="true"><span>9:41</span><span>▮▮▮ ⌁ ▰</span></div>
+    <div class="navbar"><a class="back" href="#list" aria-label="返回事项列表">‹</a>家庭事项</div>
+    <div class="screen no-tab"><div class="page"><div class="detail-shade"><div class="detail-sheet">
+      <div class="grip"></div>
+      <div class="detail-head"><strong>事项详情</strong><a class="sheet-close" href="#list" aria-label="关闭">×</a></div>
+      <div class="detail-data">
+        <strong class="detail-title">周末采购</strong><span class="st" data-shopping-status aria-live="polite">待处理</span>
+        <dl><div><dt>时间</dt><dd>11月28日 · 当天</dd></div><div><dt>地点</dt><dd>社区超市</dd></div></dl>
+      </div>
+      <section class="shopping-list" aria-labelledby="shopping-heading">
+        <div class="shopping-heading"><h4 id="shopping-heading">清单</h4><span data-shopping-progress role="status">已完成 2/3</span></div>
+        <ul data-shopping-items>
+          <li><label><input type="checkbox" checked><span>牛奶</span></label></li>
+          <li><label><input type="checkbox" checked><span>鸡蛋</span></label></li>
+          <li><label><input type="checkbox"><span>纸巾</span></label></li>
+        </ul>
+        <form class="shopping-add">
+          <input name="item" type="text" aria-label="子项名称" placeholder="添加子项" required>
+          <button class="btn ghost" type="submit">添加</button>
+        </form>
+      </section>
+      <h4 class="history-heading">变更记录</h4><ol class="history" data-shopping-history aria-live="polite"><li>爸爸勾选了鸡蛋</li><li>妈妈勾选了牛奶</li></ol>
+      <div class="detail-buttons"><button class="btn primary" type="button" data-shopping-complete>标记已完成</button></div>
+    </div></div></div></div>
+  </div>
+</article>
+</div></section>
 <section id="history" class="preview schedule"><h2 class="section-title">变更记录</h2><p class="section-note">在详情中查看谁在什么时候新增、修改或更新了状态。</p><div class="gallery"><article class="item" id="history-view"><h3 class="item-label">详情弹层 · 变更记录</h3>
 <div class="phone"><div class="statusbar" aria-hidden="true"><span>9:41</span><span>▮▮▮ ⌁ ▰</span></div>
 <div class="navbar"><a class="back" href="#list" aria-label="返回事项列表">‹</a>家庭事项</div>
-<div class="screen no-tab"><div class="page"><div class="detail-shade"><div class="detail-sheet"><div class="grip"></div><div class="detail-head"><strong>事项详情</strong><a class="sheet-close" href="#list" aria-label="关闭">×</a></div><div class="detail-data"><strong class="detail-title">接孩子放学</strong><span class="st">待处理</span><dl><div><dt>负责人确认</dt><dd>已确认</dd></div><div><dt>时间</dt><dd>11月27日 · 15:10—16:10</dd></div><div><dt>地点</dt><dd>春和路 18 号 · 南门</dd></div><div><dt>孩子 / 负责人</dt><dd>茂茂 · 爸爸</dd></div><div><dt>备注</dt><dd>到南门后在家人群说一声。</dd></div></dl></div><h4 class="history-heading">变更记录</h4><ol class="history"><li><strong>爸爸 · 修改了接送地点</strong><time>11月27日 14:20</time></li><li><strong>妈妈 · 指派给爸爸</strong><time>11月27日 12:30</time></li><li><strong>妈妈 · 新增了安排</strong><time>11月26日 20:15</time></li></ol><a class="btn ghost" href="#detail-view">返回详情示例</a></div></div></div></div>
+<div class="screen no-tab"><div class="page"><div class="detail-shade"><div class="detail-sheet"><div class="grip"></div><div class="detail-head"><strong>事项详情</strong><a class="sheet-close" href="#list" aria-label="关闭">×</a></div><div class="detail-data"><strong class="detail-title">接孩子放学</strong><span class="st">待处理</span><dl><div><dt>负责人确认</dt><dd>待确认</dd></div><div><dt>时间</dt><dd>11月27日 · 15:10—16:10</dd></div><div><dt>地点</dt><dd>春和路 18 号 · 南门</dd></div><div><dt>孩子 / 负责人</dt><dd>茂茂 · 爸爸</dd></div><div><dt>备注</dt><dd>到南门后在家人群说一声。</dd></div></dl></div><h4 class="history-heading">变更记录</h4><ol class="history"><li><strong>爸爸 · 修改了接送地点</strong><time>11月27日 14:20</time></li><li><strong>妈妈 · 指派给爸爸</strong><time>11月27日 12:30</time></li><li><strong>妈妈 · 新增了安排</strong><time>11月26日 20:15</time></li></ol><a class="btn ghost" href="#detail-view">返回详情示例</a></div></div></div></div>
 </div></article></div></section>
 <section id="edit" class="preview schedule"><h2 class="section-title">新增与编辑</h2><p class="section-note">负责人、孩子姓名和常用地点沿用当前表单；结束时间与备注放在「更多信息」。</p><div class="gallery">
   <div class="item">
-    <p class="item-label">新增 / 编辑表单</p>
+    <p class="item-label">新增事项表单</p>
     <div class="phone">
       <div class="statusbar"><span>9:41</span><span class="icons">▮▮▮ ⌁ ▰</span></div>
       <div class="navbar"><span class="back">‹</span>添加事项</div>
@@ -665,6 +813,7 @@ body {
               </div>
             </div>
             <div class="fld"><label><input type="checkbox"> 需要负责人确认</label><small>开启时请选择负责人。换人需接任人同意。</small></div>
+            <div class="fld"><label><input type="checkbox" data-repeat-week role="switch"> 每周重复（共4次）<small class="repeat-dates">11月27日、12月4日、12月11日、12月18日。每次安排可单独修改。</small></label></div>
             <details class="more-fields"><summary>更多信息：结束时间、备注</summary><div class="fld"><label>结束时间（选填）</label><div class="inp">19:30</div></div><div class="fld"><label>备注（选填）</label><div class="inp">提前确认到场人数</div></div></details>
           </div>
         </div>
@@ -691,7 +840,7 @@ body {
           </li>
           <li class="poster-entry">
             <div class="poster-time"><strong>15:10</strong><span>至 16:10</span></div>
-            <div><h5>接孩子放学</h5><p>春和路 18 号 · 南门</p><p class="poster-owner">爸爸 · 已确认 <span class="poster-status">待处理</span></p></div>
+            <div><h5>接孩子放学</h5><p>春和路 18 号 · 南门</p><p class="poster-owner">爸爸 · 待确认 <span class="poster-status">待处理</span></p></div>
           </li>
         </ul>
         <footer class="poster-foot"><div class="poster-stamp"><time datetime="2026-11-27T15:00:00+08:00">生成于 11月27日 15:00</time><span>1 / 2</span></div><p>仅发给家人 · 安排有变动时请重新发送</p></footer>
@@ -734,7 +883,7 @@ body {
             <div class="ro-time">15:10 - 16:10</div>
             <div class="ro-name">接孩子放学 <span class="ro-status">待处理</span></div>
             <div class="ro-place">春和路 18 号 · 南门</div>
-            <div class="ro-meta">爸爸 · 已确认</div>
+            <div class="ro-meta">爸爸 · 待确认</div>
           </div>
           <div class="ro-item">
             <div class="ro-time">18:00 - 19:30</div>
@@ -1119,6 +1268,84 @@ body {
     if (note) { field('event').textContent = note; renderPickup(); }
   });
   resetPickup();
+
+  const shopping = document.querySelector('#shopping-checklist');
+  const shoppingItems = shopping.querySelector('[data-shopping-items]');
+  const shoppingProgress = shopping.querySelector('[data-shopping-progress]');
+  const shoppingForm = shopping.querySelector('.shopping-add');
+  const shoppingInput = shoppingForm.elements.namedItem('item');
+  const shoppingComplete = shopping.querySelector('[data-shopping-complete]');
+  const shoppingStatus = shopping.querySelector('[data-shopping-status]');
+  function updateShoppingProgress() {
+    const boxes = [...shoppingItems.querySelectorAll('input[type="checkbox"]')];
+    shoppingProgress.textContent = '已完成 ' + boxes.filter(box => box.checked).length + '/' + boxes.length;
+  }
+  const shoppingHistory = shopping.querySelector('[data-shopping-history]');
+  function recordShopping(message) {
+    const entry = document.createElement('li');
+    entry.textContent = '爸爸' + message;
+    shoppingHistory.prepend(entry);
+  }
+  function attachShoppingActions(row) {
+    const name = row.querySelector('label span');
+    const edit = document.createElement('button');
+    const remove = document.createElement('button');
+    for (const [button, action] of [[edit, '改名'], [remove, '删除']]) {
+      button.type = 'button';
+      button.className = 'shopping-row-action';
+      button.textContent = action;
+      row.append(button);
+    }
+    edit.addEventListener('click', () => {
+      const old = name.textContent;
+      const next = window.prompt('修改子项名称', old)?.trim();
+      if (next && next !== old) {
+        name.textContent = next;
+        recordShopping('将「' + old + '」改名为「' + next + '」');
+      }
+    });
+    remove.addEventListener('click', () => {
+      if (!window.confirm('删除清单子项「' + name.textContent + '」？')) return;
+      recordShopping('删除了' + name.textContent);
+      row.remove();
+      updateShoppingProgress();
+    });
+  }
+  shoppingItems.querySelectorAll('li').forEach(attachShoppingActions);
+  shoppingItems.addEventListener('change', event => {
+    const box = event.target;
+    recordShopping((box.checked ? '勾选了' : '取消勾选了') + box.closest('label').querySelector('span').textContent);
+    updateShoppingProgress();
+  });
+  shoppingInput.addEventListener('input', () => shoppingInput.setCustomValidity(''));
+  shoppingForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const title = shoppingInput.value.trim();
+    if (!title) {
+      shoppingInput.setCustomValidity('请输入子项名称');
+      shoppingInput.reportValidity();
+      return;
+    }
+    const row = document.createElement('li');
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    const name = document.createElement('span');
+    checkbox.type = 'checkbox';
+    name.textContent = title;
+    label.append(checkbox, name);
+    row.append(label);
+    attachShoppingActions(row);
+    shoppingItems.append(row);
+    recordShopping('添加了' + title);
+    shoppingForm.reset();
+    updateShoppingProgress();
+    shoppingInput.focus();
+  });
+  shoppingComplete.addEventListener('click', () => {
+    const completed = shoppingStatus.textContent === '已完成';
+    shoppingStatus.textContent = completed ? '待处理' : '已完成';
+    shoppingComplete.textContent = completed ? '标记已完成' : '恢复待处理';
+  });
 </script>
 </body>
 </html>

@@ -21,3 +21,16 @@
 .more { text-align:center; color:var(--ink2); font-size:24rpx; margin-top:32rpx; }
 .state,.load-error { text-align:center; color:var(--ink2); padding-top:120rpx; line-height:1.7; }
 @media(max-width:340px){.home-page{padding-left:32rpx;padding-right:32rpx}.home-page button.schedule-entry{padding:32rpx}}
+
+.pending-heading { margin-top:32rpx; margin-bottom:16rpx; }
+.pending-list { padding:0 24rpx; border:1rpx solid var(--line); border-radius:24rpx; background:#fff; }
+.home-page button.pending-row { display:flex; align-items:center; justify-content:space-between; gap:16rpx; padding:16rpx 8rpx; min-height:88rpx; border-radius:0; background:transparent; color:var(--ink); }
+.pending-row + .pending-row { border-top:1rpx solid var(--line); }
+.home-page button.pending-row:active { background:#edf2e9; }
+.pending-main { min-width:0; }
+.pending-title { font-size:30rpx; font-weight:500; overflow-wrap:break-word; }
+.pending-category { font-size:24rpx; color:var(--brand); }
+.pending-date,.pending-arrow,.pending-state { color:var(--ink2); }
+.pending-date { font-size:24rpx; }
+.pending-state { font-size:28rpx; padding:24rpx 8rpx; }
+.home-page button.pending-retry { width:auto; margin:12rpx 0 0; color:var(--brand); background:#edf2e9; font-size:28rpx; }

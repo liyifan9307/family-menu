@@ -1,1 +1,19 @@
 @import "./common.wxss";
+
+.checklist-panel { padding:24rpx; margin-bottom:24rpx; border:1rpx solid #dde5dd; border-radius:24rpx; background:#fff; }
+.checklist-heading,.checklist-row,.checklist-form { display:flex; align-items:center; gap:16rpx; }
+.checklist-heading { justify-content:space-between; font-weight:600; }
+.checklist-count { color:#46765a; font-size:26rpx; }
+.checklist-row { min-height:88rpx; border-bottom:1rpx solid #e3e8e4; }
+.checklist-box { flex:none; width:36rpx; height:36rpx; border:2rpx solid #657368; border-radius:8rpx; text-align:center; line-height:36rpx; }
+.checked .checklist-box { background:#46765a; border-color:#46765a; color:#fff; }
+.checklist-toggle { flex:1; min-width:0; min-height:88rpx; display:flex; align-items:center; gap:16rpx; }
+.rename-input { flex:1; min-width:0; height:88rpx; }
+.schedule-page .checklist-action { flex:none; width:auto; min-height:80rpx; margin:0; padding:0 12rpx; background:transparent; color:#46765a; font-size:26rpx; }
+.checklist-name { overflow-wrap:anywhere; }
+.checked .checklist-name { color:#657368; text-decoration:line-through; }
+.checklist-form { margin-top:16rpx; }
+.checklist-form input { flex:1; min-width:0; height:88rpx; border:1rpx solid #c8d4ca; border-radius:14rpx; padding:0 16rpx; }
+.schedule-page .checklist-form button { width:auto; flex:none; }
+
+.list-tools .week-entry { padding:18rpx 0; color:#46765a; font-size:30rpx; line-height:52rpx; }

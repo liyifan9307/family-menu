@@ -1,1 +1,4 @@
-{"triggers":[{"name":"familyCleanup","type":"timer","config":"0 */1 * * * * *"}]}
+{
+  "permissions": { "openapi": ["security.msgSecCheck"] },
+  "triggers": [{"name":"familyCleanup","type":"timer","config":"0 */1 * * * * *"}]
+}

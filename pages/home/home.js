@@ -2,8 +2,14 @@ const api = require('../../utils/api')
 const auth = require('../../utils/auth')
 const schedule = require('../../utils/schedule')
 
+const pendingLabels = {
+  confirm: '等我确认',
+  handoff: '邀请我接任',
+  owned: '我负责且未完成',
+}
+
 Page({
-  data: { loading: true, familyName: '', error: '', families: [], currentFamilyId: '', showSwitcher: false, scheduleLoading: false, scheduleSummary: '', scheduleError: '', todayLabel: '', scheduleCount: 0, nextSchedule: null },
+  data: { loading: true, familyName: '', error: '', families: [], currentFamilyId: '', showSwitcher: false, scheduleLoading: false, scheduleSummary: '', scheduleError: '', todayLabel: '', scheduleCount: 0, nextSchedule: null, pendingItems: [], pendingLoading: true, pendingError: '' },
   onShow() { return this.reload() },
   onHide() { this.closeSwitcher() },
   toggleSwitcher() { this.setData({ showSwitcher: true }) },
@@ -32,7 +38,10 @@ Page({
       if (sequence !== this.sequence) return
       const family = session.families.find(f => f.familyId === session.currentFamilyId)
       this.setData({ familyName: family ? family.name : '我的家', families: session.families, currentFamilyId: session.currentFamilyId })
-      this.loadSchedule(session.currentFamilyId, sequence)
+      return Promise.all([
+        this.loadSchedule(session.currentFamilyId, sequence),
+        this.loadPending(session.currentFamilyId, sequence),
+      ])
     } catch (err) {
       if (sequence !== this.sequence) return
       this.setData({ error: err.message || '加载失败，请稍后重试' })
@@ -51,6 +60,38 @@ Page({
       const next = pending.find(i=>i.timeStart>=time)||pending[0]
       this.setData({nextSchedule:next||null,scheduleCount:r.items.length,scheduleSummary:next?(next.timeStart||'当天')+' '+next.title+' · '+next.ownerName:r.items.length?'今天的安排已结束':'今天还没有安排',scheduleLoading:false})
     } catch(e) { if(sequence===this.sequence)this.setData({scheduleError:e.message,scheduleLoading:false}) }
+  },
+  async loadPending(familyId, sequence) {
+    this.setData({ pendingItems: [], pendingLoading: true, pendingError: '' })
+    try {
+      const { items } = await schedule.call('listMyPending', { familyId })
+      if (sequence !== this.sequence || familyId !== this.data.currentFamilyId) return
+      const today = schedule.today()
+      const pendingItems = Object.keys(pendingLabels).flatMap(group =>
+        items.filter(item => item.group === group).map(item => ({
+          ...item,
+          category: pendingLabels[group],
+          dateLabel: item.date.slice(0, 4) === today.slice(0, 4)
+            ? Number(item.date.slice(5, 7)) + '月' + Number(item.date.slice(8, 10)) + '日'
+            : item.date,
+          overdue: item.date < today,
+        }))
+      )
+      this.setData({ pendingItems, pendingLoading: false })
+    } catch (error) {
+      if (sequence !== this.sequence || familyId !== this.data.currentFamilyId) return
+      this.setData({ pendingLoading: false, pendingError: error.message || '暂时无法读取待处理事项' })
+    }
+  },
+  retryPending() {
+    return this.loadPending(this.data.currentFamilyId, this.sequence)
+  },
+  openPending(event) {
+    const item = this.data.pendingItems.find(row => row.id === event.currentTarget.dataset.id)
+    if (!item) return
+    const params = { pendingId: item.id, pendingGroup: item.group, familyId: this.data.currentFamilyId }
+    const query = Object.keys(params).map(key => key + '=' + encodeURIComponent(params[key])).join('&')
+    wx.navigateTo({ url: '/pages/schedule/schedule?' + query })
   },
   gotoSchedule() { wx.navigateTo({url:'/pages/schedule/schedule'}) },
   onPullDownRefresh() { return this.reload().finally(() => wx.stopPullDownRefresh()) },

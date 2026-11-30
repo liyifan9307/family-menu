@@ -44,7 +44,7 @@ co_schedule_notify：familyId、scheduleId、eventVersion、recipientOpenid、ki
 | getSharedByToken | token、cursor? | 展示字段、nextCursor、expiresAt、serverTime |
 | generateShareCode | token | 临时可用的小程序码资源 |
 
-所有 item ID 必须再次核对 familyId，不能只凭 ID 写入。分页游标绑定家庭、日期和排序键；只读游标不得改变 token 范围，每页重新验权。相同时间按 _id 稳定排序。图片在客户端 canvas 生成，云函数只负责安全生成二维码；替代原 PRD 中含混的 generateShareImage。
+所有 item ID 必须再次核对 familyId，不能只凭 ID 写入。分页游标绑定家庭、日期和排序键；只读游标不得改变 token 范围，每页重新验权。相同时间按 _id 稳定排序。纯图片在客户端 canvas 生成。
 
 错误码：BAD_PARAM、NOT_MEMBER（现有兼容）、NO_PERMISSION（操作权限不足）、FAMILY_NOT_FOUND、FAMILY_DISSOLVING、NOT_FOUND、VERSION_CONFLICT、IDEMPOTENCY_CONFLICT、SHARE_INVALID、TEXT_RISK、SERVER_ERROR。成员失效清空家庭数据并刷新身份；单项操作无权仅提示并刷新权限，不能把它误判为被移出家庭。分享不存在、过期、撤销、家庭解散统一 SHARE_INVALID。
 
@@ -56,7 +56,7 @@ co_schedule_notify：familyId、scheduleId、eventVersion、recipientOpenid、ki
 
 成员移除与所有日程写入必须以同一家庭记录作为事务冲突协调点（写入递增 mutationVersion），确保移除/解散与写入不会仅凭事务外旧权限交错成功。迁移需同步修改 familyService 的 removeMember/joinFamily/dissolveFamily，不能只改 scheduleService。
 
-checkText 当前实现是放行占位，不能当作已完成检查。正式接入前核验官方内容安全接口和适用要求；失败或待审状态须有明确产品处理，不可伪称已检测通过。
+家庭名称及昵称使用微信 security.msgSecCheck v2 的资料场景。存在风险或待复核时返回 TEXT_RISK，接口异常或缺少有效结论时返回 CONTENT_CHECK_UNAVAILABLE。
 
 ## 5. 通知与分享
 
@@ -64,9 +64,9 @@ checkText 当前实现是放行占位，不能当作已完成检查。正式接�
 
 平台发送结果可能出现未知状态，应用侧按事件去重，但不承诺外部消息绝对只送一次；未知结果需单独记录，避免无条件重复推送。上线前核验模板字段长度、授权获取时机、可用额度/有效性以及模板 ID，使用两个真实账号验收。配置未完成时明确通知不可用。
 
-token 在分享按钮准备阶段生成，成功后才启用微信转发入口；生成失败可重试。二维码以 token 进入 readonly，核验小程序码 scene 参数限制、发布版路径与 URL 编码。短期图片资源限制访问与保留周期；不创建公开持久相册。
+token 在分享按钮准备阶段生成，成功后才启用微信转发入口；生成失败可重试。转发卡片以 token 进入 readonly，纯图片由设备绘制及保存。
 
-只读分享允许持有链接者查看，因此移除成员时撤销全家庭旧链接，而不是只撤销该成员生成的链接。图片无法撤回，应标明生成时间和扫码查看最新。生成图片前重新拉取所有分页，保留状态和完整姓名地点；过多记录拆为多张编号图片，不缩小字号硬塞。
+只读分享允许持有链接者查看，因此移除成员时撤销全家庭旧链接，而不是只撤销该成员生成的链接。图片无法撤回，应标明生成时间。生成图片前重新拉取所有分页，保留状态和完整姓名地点；过多记录拆为多张编号图片，不缩小字号硬塞。
 
 ## 6. 缓存、清理与部署
 

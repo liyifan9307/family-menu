@@ -19,6 +19,10 @@ const api = {
   async login(forceRefresh = false) {
     return ensureLogin(forceRefresh)
   },
+  // 通知冷启动时先读取目标家庭的身份，页面确认请求仍有效后再写入缓存。
+  getFamilySession(familyId) {
+    return call('login', { currentFamilyId: familyId })
+  },
   async getFamilies() {
     const r = await call('familyService', { action: 'getFamilies' })
     // 刷新后同步缓存
@@ -75,7 +79,7 @@ const api = {
     const fileID = await this.uploadAvatar(tempFilePath)
     return this.updateAvatar(fileID)
   },
-  // V3.9 昵称：走 checkText 预埋钩子 + 按 openid 跨家庭共用
+  // V3.9 昵称：通过微信内容检查后按 openid 跨家庭共用
   async updateProfile(nickName) {
     return call('familyService', { action: 'updateProfile', nickName })
   },

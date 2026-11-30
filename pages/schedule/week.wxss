@@ -1,0 +1,8 @@
+@import "./common.wxss";
+.weekly { padding-bottom:calc(40rpx + env(safe-area-inset-bottom)); }
+.weekly .schedule-card { padding:12rpx 24rpx 20rpx; }
+.weekly button.day-heading,.weekly button.weekly-item { display:flex; gap:16rpx; align-items:center; padding:16rpx 0; text-align:left; }
+.weekly button.day-heading { justify-content:space-between; font-weight:600; }
+.weekly button.weekly-item { border-top:1rpx solid #e3e8e4; border-radius:0; color:#263e32; }
+.weekly-time { width:86rpx; font-variant-numeric:tabular-nums; flex-shrink:0; }
+.weekly-item .item-title { min-width:0; }

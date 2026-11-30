@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
 
-function service({ beforeTransaction } = {}) {
+function service({ beforeTransaction, msgSecCheck = async () => ({ errCode: 0, result: { suggest: 'pass' } }) } = {}) {
   let openid = 'owner'
   let next = 0
   const future = new Date(Date.now() + 86400000)
@@ -33,6 +33,11 @@ function service({ beforeTransaction } = {}) {
           remove: async () => { delete data[name][id] },
         }
       },
+      async update({ data: value }) {
+        const { data: matches } = await this.get()
+        for (const row of matches) Object.assign(data[name][row._id], structuredClone(value))
+        return { stats: { updated: matches.length } }
+      },
       async add({ data: value }) {
         const id = 'new-' + ++next
         data[name][id] = { ...structuredClone(value), _id: id }
@@ -51,7 +56,7 @@ function service({ beforeTransaction } = {}) {
       }
     },
   }
-  const cloud = { init() {}, database: () => db, getWXContext: () => ({ OPENID: openid }) }
+  const cloud = { openapi: { security: { msgSecCheck } }, init() {}, database: () => db, getWXContext: () => ({ OPENID: openid }) }
   const exports = {}
   vm.runInNewContext(fs.readFileSync('cloudfunctions/familyService/index.js', 'utf8'), {
     require: name => name === 'wx-server-sdk' ? cloud : require(name),
@@ -162,4 +167,43 @@ test('每个家庭在成功改名后须等待 30 天，管理员移交不重置�
   assert.equal(s.data.co_family.f.name, '新家')
   s.data.co_family.f.lastRenamedAt = new Date(Date.now() - 30 * 86400000)
   assert.equal((await rename('另一个名字')).ok, true)
+})
+
+const textWrites = [
+  { action: 'createFamily', name: ' 新名字 ' },
+  { action: 'renameFamily', familyId: 'f', name: ' 新名字 ' },
+  { action: 'updateProfile', nickName: ' 新名字 ' },
+]
+
+for (const payload of textWrites) test(payload.action + ' 使用登录身份审核实际写入的文本', async () => {
+  let checked
+  const s = service({ msgSecCheck: async request => {
+    checked = { ...request }
+    return { errCode: 0, result: { suggest: 'pass' } }
+  } })
+  const result = await s.call({ ...payload, openid: 'forged' })
+  assert.equal(result.error, undefined)
+  assert.deepEqual(checked, { openid: 'owner', scene: 1, version: 2, content: '新名字' })
+  if (payload.action === 'updateProfile') assert.equal(s.data.co_member.a.nickName, '新名字')
+  else assert.equal(s.data.co_family[result.familyId || 'f'].name, '新名字')
+})
+
+for (const payload of textWrites) test(payload.action + ' 在审核拒绝或不可用时保留云端原值', async () => {
+  for (const [response, expected] of [
+    [{ result: { suggest: 'risky' } }, 'TEXT_RISK'],
+    [{ result: { suggest: 'review' } }, 'TEXT_RISK'],
+    [{ errCode: 40001, result: { suggest: 'pass' } }, 'CONTENT_CHECK_UNAVAILABLE'],
+    [{ result: { suggest: 'unknown' } }, 'CONTENT_CHECK_UNAVAILABLE'],
+    [null, 'CONTENT_CHECK_UNAVAILABLE'],
+    [new Error('upstream failure'), 'CONTENT_CHECK_UNAVAILABLE'],
+  ]) {
+    const s = service({ msgSecCheck: async () => {
+      if (response instanceof Error) throw response
+      return response
+    } })
+    const snapshot = structuredClone(s.data)
+    const result = await s.call(payload)
+    assert.equal(result.error.code, expected)
+    assert.deepEqual(s.data, snapshot)
+  }
 })

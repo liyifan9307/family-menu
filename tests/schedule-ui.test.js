@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
-function load(file,S){let page;let family='a';vm.runInNewContext(fs.readFileSync(file,'utf8'),{Page:p=>page=p,require:n=>n.endsWith('/schedule')?S:n.endsWith('/auth')?{getCurrentFamilyId:()=>family}:{},wx:{hideShareMenu(){},showShareMenu(){},showToast(){},showModal(){}},Date,console});page.setData=d=>Object.assign(page.data,d);return {page,family:id=>family=id}}
+function load(file,S,options={}){let page;let family='a';vm.runInNewContext(fs.readFileSync(file,'utf8'),{Page:p=>page=p,require:n=>n.endsWith('/schedule')?S:n.endsWith('/auth')?{getCurrentFamilyId:()=>family,...options.auth}:options.api||{},getApp:()=>({globalData:{}}),wx:{hideShareMenu(){},showShareMenu(){},showToast(){},showModal(){},...options.wx},Date,console});page.setData=d=>Object.assign(page.data,d);return {page,family:id=>family=id}}
 test('分享准备的旧响应不能覆盖切换后的日期',async()=>{let resolve;const {page}=load('pages/schedule/schedule.js',{call:()=>new Promise(r=>resolve=r)});Object.assign(page.data,{date:'2026-11-25',items:[{}],loading:false});page.seq=1;const pending=page.prepareShare();page.seq=2;page.data.date='2026-11-26';resolve({path:'old',token:'old'});await pending;assert.equal(page.data.shareReady,false)})
 
 test('无安排、加载中和加载失败都不能触发分享', async () => {
@@ -14,4 +14,179 @@ test('无安排、加载中和加载失败都不能触发分享', async () => {
     page.image()
     assert.equal(page.data.shareReady,false)
   }
+})
+
+test('首页跳转跨日期事项并在返回时刷新待处理',async()=>{
+  let navigation, items=[{id:'item-1',date:'2026-11-26',group:'owned'}]
+  const {page}=load('pages/home/home.js',{
+    today:()=> '2026-11-27',
+    display:items=>items,
+    all:async()=>({items:[]}),
+    call:async(action,{familyId})=>{
+      assert.equal(action,'listMyPending')
+      assert.equal(familyId,'a')
+      return {items}
+    },
+  },{
+    api:{login:async()=>({currentFamilyId:'a',families:[{familyId:'a',name:'我的家'}]})},
+    wx:{navigateTo:({url})=>{navigation=url}},
+  })
+  await page.onShow()
+  assert.equal(page.data.pendingItems[0].overdue,true)
+  page.openPending({currentTarget:{dataset:{id:'item-1'}}})
+  assert.equal(navigation,'/pages/schedule/schedule?pendingId=item-1&pendingGroup=owned&familyId=a')
+  items=[]
+  await page.onShow()
+  assert.equal(page.data.pendingItems.length,0)
+})
+
+test('首页入口直接读取跨日期详情，邀请失效后返回首页',async()=>{
+  let back=0
+  const {page}=load('pages/schedule/schedule.js',{
+    display:items=>items,
+    call:async(action,payload)=>{
+      if(action==='listEvents')return {events:[]}
+      assert.equal(action,'getDetail')
+      assert.equal(payload.scheduleId,'item-1')
+      if(payload.pendingGroup==='handoff')throw Object.assign(Error('待处理状态已更新'),{code:'PENDING_CHANGED'})
+      return {item:{_id:'item-1',date:'2026-11-29'},permissions:{}}
+    },
+  },{wx:{navigateBack:()=>{back++}}})
+  page.onLoad({pendingId:'item-1',pendingGroup:'owned',familyId:'a'})
+  await page.onShow()
+  assert.equal(page.data.direct,true)
+  assert.equal(page.data.detail._id,'item-1')
+  assert.equal(page.data.date,'2026-11-29')
+  page.close()
+  assert.equal(back,1)
+  page.onLoad({pendingId:'item-1',pendingGroup:'handoff',familyId:'a'})
+  await page.onShow()
+  assert.equal(back,2)
+})
+
+test('周末采购详情即时更新进度，保存失败恢复勾选，全部勾选仍待处理',async()=>{
+ let commit,reject
+ const {page}=load('pages/schedule/schedule.js',{
+  requestId:()=> 'shopping-test',display:items=>items,
+  call:action=>action==='listEvents'?Promise.resolve({events:[]}):new Promise((resolve,fail)=>{commit=resolve;reject=fail}),
+  lost:()=>false,
+ })
+ page.showDetail({item:{_id:'shopping',version:1,status:'pending',checklist:[
+  {id:'milk',name:'牛奶',checked:true},{id:'egg',name:'鸡蛋',checked:true},{id:'paper',name:'纸巾',checked:false},
+ ]},permissions:{}})
+ assert.equal(page.data.checkedCount,2)
+ const toggle=()=>page.toggleChecklistItem({currentTarget:{dataset:{id:'paper'}}})
+ const failed=toggle()
+ assert.equal(page.data.checkedCount,3)
+ reject(Error('网络异常'))
+ await failed
+ assert.equal(page.data.checkedCount,2)
+ const saved=toggle()
+ commit({item:{version:2,checklist:page.data.checklist}})
+ await saved
+ assert.equal(page.data.checkedCount,3)
+ assert.equal(page.data.detail.status,'pending')
+ page.checklistInput({detail:{value:' 水果 '}})
+ const added=page.addChecklistItem()
+ assert.equal(page.data.checklist.length,4)
+ assert.equal(page.data.checkedCount,3)
+ commit({item:{version:3,checklist:page.data.checklist}})
+ await added
+ assert.equal(page.data.checklistDraft,'')
+})
+
+test('清单改名与删除即时更新，失败还原，历史使用操作时的名称',async()=>{
+ let reject
+ const {page}=load('pages/schedule/schedule.js',{
+  display:rows=>rows,requestId:()=> 'rename-history',lost:()=>false,
+  call:action=>action==='listEvents'?Promise.resolve({events:[{action:'setChecklistItem',actorName:'爸爸',checklistChange:{name:'纸巾',checked:true},createdAt:0}]}):new Promise((_,fail)=>{reject=fail}),
+ })
+ page.showDetail({item:{_id:'shopping',version:1,checklist:[{id:'paper',name:'纸巾',checked:true}]},permissions:{}})
+ await new Promise(resolve=>setImmediate(resolve))
+ assert.equal(page.data.events[0].description,'爸爸勾选了纸巾')
+ const rename=page.saveChecklist('renameChecklistItem',{id:'paper',name:'厨房纸'})
+ assert.equal(page.data.checklist[0].name,'厨房纸')
+ assert.equal(page.data.checkedCount,1)
+ reject(Error('网络异常'))
+ await rename
+ assert.equal(page.data.checklist[0].name,'纸巾')
+ const del=page.saveChecklist('deleteChecklistItem',{id:'paper'})
+ assert.equal(page.data.checklist.length,0)
+ reject(Error('网络异常'))
+ await del
+ assert.equal(page.data.checkedCount,1)
+})
+
+test('未来七天从今天起跨月排列，空日保留，事项与日期打开对应页面',async()=>{
+ const S=require('../utils/schedule')
+ let url
+ const {page}=load('pages/schedule/week.js',{
+  ...S,today:()=> '2026-12-30',all:async(action,{date,familyId})=>{
+   assert.equal(action,'listByDate')
+   assert.equal(familyId,'a')
+   return {items:date==='2027-01-01'?[{_id:'event A',title:'聚餐',status:'pending'}]:[]}
+  },
+ },{wx:{navigateTo:nav=>{url=nav.url}}})
+ await page.onShow()
+ assert.deepEqual(Array.from(page.data.days,d=>d.date),['2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-04','2027-01-05'])
+ assert.equal(page.data.days[2].items[0].statusLabel,'待处理')
+ page.openItem({currentTarget:{dataset:{id:'event A'}}})
+ assert.equal(url,'/pages/schedule/schedule?scheduleId=event%20A&familyId=a')
+ page.openDay({currentTarget:{dataset:{date:'2027-01-01'}}})
+ assert.equal(url,'/pages/schedule/schedule?date=2027-01-01&familyId=a')
+})
+
+test('通知跨家庭直达具体事项，验证成功后才切换家庭',async()=>{
+ let target,active='a'
+ const {page,family}=load('pages/schedule/schedule.js',{
+  display:items=>items,
+  call:async(action,args)=>{
+   if(action==='listEvents')return {events:[]}
+   assert.equal(action,'getDetail')
+   assert.equal(args.familyId,'b')
+   assert.equal(args.scheduleId,'shopping')
+   return {item:{_id:'shopping',date:'2026-12-08'},permissions:{}}
+  },
+ },{
+  api:{getFamilySession:async id=>{target=id;return {currentFamilyId:id,families:[],member:{}}}},
+  auth:{saveSession:session=>{active=session.currentFamilyId;family(active)}},
+ })
+ page.onLoad({scheduleId:'shopping',familyId:'b'})
+ await page.onShow()
+ assert.equal(target,'b')
+ assert.equal(active,'b')
+ assert.equal(page.data.detail._id,'shopping')
+ assert.equal(page.data.date,'2026-12-08')
+})
+
+test('从子项更多菜单改名和删除，取消删除保留子项',async()=>{
+ let menu,modal,lastAction
+ const {page}=load('pages/schedule/schedule.js',{
+  display:rows=>rows,requestId:()=> 'item-menu',
+  call:async(action,payload)=>{
+   if(action==='listEvents')return {events:[]}
+   lastAction=action
+   return {item:{version:payload.expectedVersion+1,checklist:page.data.checklist}}
+  },
+ },{
+  wx:{showActionSheet:options=>{menu=options},showModal:options=>{modal=options}},
+ })
+ page.showDetail({item:{_id:'task',version:1,checklist:[{id:'row',name:'纸巾',checked:true}]},permissions:{}})
+ const event={currentTarget:{dataset:{id:'row'}}}
+ page.manageChecklistItem(event)
+ menu.success({tapIndex:0})
+ assert.equal(page.data.renameDraft,'纸巾')
+ page.renameInput({detail:{value:' 厨房纸 '}})
+ await page.renameChecklistItem()
+ assert.equal(lastAction,'renameChecklistItem')
+ assert.equal(page.data.renameId,'')
+ assert.equal(page.data.checklist[0].name,'厨房纸')
+ page.manageChecklistItem(event)
+ menu.success({tapIndex:1})
+ modal.success({confirm:false})
+ assert.equal(page.data.checklist.length,1)
+ modal.success({confirm:true})
+ await new Promise(resolve=>setImmediate(resolve))
+ assert.equal(lastAction,'deleteChecklistItem')
+ assert.equal(page.data.detail.checklist.length,0)
 })

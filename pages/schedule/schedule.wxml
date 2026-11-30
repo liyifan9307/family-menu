@@ -1,10 +1,15 @@
 <view class="schedule-page">
+  <block wx:if="{{direct}}">
+    <view wx:if="{{loading}}" class="state">正在读取事项…</view>
+    <view wx:elif="{{error}}" class="state">{{error}}<button bindtap="openPending">重试</button><button class="text-button" bindtap="close">返回首页</button></view>
+  </block>
+  <block wx:else>
   <view class="date-nav">
     <button data-days="-1" bindtap="changeDate" aria-label="前一天">‹</button>
     <text class="date-label">{{date}}</text>
     <button data-days="1" bindtap="changeDate" aria-label="后一天">›</button>
   </view>
-  <view class="list-tools"><button class="text-button" bindtap="today">回到今天</button><button class="text-button" bindtap="subscribe">开启变更通知</button></view>
+  <view class="list-tools"><button class="text-button" bindtap="today">回到今天</button><navigator class="week-entry" url="/pages/schedule/week">未来七天</navigator><button class="text-button" bindtap="subscribe">开启变更通知</button></view>
   <view wx:if="{{loading}}" class="state">正在加载安排…</view>
   <view wx:elif="{{error}}" class="state">{{error}}<button bindtap="reload">重新加载</button></view>
   <view wx:elif="{{!items.length}}" class="state"><view class="state-symbol">＋</view><view>这一天还没有安排</view><view class="hint">点右下角，为家人加一条</view></view>
@@ -15,6 +20,7 @@
     </view>
   </view>
   <view class="bottom-actions"><button wx:if="{{!shareReady}}" class="ghost" bindtap="prepareShare" loading="{{sharing}}" disabled="{{loading || error || !items.length || sharing}}">分享给家人</button><button wx:else class="ghost" open-type="share" disabled="{{loading || error || !items.length}}">点击转发</button><button class="ghost" bindtap="image" disabled="{{loading || error || !items.length}}">转发图片</button><button class="primary fab" bindtap="add" aria-label="添加事项">＋</button></view>
+  </block>
   <view wx:if="{{detail}}" class="overlay" bindtap="close">
     <view class="sheet" catchtap="noop">
       <view class="sheet-handle"></view>
@@ -28,6 +34,26 @@
         <view wx:if="{{detail.place}}" class="detail-row"><view class="detail-label">地点</view><view>{{detail.place}}</view></view>
         <view class="detail-row"><view class="detail-label">{{detail.childName ? '孩子 / 负责人' : '负责人'}}</view><view>{{detail.childName ? detail.childName + ' · ' : ''}}{{detail.ownerName}}</view></view>
         <view wx:if="{{detail.note}}" class="detail-row"><view class="detail-label">备注</view><view class="detail-note">{{detail.note}}</view></view>
+      </view>
+      <view class="checklist-panel">
+        <view class="checklist-heading"><text>清单</text><text class="checklist-count">已完成 {{checkedCount}}/{{checklist.length}}</text></view>
+        <view wx:for="{{checklist}}" wx:key="id" class="checklist-row {{item.checked ? 'checked' : ''}}">
+          <block wx:if="{{renameId === item.id}}">
+            <input class="rename-input" focus="{{true}}" aria-label="新的子项名称" maxlength="-1" value="{{renameDraft}}" disabled="{{busy}}" bindinput="renameInput" confirm-type="done" bindconfirm="renameChecklistItem"/>
+            <button class="checklist-action" disabled="{{busy}}" bindtap="renameChecklistItem">保存</button>
+            <button class="checklist-action" disabled="{{busy}}" bindtap="cancelRename">取消</button>
+          </block>
+          <block wx:else>
+            <view class="checklist-toggle" data-id="{{item.id}}" bindtap="toggleChecklistItem" aria-role="checkbox" aria-checked="{{item.checked}}" aria-label="{{item.name}}">
+              <text class="checklist-box">{{item.checked ? '✓' : ''}}</text><text class="checklist-name">{{item.name}}</text>
+            </view>
+            <button class="checklist-action" data-id="{{item.id}}" disabled="{{busy}}" aria-label="管理{{item.name}}" bindtap="manageChecklistItem">更多</button>
+          </block>
+        </view>
+        <view class="checklist-form">
+          <input placeholder="添加子项" aria-label="子项名称" maxlength="-1" value="{{checklistDraft}}" disabled="{{busy}}" bindinput="checklistInput" confirm-type="done" bindconfirm="addChecklistItem"/>
+          <button class="ghost" disabled="{{busy || !canAddChecklist}}" bindtap="addChecklistItem">添加</button>
+        </view>
       </view>
       <view wx:if="{{detail.requiresConfirmation}}" class="confirmation-panel">
         <view><text>负责人确认</text><text class="badge">{{detail.confirmationLabel}}</text></view>
@@ -43,7 +69,7 @@
         <button wx:if="{{permissions.replyHandoff}}" class="ghost" data-action="declineHandoff" bindtap="handoffAction" disabled="{{busy}}">无法接任</button>
         <button wx:if="{{permissions.withdrawHandoff}}" class="ghost" data-action="withdrawHandoff" bindtap="handoffAction" disabled="{{busy}}">撤回邀请</button>
       </view>
-      <button wx:if="{{permissions.edit}}" class="primary" bindtap="edit">编辑安排</button>
+      <button wx:if="{{permissions.edit}}" class="primary" bindtap="edit" disabled="{{busy}}">编辑安排</button>
       <block wx:if="{{permissions.status}}">
         <button wx:if="{{detail.status === 'pending' && permissions.complete}}" class="{{permissions.edit ? 'ghost' : 'primary'}}" data-action="setStatus" data-status="done" bindtap="action" disabled="{{busy}}">标记已完成</button>
         <button wx:if="{{detail.status === 'pending'}}" class="ghost" data-action="setStatus" data-status="cancelled" bindtap="action" disabled="{{busy}}">取消安排</button>
@@ -53,7 +79,7 @@
       <view class="section">变更记录</view>
       <view wx:if="{{events.length}}" class="history-list">
         <view wx:for="{{events}}" wx:key="_id" class="event">
-          <view class="event-description">{{item.actorName}} · {{item.label}}{{item.toStatusLabel ? ' · ' + item.toStatusLabel : ''}}{{item.reason ? ' · ' + item.reason : ''}}</view>
+          <view class="event-description">{{item.description}}</view>
           <view class="event-time">{{item.time}}</view>
         </view>
       </view>

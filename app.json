@@ -5,6 +5,7 @@
     "pages/my/my",
     "pages/schedule/schedule",
     "pages/schedule/edit",
+    "pages/schedule/week",
     "pages/schedule/readonly",
     "pages/schedule/share"
   ],

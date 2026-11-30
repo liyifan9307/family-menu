@@ -479,3 +479,38 @@ body {
 #member-detail .pickup-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;color:var(--canvas-ink)}
 #member-detail [data-pickup="ask"],#member-detail [data-pickup="reply"]{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #member-detail [data-pickup="waiting"]:empty,#member-detail [data-pickup="event"]:empty{display:none}
+
+/* 首页的待处理入口采用可直接打开详情的列表行。 */
+#my-pending{margin-top:var(--space-16);scroll-margin-top:var(--space-16)}
+#my-pending h4{font-size:16px;margin:0 0 var(--space-8);color:var(--ink)}
+.pending-list{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--card);padding:0 var(--space-12)}
+.pending-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);padding:var(--space-8) var(--space-4);min-height:44px;text-decoration:none;color:var(--ink)}
+.pending-row+.pending-row{border-top:1px solid var(--line)}
+.pending-row strong,.pending-row small{display:block}
+.pending-row strong{font-size:15px;font-weight:600}
+.pending-row small{font-size:12px;color:var(--ink2)}
+.pending-category{color:var(--brand);font-size:12px;font-weight:600}
+.pending-row:hover,.pending-row:focus-visible{background:var(--soft)}
+
+.shopping-list { display:grid; gap:var(--space-8); margin:var(--space-12) 0; padding:var(--space-12); border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--card); }
+.shopping-heading { display:flex; justify-content:space-between; align-items:center; gap:var(--space-8); }
+.shopping-heading h4 { margin:0; font-size:16px; }
+.shopping-heading [role="status"] { color:var(--brand); font-size:13px; }
+.shopping-list ul { list-style:none; padding:0; margin:0; }
+.shopping-list li+li { border-top:1px solid var(--line); }
+.shopping-list li label { display:flex; align-items:center; gap:var(--space-8); min-height:44px; cursor:pointer; overflow-wrap:anywhere; }
+.shopping-list li input { flex:none; width:18px; height:18px; margin:0; accent-color:var(--brand); }
+.shopping-list li input:checked+span { color:var(--ink2); }
+.shopping-add { display:flex; align-items:stretch; gap:var(--space-8); }
+.shopping-add input { flex:1; min-width:0; padding:var(--space-8); border:1px solid var(--line); border-radius:var(--radius); font:inherit; }
+.shopping-add .btn { flex:none; padding-inline:var(--space-12); cursor:pointer; }
+#shopping-checklist [data-shopping-complete] { border:0; cursor:pointer; }
+.shopping-list [data-shopping-items] li { display:flex; align-items:center; gap:6px; }
+.shopping-list [data-shopping-items] label { flex:1; min-width:0; }
+.shopping-row-action { min-height:44px; padding:0 4px; background:none; border:0; font:inherit; font-size:13px; color:var(--brand); cursor:pointer; }
+.week-sample { display:grid; gap:10px; }
+.week-day { padding:12px; border:1px solid var(--line); border-radius:var(--radius); background:var(--card); }
+.week-day h4 { margin:0 0 6px; font-size:14px; }
+.week-day p { margin:4px 0; color:var(--ink2); font-size:13px; }
+.week-day a { color:var(--brand); }
+[data-repeat-week]:not(:checked) ~ .repeat-dates { display:none; }

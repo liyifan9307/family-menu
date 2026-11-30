@@ -148,3 +148,39 @@ test('分批解散先关闭加载和旧面板，再刷新家庭', async () => {
   await pending
   assert.deepEqual(snapshot, { dissolving: false, panel: '', hideLoading: true })
 })
+
+test('审核失败后重开同一家庭的改名框时保留草稿', async () => {
+  const { page, calls } = load('pages/my/my.js', { renameFamily: async () => { throw Error('请修改家庭名称') } })
+  Object.assign(page.data, { family: { name: '老名字' }, currentFamilyId: 'f', isAdmin: true })
+  const first = page.renameFamily()
+  calls.at(-1)[1].success({ confirm: true, content: '草稿名' })
+  await first
+  const second = page.renameFamily()
+  assert.equal(calls.at(-1)[1].content, '草稿名')
+  calls.at(-1)[1].success({ confirm: false })
+  await second
+})
+
+test('昵称审核失败时保留资料草稿并等待用户修改', async () => {
+  let avatarWrites = 0
+  const { page } = load('pages/my/my.js', {
+    updateProfile: async () => { throw Error('请修改昵称') },
+    changeAvatar: async () => { avatarWrites++ },
+  })
+  Object.assign(page.data, { draftNickName: '昵称草稿', pendingAvatarPath: 'new.png', showProfile: true })
+  await page.saveProfile()
+  assert.equal(page.data.draftNickName, '昵称草稿')
+  assert.equal(page.data.pendingAvatarPath, 'new.png')
+  assert.equal(page.data.showProfile, true)
+  assert.equal(page.data.profileSaving, false)
+  assert.equal(avatarWrites, 0)
+})
+
+test('创建家庭遇到审核错误时保留名称并允许重试', async () => {
+  const { page } = load('pages/identity/identity.js', { createFamily: async () => { throw Error('内容检查暂不可用') } })
+  Object.assign(page.data, { mode: 'create', familyName: '家庭草稿' })
+  await page.doCreate()
+  assert.equal(page.data.familyName, '家庭草稿')
+  assert.equal(page.data.mode, 'create')
+  assert.equal(page.data.submitting, false)
+})

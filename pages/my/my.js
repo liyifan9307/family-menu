@@ -131,12 +131,16 @@ Page({
       wx.showModal({ title: '暂不能修改家庭名称', content: '下次可修改时间为 ' + available + '（北京时间）', showCancel: false })
       return
     }
+    const draft = this.renameDraft
+    this.renameDraft = null
     await this.confirmSetting({
-      title: '修改家庭名称', editable: true, content: family.name, placeholderText: '输入 1 到 20 个字', confirmText: '保存',
+      title: '修改家庭名称', editable: true, content: draft && draft.familyId === currentFamilyId ? draft.name : family.name, placeholderText: '输入 1 到 20 个字', confirmText: '保存',
     }, async result => {
-      const name = (result.content || '').trim()
+      this.renameDraft = { familyId: currentFamilyId, name: result.content || '' }
+      const name = this.renameDraft.name.trim()
       if (!name || name.length > 20) throw new Error('家庭名称须为 1 到 20 个字')
       await api.renameFamily(currentFamilyId, name)
+      this.renameDraft = null
     }, '家庭名称已更新')
   },
   async transferAdmin(e) {
@@ -341,10 +345,9 @@ Page({
     this.setData({ profileSaving: true })
     wx.showLoading({ title: '保存中' })
     try {
-      // 头像：本地临时路径上传云存储 + 落库（有改动才做）
+      // 先提交昵称，审核失败时两个字段都留在资料编辑框里。
+      if (nickName && nickName !== (this.data.me && this.data.me.nickName)) await api.updateProfile(nickName)
       if (pendingAvatar) await api.changeAvatar(pendingAvatar)
-      // 昵称：走 checkText 预埋 + 按 openid 跨家庭共用（有改动才做）
-      if (nickName) await api.updateProfile(nickName)
       // 刷新本地 member 缓存 + 成员列表，头像昵称立即生效、跨家庭一致
       await api.login(true).catch(() => {})
       await this.reload()

@@ -45,6 +45,36 @@ async function decorate(items) {
   }))
 }
 
+function pendingGroup(item, member) {
+  if(item.deletedAt||item.status!=='pending')return ''
+  if(item.requiresConfirmation&&item.handoff?.targetOpenid===member.openid&&item.handoff.joinedAt===joinedAt(member))return 'handoff'
+  if(item.ownerOpenid!==member.openid)return ''
+  return item.requiresConfirmation&&!item.ownerConfirmed?'confirm':'owned'
+}
+
+async function listMyPending(familyId,member) {
+  const base={familyId,deletedAt:null,status:'pending'}
+  const matches=await Promise.all([
+    {ownerOpenid:member.openid},
+    {'handoff.targetOpenid':member.openid},
+  ].map(async filter=>{
+    const items=[]
+    let lastId
+    while(true){
+      const where={...base,...filter,...(lastId?{_id:db.command.gt(lastId)}:{})}
+      const r=await db.collection('co_schedule').where(where).orderBy('_id','asc').limit(50).get()
+      items.push(...r.data)
+      if(r.data.length<50)return items
+      lastId=r.data[r.data.length-1]._id
+    }
+  }))
+  const items=[...new Map(matches.flat().map(item=>[item._id,item])).values()]
+    .map(item=>({id:item._id,title:item.title,date:item.date,timeStart:item.timeStart||'',group:pendingGroup(item,member)}))
+    .filter(item=>item.group)
+  items.sort((a,b)=>a.date.localeCompare(b.date)||a.timeStart.localeCompare(b.timeStart)||a.id.localeCompare(b.id))
+  return {items}
+}
+
 async function applyOwnership(item,previous,fields,tx) {
   if(fields.ownerOpenid!==undefined&&typeof fields.ownerOpenid!=='string')R.fail('BAD_PARAM','负责人格式无效')
   if(fields.requiresConfirmation!==undefined&&typeof fields.requiresConfirmation!=='boolean')R.fail('BAD_PARAM','确认设置无效')
@@ -115,11 +145,39 @@ async function list(familyId,date,cursor,limit=20) {
   const more=r.data.length>size, rows=r.data.slice(0,size),last=rows[rows.length-1]
   return {items:await decorate(rows),nextCursor:more?Buffer.from(JSON.stringify({familyId,date,time:last.timeStart,id:last._id})).toString('base64'):null,serverTime:Date.now()}
 }
+const checklistActions=['addChecklistItem','setChecklistItem','renameChecklistItem','deleteChecklistItem']
+
+function updateChecklist(action,rows,fields,id) {
+  let name
+  if(action==='addChecklistItem'||action==='renameChecklistItem'){
+    name=typeof fields.name==='string'?fields.name.trim():''
+    if(!name)R.fail('BAD_PARAM','请输入子项名称')
+  }
+  if(action==='addChecklistItem')return {rows:[...rows,{id,name,checked:false}],change:{name}}
+  const current=rows.find(row=>row.id===fields.id)
+  if(!current)R.fail('BAD_PARAM','清单子项不存在')
+  if(action==='deleteChecklistItem')return {rows:rows.filter(row=>row!==current),change:{name:current.name}}
+  if(action==='renameChecklistItem')return {
+    rows:rows.map(row=>row===current?{...row,name}:row),change:{oldName:current.name,name},
+  }
+  if(typeof fields.checked!=='boolean')R.fail('BAD_PARAM','勾选状态无效')
+  return {
+    rows:rows.map(row=>row===current?{...row,checked:fields.checked}:row),
+    change:{name:current.name,checked:fields.checked},
+  }
+}
+
 async function mutate(e,openid) {
   if(typeof e.requestId!=='string'||!/^[-\w]{8,100}$/.test(e.requestId))R.fail('BAD_PARAM','请求标识无效')
   const payload={action:e.action,scheduleId:e.scheduleId||null,expectedVersion:e.expectedVersion||null,fields:e.fields||null,targetStatus:e.targetStatus||null,reason:e.reason||'',...(e.targetOpenid?{targetOpenid:e.targetOpenid}:{})}
+  if(e.repeatWeekly!==undefined&&typeof e.repeatWeekly!=='boolean')R.fail('BAD_PARAM','重复设置无效')
+  if(e.repeatWeekly){
+    if(e.action!=='create')R.fail('BAD_PARAM','只能在新增事项时设置重复')
+    payload.repeatWeekly=true
+  }
   const fingerprint=hash(JSON.stringify(payload)), rid=hash(`${e.familyId}:${openid}:${e.requestId}`)
   const tx=await db.startTransaction()
+  const checklistAction=checklistActions.includes(e.action)
   let result
   try {
     const {family,member}=await context(e.familyId,openid,tx)
@@ -127,17 +185,23 @@ async function mutate(e,openid) {
     const prior=await read(tx,'co_schedule_request',rid)
     if(prior){if(prior.payloadHash!==fingerprint)R.fail('IDEMPOTENCY_CONFLICT','请勿修改待确认请求');await tx.rollback();return prior.result}
     const now=Date.now()
-    let previous=null, item
+    let previous=null, item, checklistChange
     if(e.action==='create') {
       item={...R.validate(e.fields||{}),familyId:e.familyId,createdBy:openid,createdAt:now,status:'pending',deletedAt:null,version:1}
     } else {
       previous=await read(tx,'co_schedule',e.scheduleId)
       if(!previous||previous.familyId!==e.familyId||previous.deletedAt)R.fail('NOT_FOUND','事项不存在')
       const p=R.permissions(member,previous)
-      if(!handoffActions.includes(e.action)&&!(e.action==='setStatus'?(e.targetStatus==='done'?p.complete:p.status):p.edit))R.fail('NO_PERMISSION','无权执行此操作')
+      if(!checklistAction&&!handoffActions.includes(e.action)&&!(e.action==='setStatus'?(e.targetStatus==='done'?p.complete:p.status):p.edit))R.fail('NO_PERMISSION','无权执行此操作')
       // 拒绝覆盖家人刚保存的新版本，客户端可保留草稿供核对。
       if(previous.version!==e.expectedVersion)R.fail('VERSION_CONFLICT','家人已更新这条安排，请查看最新内容')
       item={...previous,version:previous.version+1}
+      // 清单由有效家庭成员共同维护，整件事项仍按原有权限手动完成。
+      if(checklistAction){
+        const updated=updateChecklist(e.action,previous.checklist||[],e.fields||{},rid)
+        item.checklist=updated.rows
+        checklistChange=updated.change
+      }
       if(e.action==='update')item={...item,...R.validate({...previous,...e.fields})}
       if(handoffActions.includes(e.action))await applyHandoff(e,item,member,p,tx)
       if(e.action==='setStatus') {
@@ -150,25 +214,46 @@ async function mutate(e,openid) {
     }
     if(e.action==='create'||e.action==='update') {
       await applyOwnership(item,previous,e.fields||{},tx)
+    }
+    if(e.action==='create'||e.action==='update'||e.action==='addChecklistItem'||e.action==='renameChecklistItem'){
+      const content=checklistAction?checklistChange.name:[item.title,item.place,item.childName,item.note].filter(Boolean).join('；')
       // 新增和编辑必须通过微信内容检查。接口异常时中止写入，客户端保留草稿。
       let checked
-      try { checked=await cloud.openapi.security.msgSecCheck({openid,scene:2,version:2,content:[item.title,item.place,item.childName,item.note].filter(Boolean).join('；')}) }
+      try { checked=await cloud.openapi.security.msgSecCheck({openid,scene:2,version:2,content}) }
       catch(_) { R.fail('CONTENT_CHECK_UNAVAILABLE','内容检查暂不可用，内容已保留，请重试') }
       if(!checked.result||checked.result.suggest!=='pass')R.fail('TEXT_RISK','内容未通过检查，请修改后重试')
     }
     item.updatedAt=now;item.updatedBy=openid
-    if(item._id){const {_id,...data}=item;await tx.collection('co_schedule').doc(_id).set({data})}
-    else {const r=await tx.collection('co_schedule').add({data:item});item._id=r._id}
     const reason=typeof e.reason==='string'?e.reason.trim():''
     if(Array.from(reason).length>200)R.fail('BAD_PARAM','原因不超过200字')
-    await tx.collection('co_schedule_event').add({data:{familyId:e.familyId,scheduleId:item._id,actorOpenid:openid,action:e.action,fromStatus:previous?previous.status:null,toStatus:item.status,changedFields:Object.keys(e.fields||{}),reason,createdAt:now,version:item.version}})
     // 通知涉及的负责人、接任人和发起人，排除重复收件人与操作者。
-    const recipients=[...new Set([item.ownerOpenid,previous?.ownerOpenid,item.handoff?.targetOpenid,previous?.handoff?.requestedBy])]
+    const recipients=checklistAction?[]:[...new Set([item.ownerOpenid,previous?.ownerOpenid,item.handoff?.targetOpenid,previous?.handoff?.requestedBy])]
       .filter(id=>id&&id!==openid)
-    for(const recipientOpenid of recipients)await tx.collection('co_schedule_notify').add({data:{familyId:e.familyId,scheduleId:item._id,eventVersion:item.version,recipientOpenid,kind:e.action,status:'pending',attempts:0,nextAttemptAt:now,createdAt:now}})
+    const dates=[item.date]
+    if(e.repeatWeekly){
+      for(const days of [7,14,21]){
+        const next=new Date(Date.parse(item.date+'T00:00:00Z')+days*86400000)
+        dates.push(R.date(next.toISOString().split('T')[0]))
+      }
+    }
+    const scheduleIds=[]
+    for(const date of dates){
+      let scheduleId=item._id
+      if(scheduleId){
+        const {_id,...data}=item
+        await tx.collection('co_schedule').doc(scheduleId).set({data})
+      }else{
+        const created=await tx.collection('co_schedule').add({data:{...item,date}})
+        scheduleId=created._id
+      }
+      scheduleIds.push(scheduleId)
+      await tx.collection('co_schedule_event').add({data:{familyId:e.familyId,scheduleId,actorOpenid:openid,action:e.action,...(checklistChange?{checklistChange}:{}),fromStatus:previous?previous.status:null,toStatus:item.status,changedFields:Object.keys(e.fields||{}),reason,createdAt:now,version:item.version}})
+      for(const recipientOpenid of recipients)await tx.collection('co_schedule_notify').add({data:{familyId:e.familyId,scheduleId,eventVersion:item.version,recipientOpenid,kind:e.action,status:'pending',attempts:0,nextAttemptAt:now,createdAt:now}})
+    }
+    item._id=scheduleIds[0]
     // 与成员变更和解散操作更新同一家庭文档，让并发事务发生冲突。
     await tx.collection('co_family').doc(e.familyId).update({data:{mutationVersion:(family.mutationVersion||0)+1}})
-    result={item,notificationStatus:recipients.length?'pending':'not_needed'}
+    result={item,...(e.repeatWeekly?{scheduleIds}:{}),notificationStatus:recipients.length?'pending':'not_needed'}
     await tx.collection('co_schedule_request').doc(rid).set({data:{familyId:e.familyId,actorOpenid:openid,requestId:e.requestId,payloadHash:fingerprint,result,createdAt:now}})
     await tx.commit()
   } catch(err){try{await tx.rollback()}catch(_){}throw err}
@@ -191,24 +276,32 @@ exports.main=async(e={})=>{
     }
     const {family,member}=await context(e.familyId,openid)
     if(e.action==='notificationConfig')return {templateId:process.env.SCHEDULE_TEMPLATE_ID||''}
-    if(['create','update','setStatus','delete',...handoffActions].includes(e.action)){
+    if(['create','update','setStatus','delete',...handoffActions,...checklistActions].includes(e.action)){
       // 先提交日程与通知任务。发送失败仅影响通知结果，不撤销日程。
       const result=await mutate(e,openid)
+      if(checklistActions.includes(e.action))return result
       try {
-        await notifications.pending(e.familyId,result.item._id)
-        if(result.notificationStatus==='pending'){
-          const tasks=await db.collection('co_schedule_notify').where({scheduleId:result.item._id,eventVersion:result.item.version}).get()
-          result.notificationStatus=tasks.data.every(t=>t.status==='sent'||t.status==='cancelled')?'sent':'unavailable'
+        const ids=result.scheduleIds||[result.item._id]
+        let delivered=true
+        for(const scheduleId of ids){
+          await notifications.pending(e.familyId,scheduleId)
+          if(result.notificationStatus==='pending'){
+            const tasks=await db.collection('co_schedule_notify').where({scheduleId,eventVersion:result.item.version}).get()
+            if(!tasks.data.length||tasks.data.some(t=>t.status!=='sent'&&t.status!=='cancelled'))delivered=false
+          }
         }
+        if(result.notificationStatus==='pending')result.notificationStatus=delivered?'sent':'unavailable'
       } catch(_) { result.notificationStatus='unavailable' }
 
       return result
     }
+    if(e.action==='listMyPending')return await listMyPending(e.familyId,member)
     if(e.action==='listByDate')return await list(e.familyId,e.date,e.cursor,e.limit)
     if(e.action==='getDetail'||e.action==='listEvents') {
       const item=await read(db,'co_schedule',e.scheduleId)
       if(!item||item.familyId!==e.familyId||item.deletedAt)R.fail('NOT_FOUND','事项不存在')
       if(e.action==='getDetail'){
+        if(e.pendingGroup&&pendingGroup(item,member)!==e.pendingGroup)R.fail('PENDING_CHANGED','这条事项的待处理状态已更新')
         const view=(await decorate([item]))[0]
         return {item:view,permissions:{
           ...R.permissions(member,item),

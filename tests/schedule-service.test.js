@@ -1,12 +1,17 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
-function setup(){
+function setup({beforeAdd=()=>{}}={}){
  const data={co_family:{f:{_id:'f',name:'家',ownerOpenid:'a'}},co_member:{a:{_id:'a',familyId:'f',openid:'a',role:'admin',status:'active'},b:{_id:'b',familyId:'f',openid:'b',role:'member',status:'active'}}};let next=0,openid='a'
- function matches(row,query){return Object.entries(query).every(([k,v])=>v&&typeof v==='object'&&v.op?v.op==='lte'?row[k]<=v.value:row[k]>v.value:row[k]===v)}
+ function matches(row,query){
+  return Object.entries(query).every(([key,value])=>{
+   const actual=key.split('.').reduce((object,field)=>object?.[field],row)
+   return value&&typeof value==='object'&&value.op?value.op==='lte'?actual<=value.value:actual>value.value:actual===value
+  })
+ }
  function collection(name){data[name] ||= {};let query={},limit=100,offset=0,sort=[];const api={
   doc(id){return {get:async()=>({data:structuredClone(data[name][id]||null)}),set:async({data:d})=>{data[name][id]={...structuredClone(d),_id:id}},update:async({data:d})=>{Object.assign(data[name][id],structuredClone(d))},remove:async()=>{delete data[name][id]}}},
   where(q){query=q;return api},limit(n){limit=n;return api},skip(n){offset=n;return api},orderBy(k,dir){sort.push([k,dir]);return api},
   async get(){let rows=Object.values(data[name]).filter(r=>matches(r,query));rows.sort((a,b)=>{for(const [k,d]of sort){if(a[k]!==b[k])return(a[k]<b[k]?-1:1)*(d==='desc'?-1:1)}return 0});return {data:structuredClone(rows.slice(offset,offset+limit))}},
-  async add({data:d}){const id='id'+ ++next;data[name][id]={...structuredClone(d),_id:id};return {_id:id}}
+  async add({data:d}){beforeAdd(name,d);const id='id'+ ++next;data[name][id]={...structuredClone(d),_id:id};return {_id:id}}
  };return api}
  const db={collection,command:{lte:value=>({op:'lte',value}),gt:value=>({op:'gt',value})},async startTransaction(){const before=structuredClone(data);return {collection,commit:async()=>{},rollback:async()=>{for(const k of Object.keys(data))delete data[k];Object.assign(data,before)}}}}
  const cloud={DYNAMIC_CURRENT_ENV:'test',init(){},database:()=>db,getWXContext:()=>({OPENID:openid}),openapi:{security:{msgSecCheck:async()=>({result:{suggest:'pass'}})},subscribeMessage:{send:async()=>({errCode:0})}}}
@@ -118,4 +123,143 @@ test('接任人退出再加入和原负责人先完成都会使旧邀请失效',
  await mutate('setStatus',4,{targetStatus:'done'})
  s.as('b')
  assert.equal((await mutate('acceptHandoff',5)).error.code,'HANDOFF_UNAVAILABLE')
+})
+
+test('我的待处理跨日期分组，接任后进入本人负责，完成后移出',async()=>{
+ const s=setup()
+ const create=async (requestId,task)=>(await s.call({action:'create',familyId:'f',requestId,fields:task})).item
+ const confirmation=await create('pending-confirm',{date:'2026-11-27',title:'接孩子放学',ownerOpenid:'a',requiresConfirmation:true})
+ const handoff=await create('pending-handoff',{date:'2026-11-29',title:'订餐厅',ownerOpenid:'b',requiresConfirmation:true})
+ const owned=await create('pending-owned',{date:'2026-11-26',title:'领取快递',ownerOpenid:'a'})
+ await create('pending-other',{date:'2026-11-26',title:'其他人的事项',ownerOpenid:'b'})
+ const open=(item,pendingGroup)=>s.call({action:'getDetail',familyId:'f',scheduleId:item._id,pendingGroup})
+ const list=()=>s.call({action:'listMyPending',familyId:'f'})
+ const mutate=(item,action,expectedVersion,extra)=>s.call({action,familyId:'f',scheduleId:item._id,expectedVersion,requestId:action+'-pending',...extra})
+ await mutate(handoff,'requestHandoff',1,{targetOpenid:'a'})
+ assert.deepEqual(Array.from((await list()).items,i=>[i.id,i.group]),[
+  [owned._id,'owned'],[confirmation._id,'confirm'],[handoff._id,'handoff'],
+ ])
+ assert.equal((await open(handoff,'handoff')).permissions.replyHandoff,true)
+ assert.equal((await mutate(handoff,'acceptHandoff',2)).item.ownerOpenid,'a')
+ assert.equal((await open(handoff,'handoff')).error.code,'PENDING_CHANGED')
+ assert.equal((await list()).items.find(item=>item.id===handoff._id).group,'owned')
+ await mutate(handoff,'setStatus',3,{targetStatus:'done'})
+ assert.equal((await list()).items.some(item=>item.id===handoff._id),false)
+})
+
+test('普通家人可协作勾选，重试不重复添加，清单与事项完成独立',async()=>{
+ const s=setup()
+ const {item}=await s.call({action:'create',familyId:'f',requestId:'shopping-create',fields:{...fields,title:'周末采购'}})
+ const call=(action,version,fields)=>s.call({action,familyId:'f',scheduleId:item._id,requestId:action+'-'+version,expectedVersion:version,fields})
+ s.as('b')
+ const added=await call('addChecklistItem',1,{name:' 牛奶 '})
+ assert.ok(added.item,JSON.stringify(added.error))
+ const row=added.item.checklist[0]
+ assert.equal(row.name,'牛奶')
+ assert.equal(row.checked,false)
+ assert.equal((await call('addChecklistItem',1,{name:' 牛奶 '})).item.checklist.length,1)
+ assert.equal((await call('setChecklistItem',1,{id:row.id,checked:true})).error.code,'VERSION_CONFLICT')
+ const checked=await call('setChecklistItem',2,{id:row.id,checked:true})
+ assert.equal(checked.item.status,'pending')
+ assert.equal(checked.item.checklist[0].checked,true)
+ await call('setChecklistItem',3,{id:row.id,checked:false})
+ s.as('a')
+ const done=await s.call({action:'setStatus',familyId:'f',scheduleId:item._id,requestId:'shopping-done',expectedVersion:4,targetStatus:'done'})
+ assert.equal(done.item.checklist[0].checked,false)
+ assert.equal((await call('addChecklistItem',5,{name:'  '})).error.code,'BAD_PARAM')
+ s.as('outsider')
+ assert.equal((await call('addChecklistItem',5,{name:'鸡蛋'})).error.code,'NOT_MEMBER')
+})
+
+test('清单改名经过内容审核并保留勾选，删除后历史仍有原名',async()=>{
+ const s=setup()
+ const {item}=await s.call({action:'create',familyId:'f',requestId:'checklist-history',fields})
+ s.as('b')
+ s.data.co_member.b.nickName='爸爸'
+ const call=(action,version,fields)=>s.call({action,familyId:'f',scheduleId:item._id,expectedVersion:version,requestId:action+'-'+version,fields})
+ const {id}=(await call('addChecklistItem',1,{name:'纸巾'})).item.checklist[0]
+ await call('setChecklistItem',2,{id,checked:true})
+ let checkedText
+ s.cloud.openapi.security.msgSecCheck=async({content})=>{checkedText=content;return {result:{suggest:'risky'}}}
+ assert.equal((await call('renameChecklistItem',3,{id,name:'厨房纸'})).error.code,'TEXT_RISK')
+ assert.equal(checkedText,'厨房纸')
+ s.cloud.openapi.security.msgSecCheck=async()=>({result:{suggest:'pass'}})
+ const renamed=await call('renameChecklistItem',3,{id,name:' 厨房纸 '})
+ assert.deepEqual({...renamed.item.checklist[0]},{id,name:'厨房纸',checked:true})
+ await call('setChecklistItem',4,{id,checked:false})
+ const deleted=await call('deleteChecklistItem',5,{id})
+ assert.equal(deleted.item.checklist.length,0)
+ assert.equal((await call('deleteChecklistItem',5,{id})).item.version,6)
+ const {events}=await s.call({action:'listEvents',familyId:'f',scheduleId:item._id})
+ assert.deepEqual(Array.from(events.filter(e=>e.checklistChange).sort((a,b)=>a.version-b.version),e=>[e.actorName,{...e.checklistChange}]),[
+  ['爸爸',{name:'纸巾'}],['爸爸',{name:'纸巾',checked:true}],['爸爸',{oldName:'纸巾',name:'厨房纸'}],
+  ['爸爸',{name:'厨房纸',checked:false}],['爸爸',{name:'厨房纸'}],
+ ])
+})
+
+test('每周重复一次提交四个独立事项，分别写入记录与通知，重试复用原结果',async()=>{
+ const s=setup()
+ const event={action:'create',familyId:'f',requestId:'weekly-create',repeatWeekly:true,fields:{...fields,date:'2026-12-25',ownerOpenid:'b',requiresConfirmation:true}}
+ const first=await s.call(event)
+ const ids=Array.from(first.scheduleIds)
+ assert.equal(new Set(ids).size,4)
+ assert.deepEqual(ids.map(id=>s.data.co_schedule[id].date),['2026-12-25','2027-01-01','2027-01-08','2027-01-15'])
+ assert.deepEqual(Object.values(s.data.co_schedule_event).map(row=>row.scheduleId),ids)
+ assert.deepEqual(Object.values(s.data.co_schedule_notify).map(row=>[row.scheduleId,row.recipientOpenid]),ids.map(id=>[id,'b']))
+ assert.deepEqual(Array.from((await s.call(event)).scheduleIds),ids)
+ assert.equal((await s.call({...event,repeatWeekly:false})).error.code,'IDEMPOTENCY_CONFLICT')
+ assert.equal(Object.keys(s.data.co_schedule).length,4)
+ assert.equal(Object.keys(s.data.co_schedule_event).length,4)
+ assert.equal(Object.keys(s.data.co_schedule_notify).length,4)
+ await s.call({action:'delete',familyId:'f',requestId:'weekly-delete',scheduleId:ids[1],expectedVersion:1})
+ assert.equal(ids.filter(id=>!s.data.co_schedule[id].deletedAt).length,3)
+})
+test('每周重复日期越界回滚整次提交',async()=>{
+ const s=setup()
+ const result=await s.call({action:'create',familyId:'f',requestId:'weekly-overflow',repeatWeekly:true,fields:{...fields,date:'9999-12-20'}})
+ assert.equal(result.error.code,'BAD_PARAM')
+ assert.equal(Object.keys(s.data.co_schedule||{}).length,0)
+ assert.equal(Object.keys(s.data.co_schedule_request||{}).length,0)
+})
+
+test('周重复的第三条写入失败时，前两条及其事件和通知一起回滚',async()=>{
+ let creates=0
+ const s=setup({beforeAdd:name=>{
+  if(name==='co_schedule'&&++creates===3)throw Error('模拟第三条保存失败')
+ }})
+ const event={action:'create',familyId:'f',requestId:'weekly-rollback',repeatWeekly:true,fields:{...fields,ownerOpenid:'b'}}
+ assert.equal((await s.call(event)).error.code,'SERVER_ERROR')
+ for(const table of ['co_schedule','co_schedule_event','co_schedule_notify','co_schedule_request']){
+  assert.equal(Object.keys(s.data[table]||{}).length,0)
+ }
+ assert.equal((await s.call(event)).scheduleIds.length,4)
+})
+
+test('两位家人跨日期确认和接任，清单全部勾选后仍可从待处理直达，手动完成才移出',async()=>{
+ const s=setup()
+ const {item}=await s.call({action:'create',familyId:'f',requestId:'purchase-create',fields:{date:'2027-01-02',title:'周末采购',ownerOpenid:'b',requiresConfirmation:true}})
+ const where={familyId:'f',scheduleId:item._id}
+ const inbox=async()=>Array.from((await s.call({familyId:'f',action:'listMyPending'})).items,r=>r.group)
+ const change=(action,expectedVersion,extra={})=>s.call({...where,action,expectedVersion,...extra,requestId:'purchase-'+expectedVersion})
+ s.as('b')
+ assert.deepEqual(await inbox(),['confirm'])
+ assert.equal((await s.call({...where,action:'getDetail',pendingGroup:'confirm'})).item.date,'2027-01-02')
+ await change('confirmOwner',1)
+ assert.deepEqual(await inbox(),['owned'])
+ await change('requestHandoff',2,{targetOpenid:'a'})
+ s.as('a')
+ assert.deepEqual(await inbox(),['handoff'])
+ await change('acceptHandoff',3)
+ assert.deepEqual(await inbox(),['owned'])
+ s.as('b')
+ assert.deepEqual(await inbox(),[])
+ const added=await change('addChecklistItem',4,{fields:{name:'纸巾'}})
+ s.as('a')
+ const detail=await s.call({...where,action:'getDetail'})
+ assert.equal(detail.item.checklist[0].name,'纸巾')
+ const checked=await change('setChecklistItem',5,{fields:{id:added.item.checklist[0].id,checked:true}})
+ assert.equal(checked.item.status,'pending')
+ assert.deepEqual(await inbox(),['owned'])
+ await change('setStatus',6,{targetStatus:'done'})
+ assert.deepEqual(await inbox(),[])
 })

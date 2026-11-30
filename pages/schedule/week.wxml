@@ -1,0 +1,15 @@
+<view class="schedule-page weekly">
+  <view wx:if="{{loading}}" class="state">正在加载安排…</view>
+  <view wx:elif="{{error}}" class="state">{{error}}<button bindtap="reload">重新加载</button></view>
+  <view wx:else class="day-list">
+    <view wx:for="{{days}}" wx:for-item="day" wx:key="date" class="schedule-card">
+      <button class="day-heading" data-date="{{day.date}}" bindtap="openDay"><text>{{day.date}} · {{day.label}}</text><text aria-hidden="true">›</text></button>
+      <view wx:if="{{!day.items.length}}" class="hint">当天暂无安排</view>
+      <button wx:for="{{day.items}}" wx:key="_id" class="weekly-item {{item.status}}" data-id="{{item._id}}" bindtap="openItem">
+        <text class="weekly-time">{{item.timeStart || '当天'}}</text>
+        <view class="item-main"><view class="item-title">{{item.title}}</view><view class="hint">{{item.ownerName}}</view></view>
+        <text class="badge">{{item.statusLabel}}</text>
+      </button>
+    </view>
+  </view>
+</view>

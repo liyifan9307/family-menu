@@ -32,9 +32,22 @@ function memberView(m) {
   }
 }
 
-// 提审预埋（技术设计 §11.1）：本期直通，将来只改这里接 security.msgSecCheck
-async function checkText(text, openid) {
-  return { pass: true }
+// 家庭和成员名称都用于资料展示。只接受微信明确返回的通过结论。
+async function checkText(content, openid, field) {
+  let response
+  try {
+    response = await cloud.openapi.security.msgSecCheck({ openid, scene: 1, version: 2, content })
+  } catch (error) {
+    response = { errCode: error && (error.errCode || error.errcode) }
+  }
+  const code = response && (response.errCode ?? response.errcode)
+  const suggest = response && response.result && response.result.suggest
+  if (Number(code) === 87014 || ((code == null || code === 0) && ['review', 'risky'].includes(suggest))) {
+    throw Object.assign(new Error(field + '未通过内容检查，请修改后重试'), { code: 'TEXT_RISK' })
+  }
+  if ((code != null && code !== 0) || suggest !== 'pass') {
+    throw Object.assign(new Error('内容检查暂不可用，请稍后重试'), { code: 'CONTENT_CHECK_UNAVAILABLE' })
+  }
 }
 
 function genInviteCode(previous) {
@@ -88,8 +101,7 @@ async function createFamily(openid, name, requestId) {
   if (requestId !== undefined && (typeof requestId !== 'string' || !/^[-\w]{8,100}$/.test(requestId))) {
     throw Object.assign(new Error('创建请求标识无效'), { code: 'BAD_PARAM' })
   }
-  const safe = await checkText(nameStr, openid)
-  if (!safe.pass) throw Object.assign(new Error('家庭名称含违规内容'), { code: 'TEXT_RISK' })
+  await checkText(nameStr, openid, '家庭名称')
 
   // 同一用户重试同一请求时命中同一个家庭文档，旧客户端仍可省略请求标识。
   const requestedId = requestId && createHash('sha256')
@@ -273,8 +285,10 @@ async function removeMember(openid, familyId, targetOpenid) {
 }
 
 // 改名和移交都锁定同一个家庭文档，避免旧管理员在移交后继续提交设置。
-async function updateFamilySettings(openid, familyId, applyChange) {
+async function updateFamilySettings(openid, familyId, applyChange, beforeTransaction) {
   const member = await requireMember(openid, familyId)
+  if (member.role !== 'admin') throw Object.assign(new Error('仅当前管理员可操作'), { code: 'NO_PERMISSION' })
+  if (beforeTransaction) await beforeTransaction()
   const tx = await db.startTransaction()
   try {
     const familyDoc = tx.collection(FAMILY).doc(familyId)
@@ -300,7 +314,6 @@ async function updateFamilySettings(openid, familyId, applyChange) {
 async function renameFamily(openid, familyId, value) {
   const name = typeof value === 'string' ? value.trim() : ''
   if (!name || name.length > 20) throw Object.assign(new Error('家庭名称须为 1 到 20 个字'), { code: 'BAD_NAME' })
-  if (!(await checkText(name, openid)).pass) throw Object.assign(new Error('家庭名称含违规内容'), { code: 'TEXT_RISK' })
   return updateFamilySettings(openid, familyId, (_tx, _adminDoc, family) => {
     if (name === family.name) return null
     const now = Date.now()
@@ -310,7 +323,7 @@ async function renameFamily(openid, familyId, value) {
       throw Object.assign(new Error('每 30 天可改名一次，下次可修改时间为 ' + available + '（北京时间）'), { code: 'RENAME_COOLDOWN' })
     }
     return { name, lastRenamedAt: new Date(now) }
-  })
+  }, () => checkText(name, openid, '家庭名称'))
 }
 
 async function transferAdmin(openid, familyId, memberId) {
@@ -392,17 +405,16 @@ async function updateAvatar(openid, fileID) {
 }
 
 // V3.9：更新昵称 —— 与头像一致，按 openid 更新该用户全部家庭记录（跨家庭共用）
-// 安全：昵称是 UGC，写入前走 checkText() 预埋钩子（本期直通，提审接 msgSecCheck）；openid 从登录态取
+// 使用登录态 openid，昵称通过微信检查后才更新。
 async function updateProfile(openid, nickName) {
   const name = typeof nickName === 'string' ? nickName.trim() : ''
   if (!name) throw Object.assign(new Error('请输入昵称'), { code: 'NICKNAME_REQUIRED' })
   if (name.length > 20) throw Object.assign(new Error('昵称不超过 20 字'), { code: 'NICKNAME_TOO_LONG' })
-  const safe = await checkText(name, openid)
-  if (!safe.pass) throw Object.assign(new Error('昵称含违规内容'), { code: 'TEXT_RISK' })
   const owned = await db.collection(MEMBER).where({ openid, status: 'active' }).get()
   if (!owned.data || owned.data.length === 0) {
     throw Object.assign(new Error('你还没有加入任何家庭'), { code: 'NO_FAMILY' })
   }
+  await checkText(name, openid, '昵称')
   // 批量更新该 openid 的全部记录（含 removed 历史记录，重新加入时昵称仍在）
   const r = await db.collection(MEMBER).where({ openid }).update({
     data: { nickName: name },

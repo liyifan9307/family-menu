@@ -2,6 +2,10 @@
 <view class="form-row"><view class="field"><label>日期 *</label><picker mode="date" value="{{form.date}}" data-field="date" bindchange="input"><view class="picker">{{form.date}}<text class="picker-arrow">›</text></view></picker></view>
 <view class="field"><label>开始时间（选填）</label><picker mode="time" value="{{form.timeStart}}" data-field="timeStart" bindchange="input"><view class="picker">{{form.timeStart || '选择时间'}}<text class="picker-arrow">›</text></view></picker><button wx:if="{{form.timeStart}}" class="text-button" data-field="timeStart" bindtap="clearTime">清除开始时间</button></view>
 </view>
+<view wx:if="{{!editing}}" class="field">
+  <view class="confirmation-setting"><label>每周重复，共 4 次</label><switch checked="{{repeatWeekly}}" bindchange="toggleRepeat" color="#46765a"/></view>
+  <view wx:if="{{repeatWeekly}}" class="hint">从所选日期起，每周同一天创建一条。每条安排可以单独修改。</view>
+</view>
 <view class="field"><label>事项 *（30字以内）</label><input value="{{form.title}}" maxlength="60" data-field="title" bindinput="input" placeholder="例如：买牛奶和鸡蛋" /></view>
 <view class="field"><label>地点（选填）</label><input value="{{form.place}}" maxlength="100" data-field="place" bindinput="input" placeholder="填写地点"/><view class="chips"><button wx:for="{{places}}" wx:key="*this" data-place="{{item}}" bindtap="place">{{item}}</button></view></view>
 <view class="field"><label>孩子姓名（选填）</label><input value="{{form.childName}}" maxlength="40" data-field="childName" bindinput="input"/></view>
