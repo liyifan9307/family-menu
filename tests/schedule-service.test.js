@@ -2,9 +2,13 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 function setup({beforeAdd=()=>{}}={}){
  const data={co_family:{f:{_id:'f',name:'家',ownerOpenid:'a'}},co_member:{a:{_id:'a',familyId:'f',openid:'a',role:'admin',status:'active'},b:{_id:'b',familyId:'f',openid:'b',role:'member',status:'active'}}};let next=0,openid='a'
  function matches(row,query){
+  if(query.and)return query.and.every(part=>matches(row,part))
   return Object.entries(query).every(([key,value])=>{
    const actual=key.split('.').reduce((object,field)=>object?.[field],row)
-   return value&&typeof value==='object'&&value.op?value.op==='lte'?actual<=value.value:actual>value.value:actual===value
+   if(value?.op==='lte')return actual<=value.value
+   if(value?.op==='gte')return actual>=value.value
+   if(value?.op==='gt')return actual>value.value
+   return actual===value
   })
  }
  function collection(name){data[name] ||= {};let query={},limit=100,offset=0,sort=[];const api={
@@ -13,12 +17,32 @@ function setup({beforeAdd=()=>{}}={}){
   async get(){let rows=Object.values(data[name]).filter(r=>matches(r,query));rows.sort((a,b)=>{for(const [k,d]of sort){if(a[k]!==b[k])return(a[k]<b[k]?-1:1)*(d==='desc'?-1:1)}return 0});return {data:structuredClone(rows.slice(offset,offset+limit))}},
   async add({data:d}){beforeAdd(name,d);const id='id'+ ++next;data[name][id]={...structuredClone(d),_id:id};return {_id:id}}
  };return api}
- const db={collection,command:{lte:value=>({op:'lte',value}),gt:value=>({op:'gt',value})},async startTransaction(){const before=structuredClone(data);return {collection,commit:async()=>{},rollback:async()=>{for(const k of Object.keys(data))delete data[k];Object.assign(data,before)}}}}
+ const db={collection,command:{and:(...and)=>({and}),gte:value=>({op:'gte',value}),lte:value=>({op:'lte',value}),gt:value=>({op:'gt',value})},async startTransaction(){const before=structuredClone(data);return {collection,commit:async()=>{},rollback:async()=>{for(const k of Object.keys(data))delete data[k];Object.assign(data,before)}}}}
  const cloud={DYNAMIC_CURRENT_ENV:'test',init(){},database:()=>db,getWXContext:()=>({OPENID:openid}),openapi:{security:{msgSecCheck:async()=>({result:{suggest:'pass'}})},subscribeMessage:{send:async()=>({errCode:0})}}}
  const module={exports:{}};vm.runInNewContext(fs.readFileSync('cloudfunctions/scheduleService/index.js','utf8'),{require:n=>n==='wx-server-sdk'?cloud:n==='./rules'?require('../cloudfunctions/scheduleService/rules'):n==='./notifications'?require('../cloudfunctions/scheduleService/notifications'):require(n),exports:module.exports,console,Buffer,process:{env:{}},Date})
  return {data,cloud,call:module.exports.main,as:id=>openid=id}
 }
 const fields={date:'2026-11-25',timeStart:'08:00',title:'接娃',ownerOpenid:'a'}
+test('月历圆点只包含本家庭当月的待处理日期，同一天超过 50 件也能查到后续日期',async()=>{
+ const s=setup()
+ const pending={familyId:'f',status:'pending',deletedAt:null}
+ s.data.co_schedule=Object.fromEntries(Array.from({length:55},(_,index)=>['first-'+index,{...pending,date:'2026-11-01'}]))
+ Object.assign(s.data.co_schedule,{
+  last:{...pending,date:'2026-11-30',ownerOpenid:'b'},
+  done:{...pending,date:'2026-11-03',status:'done'},
+  cancelled:{...pending,date:'2026-11-04',status:'cancelled'},
+  deleted:{...pending,date:'2026-11-05',deletedAt:1},
+  otherFamily:{...pending,date:'2026-11-06',familyId:'other'},
+  previous:{...pending,date:'2026-10-31'},
+  next:{...pending,date:'2026-12-01'},
+ })
+ const query={action:'listMonthPendingDates',familyId:'f',month:'2026-11'}
+ s.as('b')
+ assert.deepEqual(Array.from((await s.call(query)).dates),['2026-11-01','2026-11-30'])
+ assert.equal((await s.call({...query,month:'2026-13'})).error.code,'BAD_PARAM')
+ s.as('outsider')
+ assert.equal((await s.call(query)).error.code,'NOT_MEMBER')
+})
 test('同请求重试只产生一条日程和事件；不同内容拒绝',async()=>{const s=setup();const event={action:'create',familyId:'f',requestId:'request-001',fields};const a=await s.call(event),b=await s.call(event);assert.equal(a.item._id,b.item._id);assert.equal(Object.keys(s.data.co_schedule).length,1);assert.equal(Object.keys(s.data.co_schedule_event).length,1);const c=await s.call({...event,fields:{...fields,title:'修改'}});assert.equal(c.error.code,'IDEMPOTENCY_CONFLICT')})
 test('并发版本不匹配不覆盖已有内容',async()=>{const s=setup();const a=await s.call({action:'create',familyId:'f',requestId:'request-001',fields});const r=await s.call({action:'update',familyId:'f',requestId:'request-002',scheduleId:a.item._id,expectedVersion:9,fields:{title:'覆盖'}});assert.equal(r.error.code,'VERSION_CONFLICT');assert.equal(s.data.co_schedule[a.item._id].title,'接娃')})
 test('非成员不能列出数据，普通成员不能编辑他人数据',async()=>{const s=setup();const a=await s.call({action:'create',familyId:'f',requestId:'request-001',fields});s.as('outsider');assert.equal((await s.call({action:'listByDate',familyId:'f',date:fields.date})).error.code,'NOT_MEMBER');s.as('b');assert.equal((await s.call({action:'update',familyId:'f',requestId:'request-002',scheduleId:a.item._id,expectedVersion:1,fields:{title:'改'}})).error.code,'NO_PERMISSION')})

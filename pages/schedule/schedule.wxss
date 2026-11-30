@@ -1,24 +1,24 @@
 @import "./common.wxss";
 
-.checklist-panel { padding:24rpx; margin-bottom:24rpx; border:1rpx solid #a8e5cf; border-radius:24rpx; background:#ddf7ec; }
+.checklist-panel { padding:24rpx; margin-bottom:24rpx; border:1rpx solid #d7e2c9; border-radius:24rpx; background:#e7efdf; }
 .checklist-heading,.checklist-row,.checklist-form { display:flex; align-items:center; gap:16rpx; }
 .checklist-heading { justify-content:space-between; font-weight:600; }
 .checklist-count { border-radius:12rpx; padding:4rpx 12rpx; background:var(--sage-surface); color:var(--sage-ink); font-size:26rpx; font-weight:500; }
-.checklist-row { min-height:88rpx; border-bottom:1rpx solid #e3e8e4; }
-.checklist-box { flex:none; width:36rpx; height:36rpx; border:2rpx solid #657368; border-radius:8rpx; text-align:center; line-height:36rpx; }
-.checked .checklist-box { background:#46765a; border-color:#46765a; color:#fff; }
+.checklist-row { min-height:88rpx; border-bottom:1rpx solid #e5dfd3; }
+.checklist-box { flex:none; width:36rpx; height:36rpx; border:2rpx solid #535c51; border-radius:8rpx; text-align:center; line-height:36rpx; }
+.checked .checklist-box { background:#365640; border-color:#365640; color:#fff; }
 .checklist-toggle { flex:1; min-width:0; min-height:88rpx; display:flex; align-items:center; gap:16rpx; }
 .rename-input { flex:1; min-width:0; height:88rpx; }
-.schedule-page .checklist-action { flex:none; width:auto; min-height:80rpx; margin:0; padding:0 12rpx; background:transparent; color:#46765a; font-size:26rpx; }
+.schedule-page .checklist-action { flex:none; width:auto; min-height:80rpx; margin:0; padding:0 12rpx; background:transparent; color:#365640; font-size:26rpx; }
 .checklist-name { overflow-wrap:anywhere; }
-.checked .checklist-name { color:#657368; text-decoration:line-through; }
+.checked .checklist-name { color:#535c51; text-decoration:line-through; }
 .checklist-form { margin-top:16rpx; }
-.checklist-form input { flex:1; min-width:0; height:88rpx; border:1rpx solid #c8d4ca; border-radius:14rpx; padding:0 16rpx; background:#fff; }
+.checklist-form input { flex:1; min-width:0; height:88rpx; border:1rpx solid #c8d4ca; border-radius:14rpx; padding:0 16rpx; background:var(--card); }
 .schedule-page .checklist-form button { width:auto; flex:none; }
 
 .list-tools { gap:8rpx; margin:8rpx 0 16rpx; }
 .schedule-page .list-tools .text-button { font-size:26rpx; }
-.schedule-page .list-tools .notice-entry { color:#657368; }
+.schedule-page .list-tools .notice-entry { color:#535c51; }
 .week-entry { display:flex; gap:8rpx; align-items:center; justify-content:center; min-height:88rpx; padding:0 20rpx; border-radius:16rpx; background:var(--sage-surface); color:var(--sage-ink); font-size:28rpx; font-weight:600; }
 .schedule-page .bottom-actions { grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.35fr); gap:8rpx; }
 .schedule-page .bottom-actions.empty-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -27,18 +27,19 @@
 .schedule-page .state .empty-add { width:auto; min-width:216rpx; margin:24rpx auto 0; }
 .detail-title-row .title { min-width:0; }
 .detail-actions { margin-bottom:24rpx; }
+.detail-actions button.primary { color:var(--card); }
 .detail-secondary { display:flex; flex-wrap:wrap; gap:12rpx; }
 .schedule-page .detail-secondary button { width:auto; flex:1 0 auto; font-size:26rpx; padding:12rpx; }
 
 .schedule-page .sheet { padding-top:16rpx; }
 .sheet .sheet-handle { margin-bottom:8rpx; }
-.sheet .sheet-top { position:sticky; top:0; z-index:2; background:#f7f7f2; }
+.sheet .sheet-top { position:sticky; top:0; z-index:2; background:var(--card); }
 .sheet .sheet-top .section { font-size:32rpx; }
 .sheet .detail-title-row { margin-top:16rpx; }
 .sheet .detail-data { margin:12rpx 0 24rpx; }
 .sheet .detail-row { display:grid; grid-template-columns:168rpx minmax(0,1fr); align-items:baseline; gap:12rpx; padding:16rpx 0; font-size:30rpx; }
 .sheet .detail-label { margin-bottom:0; }
-.schedule-page .checklist-form button[disabled] { opacity:1; color:#657368; border-color:#dce4dc; background:#eff1ec; }
+.schedule-page .checklist-form button[disabled] { opacity:1; color:#535c51; border-color:#dce4dc; background:#eee8df; }
 @media (max-width:375px) {
   .schedule-page .sheet { padding-inline:32rpx; }
   .schedule-page .bottom-actions { padding-inline:32rpx; }

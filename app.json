@@ -11,9 +11,9 @@
   ],
   "window": {
     "navigationBarTitleText": "我的家",
-    "navigationBarBackgroundColor": "#f7f7f2",
+    "navigationBarBackgroundColor": "#f5f0e6",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f7f7f2",
+    "backgroundColor": "#f5f0e6",
     "backgroundTextStyle": "dark",
     "enablePullDownRefresh": false
   },
@@ -22,16 +22,22 @@
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents",
   "tabBar": {
-    "color": "#5f6368",
-    "selectedColor": "#46765a",
-    "backgroundColor": "#ffffff",
+    "color": "#535c51",
+    "selectedColor": "#1d3024",
+    "backgroundColor": "#fffcf5",
     "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/home/home",
-        "text": "主页",
+        "text": "首页",
         "iconPath": "assets/tabbar/home.png",
         "selectedIconPath": "assets/tabbar/home-selected.png"
+      },
+      {
+        "pagePath": "pages/schedule/week",
+        "text": "日历",
+        "iconPath": "assets/tabbar/calendar.png",
+        "selectedIconPath": "assets/tabbar/calendar-selected.png"
       },
       {
         "pagePath": "pages/my/my",

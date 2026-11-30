@@ -1,4 +1,4 @@
-.home { padding-top: 24rpx; }
+.home { padding:32rpx 32rpx 48rpx; }
 
 .center-state {
   display: flex;
@@ -31,7 +31,7 @@
 .fam-dot { width: 24rpx; height: 24rpx; border-radius: 50%; margin-right: 16rpx; }
 .fam-name { font-size: 36rpx; font-weight: 600; color: var(--ink); }
 .fam-role {
-  font-size: 24rpx; color: var(--brand); background: #eef5f1;
+  font-size: 24rpx; color: var(--brand); background: #e4eddb;
   padding: 6rpx 16rpx; border-radius: 20rpx; margin-left: 16rpx;
 }
 .fam-arrow { margin-left: auto; font-size: 28rpx; color: var(--ink2); }
@@ -50,7 +50,7 @@
   padding: 0 20rpx;
   border-radius: 10rpx;
 }
-.switch-item.active { background: #eef5f1; }
+.switch-item.active { background: #e4eddb; }
 .sw-dot { width: 20rpx; height: 20rpx; border-radius: 50%; margin-right: 16rpx; }
 .sw-name { font-size: 32rpx; color: var(--ink); }
 .sw-role { font-size: 24rpx; color: var(--ink2); margin-left: 16rpx; }
@@ -67,7 +67,7 @@
   min-height: 96rpx;
   line-height: 96rpx;
   text-align: center;
-  background: #f4f8f6;
+  background: #f7d9bc;
   border: 2rpx dashed var(--brand);
   border-radius: var(--radius);
   font-size: 44rpx;
@@ -100,7 +100,7 @@
   font-weight: 600;
   border-radius: 10rpx;
 }
-.mini-btn.ghost { background: #fff; color: var(--brand); border: 2rpx solid var(--brand); }
+.mini-btn.ghost { background: var(--card); color: var(--brand); border: 2rpx solid var(--brand); }
 
 .member-card { padding: 8rpx 32rpx; }
 .member-row {
@@ -149,7 +149,7 @@
   text-align: center;
   border: 2rpx solid #fff;
 }
-.member-me { background: #f7faf8; }
+.member-me { background: #f0ebdf; }
 .m-member-tip { font-size:26rpx; color: var(--ink2); padding: 12rpx 8rpx 0; }
 .m-info { flex:1; min-width:0; }
 .m-name { font-size: 32rpx; color: var(--ink); font-weight: 500; }
@@ -213,7 +213,7 @@
 .pf-avatar-img { width: 112rpx; height: 112rpx; border-radius: 50%; background: #eef1f4; }
 .pf-avatar-ph {
   width: 112rpx; height: 112rpx; border-radius: 50%;
-  background: #eef5f1; color: var(--brand);
+  background: #e4eddb; color: var(--brand);
   font-size: 56rpx; line-height: 112rpx; text-align: center;
 }
 .pf-cam {
@@ -228,7 +228,7 @@
   width: 100%;
   min-height: 88rpx;
   box-sizing: border-box;
-  background: #f4f8f6;
+  background: #f7d9bc;
   border: 2rpx solid var(--line);
   border-radius: 12rpx;
   padding: 0 24rpx;
@@ -242,13 +242,13 @@
   background: var(--brand); color: #fff; font-size: 34rpx; font-weight: 600;
   border-radius: 12rpx;
 }
-.pf-btn.ghost { font-size:30rpx; background: #fff; color: var(--ink2); border: 2rpx solid var(--line); }
+.pf-btn.ghost { font-size:30rpx; background: var(--card); color: var(--ink2); border: 2rpx solid var(--line); }
 
 /* V3.10 解散家庭：危险操作区（仅 admin 可见） */
 .danger-zone {
   margin-top: 40rpx;
   padding: 28rpx;
-  background: #fff;
+  background: var(--card);
   border: 2rpx solid #f0d9d5;
   border-radius: var(--radius);
 }
@@ -257,7 +257,7 @@
 .dz-btn {
   min-height: 88rpx; line-height: 88rpx; text-align: center;
   border: 2rpx solid var(--danger); color: var(--danger);
-  background: #fff; font-size: 30rpx; font-weight: 600;
+  background: var(--card); font-size: 30rpx; font-weight: 600;
   border-radius: 12rpx;
 }
 .dz-btn.disabled {
@@ -265,19 +265,19 @@
 }
 
 /* 已确认的家庭工具界面：个人资料、家庭摘要和三项管理入口。 */
-.my-page { padding:36rpx 40rpx 44rpx; }
+.my-page { padding:32rpx 32rpx 48rpx; }
 button::after { border:0; }
-.my-page button.profile-header { width:100%; justify-content:flex-start; font-weight:400; display:flex; align-items:center; gap:32rpx; padding:0; margin:8rpx 0 56rpx; background:transparent; text-align:left; line-height:1.5; color:var(--ink); }
-.profile-avatar { width:128rpx; height:128rpx; border-radius:44rpx; flex-shrink:0; background:#eaf0e6; }
+.my-page button.profile-header { width:100%; justify-content:flex-start; font-weight:400; display:flex; align-items:center; gap:24rpx; padding:0; margin:0 0 32rpx; background:transparent; text-align:left; line-height:1.5; color:var(--ink); }
+.profile-avatar { width:112rpx; height:112rpx; border-radius:50%; flex-shrink:0; background:var(--leaf); }
 .fallback { display:flex; align-items:center; justify-content:center; font-size:64rpx; }
 .profile-text { min-width:0; }.profile-name { font-size:42rpx; font-weight:500; overflow-wrap:break-word; }.profile-edit { font-size:26rpx; color:var(--ink2); margin-top:8rpx; }
-.family-summary { padding:32rpx; background:#ddf2ff; background:linear-gradient(135deg,#b9e4ff,#eaf7ff 72%); border-radius:24rpx; }
+.family-summary { padding:32rpx; background:#eadfcf; border:1rpx solid #e1d1be; border-radius:32rpx; }
 .eyebrow { font-size:28rpx; color:var(--ink2); }
 .summary-role { font-size:24rpx; color:var(--ink2); }
 /* 家庭名和切换操作分开，长名称可换行。 */
 .family-switch-row { display:flex; align-items:center; justify-content:space-between; gap:16rpx; flex-wrap:wrap; margin:8rpx 0 12rpx; }
 .family-title { min-width:0; font-size:38rpx; font-weight:500; line-height:1.35; color:var(--ink); overflow-wrap:anywhere; }
-.my-page button.family-switch-action { display:flex; align-items:center; justify-content:center; gap:14rpx; flex:none; width:auto; min-height:44px; margin:0; padding:0 24rpx; border:2rpx solid #8ec6e8; border-radius:16rpx; background:#f4fbff; color:var(--blue-ink); font-size:28rpx; font-weight:600; line-height:1.35; }
+.my-page button.family-switch-action { display:flex; align-items:center; justify-content:center; gap:14rpx; flex:none; width:auto; min-height:44px; margin:0; padding:0 24rpx; border:1rpx solid #d8cbb9; border-radius:var(--radius); background:var(--card); color:var(--forest); font-size:28rpx; font-weight:600; line-height:1.35; }
 .family-switch-arrow { width:12rpx; height:12rpx; border-right:3rpx solid currentColor; border-bottom:3rpx solid currentColor; transform:translateY(-4rpx) rotate(45deg); }
 .family-people { display:flex; align-items:center; gap:10rpx; flex-wrap:wrap; margin-top:36rpx; }
 .small-avatar { width:60rpx; height:60rpx; border-radius:50%; flex-shrink:0; font-size:30rpx; }
@@ -286,11 +286,11 @@ button::after { border:0; }
 .my-page button.menu-row { width:100%; border-radius:0; display:flex; align-items:center; gap:24rpx; padding:32rpx 0; margin:0; background:transparent; font-size:30rpx; line-height:1.5; color:var(--ink); text-align:left; font-weight:400; }
 .my-page button.menu-row + button.menu-row { border-top:1rpx solid #f0f2eb; }.menu-icon { width:44rpx; height:44rpx; flex-shrink:0; }.menu-end { margin-left:auto; color:var(--ink2); font-size:24rpx; }
 .pf-mask { z-index:150; background:rgba(16,38,27,.34); }
-.pf-sheet { border-radius:48rpx 48rpx 0 0; padding:24rpx 40rpx calc(40rpx + env(safe-area-inset-bottom)); max-height:90vh; overflow-y:auto; }
-.sheet-handle { width:64rpx; height:8rpx; border-radius:8rpx; background:#eaf0e6; margin:0 auto 24rpx; }
+.pf-sheet { border-radius:32rpx 32rpx 0 0; padding:24rpx 32rpx calc(40rpx + env(safe-area-inset-bottom)); max-height:90vh; overflow-y:auto; }
+.sheet-handle { width:64rpx; height:8rpx; border-radius:8rpx; background:#e4eddb; margin:0 auto 24rpx; }
 .sheet-heading { display:flex; align-items:center; justify-content:space-between; font-size:38rpx; font-weight:500; margin-bottom:24rpx; }
 .panel-scroll { max-height:64vh; }.panel-hint { color:var(--ink2); font-size:26rpx; line-height:1.6; padding:16rpx 0 24rpx; }
-.settings-name { font-size:34rpx; overflow-wrap:break-word; }.my-page button.settings-members { width:100%; min-height:88rpx; margin-left:0; margin-right:0; font-weight:400; background:#eaf0e6; color:var(--brand); border-radius:24rpx; font-size:30rpx; }
+.settings-name { font-size:34rpx; overflow-wrap:break-word; }.my-page button.settings-members { width:100%; min-height:88rpx; margin-left:0; margin-right:0; font-weight:400; background:#e4eddb; color:var(--brand); border-radius:24rpx; font-size:30rpx; }
 .invite-card,.member-card { border:0; padding-left:0; padding-right:0; }.danger-zone { border:0; background:#fcf5f2; border-radius:24rpx; margin-top:32rpx; }.m-info { min-width:0; }.m-name { overflow-wrap:break-word; }.m-remove { flex-shrink:0; }
 .pf-title { margin-top:0; }.pf-input { min-height:96rpx; }.load-error { padding-top:80rpx; color:var(--ink2); text-align:center; }
 
@@ -300,7 +300,7 @@ button::after { border:0; }
 @media(max-width:340px) { .my-page { padding-left:32rpx; padding-right:32rpx; } .pf-sheet { padding-left:32rpx; padding-right:32rpx; } }
 
 .settings-members + .settings-members { margin-top:16rpx; }
-.my-page button.transfer-action { flex:none; width:auto; margin:0; padding:16rpx; font-size:26rpx; color:var(--brand); background:#eaf0e6; }
+.my-page button.transfer-action { flex:none; width:auto; margin:0; padding:16rpx; font-size:26rpx; color:var(--brand); background:#e4eddb; }
 
 .pf-actions button.pf-btn { width:100%; margin:0; line-height:1.5; }
 .pf-actions button.pf-btn::after { border:0; }

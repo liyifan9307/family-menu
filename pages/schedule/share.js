@@ -5,13 +5,13 @@ const api = require('../../utils/api')
 const POSTER_WIDTH = 600
 const CANVAS_HEIGHT = 1800
 const COLORS = {
-  paper: '#fffdf8', heading: '#c0f0d9', ink: '#263e32',
-  muted: '#46594d', green: '#3d634b', line: '#e7e9de',
+  paper: '#fffcf5', heading: '#1d3024', ink: '#242d25',
+  muted: '#535c51', light: '#fffcf5', lightMuted: '#d8eed0', line: '#e5dfd3',
 }
 const STATUS_COLORS = {
-  pending: ['#ffe3a2', '#704706'],
-  done: ['#c7f0d9', '#235b43'],
-  cancelled: ['#ffd7dc', '#8b3448'],
+  pending: ['#ffe4a4', '#65411b'],
+  done: ['#e4eddb', '#294632'],
+  cancelled: ['#f5dcd3', '#873a34'],
 }
 
 function posterDate(value) {
@@ -63,16 +63,16 @@ function drawPoster(ctx, items, familyName, date, number, total, generatedAt) {
   ctx.setFillStyle(COLORS.paper)
   ctx.fillRect(0, 0, POSTER_WIDTH, CANVAS_HEIGHT)
 
-  // 先测量家庭名占几行，再铺浅绿标题底色。
+  // 先测量家庭名占几行，再绘制深绿色标题区。
   const familySize = 26
   font(familySize, 600)
   const familyLines = Math.max(1, lines(familyName, right - inset).length)
   const headerHeight = 176 + (familyLines - 1) * Math.ceil(familySize * 1.45)
   ctx.setFillStyle(COLORS.heading)
   ctx.fillRect(0, 0, POSTER_WIDTH, headerHeight)
-  let y = write(familyName, inset, 54, right - inset, familySize, COLORS.green, 600)
-  y = write('家庭安排', inset, y + 8, right - inset, 44, COLORS.ink, 600)
-  write(posterDate(date), inset, y - 8, right - inset, 32, COLORS.muted)
+  let y = write(familyName, inset, 54, right - inset, familySize, COLORS.lightMuted, 600)
+  y = write('家庭安排', inset, y + 8, right - inset, 44, COLORS.light, 600)
+  write(posterDate(date), inset, y - 8, right - inset, 32, COLORS.lightMuted)
 
   y = headerHeight + 52
   for (const [index, item] of items.entries()) {

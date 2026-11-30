@@ -9,6 +9,7 @@
 1. 新建空集合 co_schedule、co_schedule_event、co_schedule_share、co_schedule_request、co_schedule_notify，权限均为仅管理端可读写。保留已有 co_family/co_member。不要导入示例数据。
 2. 配置索引（同方向均升序，明确标注 desc 的除外）：
    - co_schedule：familyId + date + deletedAt + timeStart + _id；familyId + deletedAt + updatedAt(desc) + _id(desc)。首页「我的待处理」增加 familyId + deletedAt + status + ownerOpenid + _id，以及 familyId + deletedAt + status + handoff.targetOpenid + _id。
+   - 日历月视图：为 listMonthPendingDates 配置 co_schedule 的 familyId + deletedAt + status + date。旧版云函数返回未知操作时，客户端使用按日查询生成圆点。
    - co_schedule_event：familyId + scheduleId + createdAt(desc) + _id(desc)。
    - co_schedule_share：tokenHash 唯一；familyId 普通。
    - co_schedule_request：familyId + actorOpenid + requestId 唯一；familyId 普通。请求文档另使用确定性 _id 保证幂等。
@@ -16,7 +17,7 @@
    - 上述集合均按 familyId 支持解散清理查询；co_family 增加 status 普通索引。
 3. 上传部署 login、familyService、scheduleService（云端安装依赖），同步两个 config.json 的定时触发器与开放接口权限。现有 wx-server-sdk 依赖沿用工程版本策略，正式发布应固定已验证版本。
 4. scheduleService 环境变量：SCHEDULE_TEMPLATE_ID 为真实订阅模板；SCHEDULE_TEMPLATE_FIELDS 为 JSON，例如 {"title":"thing1","time":"time2","place":"thing3"}，字段必须与申请的模板一致，示例不是通用模板。SCHEDULE_MESSAGE_STATE 默认 formal，可为体验环境配置 trial。
-5. 编译页面后在体验环境验证详情、未来七天、只读链接和纯图片保存。订阅消息需配置对应版本，并验证点击后能打开对应家庭及事项。
+5. 编译页面后在体验环境验证详情、月历圆点与当天待处理列表、只读链接和纯图片保存。订阅消息需配置对应版本，并验证点击后能打开对应家庭及事项。
 6. 使用两个家庭、两个微信账号完成下表。确认后台任务能恢复发送失败及解散清理，再发布给家人使用。
 
 ## 运行说明

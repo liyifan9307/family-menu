@@ -1,23 +1,26 @@
-/* 全局样式 —— 扁平化配色（对齐 UI 稿 V3.5 / 技术设计 v2.1）
-   统一字号：正文 16px、说明 13px、命中区至少 44px */
+/* V1 全局配色。正文与辅助文字采用独立层级。 */
 page {
-  --brand: #087459;          /* 清绿主色 */
-  --brand-dark: #065e49;
-  --ink: #263e32;            /* 主文字，对比度 > 7:1 */
-  --ink2: #657368;           /* 次要文字，约 6:1 */
-  --line: #e3e8e4;
-  --bg: #f7f7f2;
-  --card: #ffffff;
-  --sage-surface: #c7f0d9;
-  --sage-ink: #235b43;
-  --blue-surface: #cae8ff;
-  --blue-ink: #224f78;
-  --amber-surface: #ffe3a2;
-  --amber-ink: #704706;
-  --rose-surface: #ffd7dc;
-  --rose-ink: #8b3448;
+  --forest: #1d3024;
+  --brand: var(--forest);
+  --leaf: #b8e98c;
+  --apricot: #f7d9bc;
+  --card-shadow: 0 4rpx 20rpx rgba(36, 45, 37, .06);
+  --brand-dark: #142419;
+  --ink: #242d25;            /* 主文字，对比度 > 7:1 */
+  --ink2: #535c51;           /* 次要文字，约 6:1 */
+  --line: #e5dfd3;
+  --bg: #f5f0e6;
+  --card: #fffcf5;
+  --sage-surface: #e4eddb;
+  --sage-ink: #294632;
+  --blue-surface: #e4ecf2;
+  --blue-ink: #354c61;
+  --amber-surface: #ffe4a4;
+  --amber-ink: #65411b;
+  --rose-surface: #f5dcd3;
+  --rose-ink: #873a34;
   --danger: #c0392b;
-  --radius: 14rpx;
+  --radius: 20rpx;
 
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
   font-size: 32rpx;          /* 16px */
@@ -66,7 +69,7 @@ view, text, input, button {
 }
 
 .primary-btn {
-  min-height: 96rpx;         /* 命中区 ≥48px */
+  min-height: 48px;
   line-height: 96rpx;
   text-align: center;
   background: var(--brand);
@@ -80,10 +83,10 @@ view, text, input, button {
 .primary-btn:active { background: var(--brand-dark); }
 
 .ghost-btn {
-  min-height: 96rpx;
+  min-height: 48px;
   line-height: 94rpx;
   text-align: center;
-  background: #fff;
+  background: var(--card);
   color: var(--brand);
   font-size: 34rpx;
   font-weight: 600;
@@ -91,7 +94,7 @@ view, text, input, button {
   border-radius: var(--radius);
   margin-top: 20rpx;
 }
-.ghost-btn:active { background: #f0f6f3; }
+.ghost-btn:active { background: var(--sage-surface); }
 
 .field {
   margin-top: 24rpx;
@@ -105,7 +108,7 @@ view, text, input, button {
 .field-input {
   min-height: 96rpx;
   padding: 0 24rpx;
-  background: #fff;
+  background: var(--card);
   border: 2rpx solid var(--line);
   border-radius: var(--radius);
   font-size: 34rpx;
@@ -128,7 +131,7 @@ view, text, input, button {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* 底部弹层统一使用 88rpx 的圆形关闭按钮。 */
+/* 底部弹层统一使用 44px 的圆形关闭按钮。 */
 .sheet-heading button.sheet-close,
 .sheet-top button.sheet-close {
   box-sizing: border-box;
@@ -136,13 +139,13 @@ view, text, input, button {
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 88rpx;
-  height: 88rpx;
+  width: 44px;
+  height: 44px;
   margin: 0 0 0 auto;
   padding: 0;
   border-radius: 50%;
-  background: #eaf0e6;
-  color: #087459;
+  background: #e4eddb;
+  color: #1d3024;
   font-size: 40rpx;
   font-weight: 400;
   line-height: 1;

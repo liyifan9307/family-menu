@@ -145,6 +145,21 @@ async function list(familyId,date,cursor,limit=20) {
   const more=r.data.length>size, rows=r.data.slice(0,size),last=rows[rows.length-1]
   return {items:await decorate(rows),nextCursor:more?Buffer.from(JSON.stringify({familyId,date,time:last.timeStart,id:last._id})).toString('base64'):null,serverTime:Date.now()}
 }
+
+async function listMonthPendingDates(familyId,month) {
+  const start=R.date(typeof month==='string'?month+'-01':null)
+  const end=month+'-31'
+  const dates=new Set()
+  let boundary=db.command.gte(start)
+  while(true){
+    const where=db.command.and({familyId,deletedAt:null,status:'pending',date:boundary},{date:db.command.lte(end)})
+    const {data}=await db.collection('co_schedule').where(where).orderBy('date','asc').limit(50).get()
+    for(const row of data)dates.add(row.date)
+    if(data.length<50)return {dates:[...dates]}
+    // 圆点只关心日期，跳过已覆盖的那一天，即使当天还有更多记录。
+    boundary=db.command.gt(data[data.length-1].date)
+  }
+}
 const checklistActions=['addChecklistItem','setChecklistItem','renameChecklistItem','deleteChecklistItem']
 
 function updateChecklist(action,rows,fields,id) {
@@ -296,6 +311,7 @@ exports.main=async(e={})=>{
       return result
     }
     if(e.action==='listMyPending')return await listMyPending(e.familyId,member)
+    if(e.action==='listMonthPendingDates')return await listMonthPendingDates(e.familyId,e.month)
     if(e.action==='listByDate')return await list(e.familyId,e.date,e.cursor,e.limit)
     if(e.action==='getDetail'||e.action==='listEvents') {
       const item=await read(db,'co_schedule',e.scheduleId)

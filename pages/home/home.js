@@ -9,7 +9,7 @@ const pendingLabels = {
 }
 
 Page({
-  data: { loading: true, familyName: '', error: '', families: [], currentFamilyId: '', showSwitcher: false, scheduleLoading: false, scheduleSummary: '', scheduleError: '', todayLabel: '', scheduleCount: 0, nextSchedule: null, pendingItems: [], pendingLoading: true, pendingError: '' },
+  data: { loading: true, familyName: '', error: '', families: [], currentFamilyId: '', showSwitcher: false, scheduleLoading: false, scheduleSummary: '', scheduleError: '', todayLabel: '', scheduleCount: 0, scheduleCountLabel: '', nextSchedule: null, pendingItems: [], pendingLoading: true, pendingError: '' },
   onShow() { return this.reload() },
   onHide() { this.closeSwitcher() },
   toggleSwitcher() { this.setData({ showSwitcher: true }) },
@@ -50,16 +50,19 @@ Page({
     }
   },
   async loadSchedule(familyId, sequence) {
-    this.setData({ scheduleLoading: true, scheduleSummary: '', scheduleError: '', nextSchedule:null, scheduleCount:0, todayLabel:schedule.today().slice(5).replace('-', '月')+'日' })
+    const date = schedule.today()
+    const [, month, day] = date.split('-').map(Number)
+    const weekday = '日一二三四五六'[new Date(date + 'T00:00:00Z').getUTCDay()]
+    this.setData({ scheduleLoading: true, scheduleSummary: '', scheduleError: '', nextSchedule: null, scheduleCount: 0, scheduleCountLabel: '', todayLabel: month + ' 月 ' + day + ' 日 · 星期' + weekday })
     try {
-      const r = await schedule.all('listByDate', {familyId, date:schedule.today()})
+      const r = await schedule.all('listByDate', {familyId, date})
       if(sequence !== this.sequence || familyId !== this.data.currentFamilyId) return
       const time = new Date(Date.now()+8*3600000).toISOString().slice(11,16)
       // 优先显示还没到时间的待办，没有时再显示较早的未完成安排。
       const pending = schedule.display(r.items).filter(i=>i.status==='pending')
       const next = pending.find(i=>i.timeStart>=time)||pending[0]
-      this.setData({nextSchedule:next||null,scheduleCount:r.items.length,scheduleSummary:next?(next.timeStart||'当天')+' '+next.title+' · '+next.ownerName:r.items.length?'今天的安排已结束':'今天还没有安排',scheduleLoading:false})
-    } catch(e) { if(sequence===this.sequence)this.setData({scheduleError:e.message,scheduleLoading:false}) }
+      this.setData({nextSchedule:next||null,scheduleCount:r.items.length,scheduleCountLabel:String(r.items.length).padStart(2, '0'),scheduleSummary:next?(next.timeStart||'当天')+' · '+next.title:r.items.length?'今天的安排已结束':'今天还没有安排',scheduleLoading:false})
+    } catch(e) { if(sequence===this.sequence)this.setData({scheduleError:e.message || '暂时无法读取安排',scheduleLoading:false}) }
   },
   async loadPending(familyId, sequence) {
     this.setData({ pendingItems: [], pendingLoading: true, pendingError: '' })
@@ -94,6 +97,7 @@ Page({
     wx.navigateTo({ url: '/pages/schedule/schedule?' + query })
   },
   gotoSchedule() { wx.navigateTo({url:'/pages/schedule/schedule'}) },
+  addSchedule() { wx.navigateTo({ url: '/pages/schedule/edit?date=' + schedule.today() }) },
   onPullDownRefresh() { return this.reload().finally(() => wx.stopPullDownRefresh()) },
   gotoMy() { wx.switchTab({ url: '/pages/my/my' }) },
   gotoDish() { wx.showToast({ title: '点菜功能即将开放', icon: 'none' }) },

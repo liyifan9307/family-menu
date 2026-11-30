@@ -117,23 +117,80 @@ test('清单改名与删除即时更新，失败还原，历史使用操作时�
  assert.equal(page.data.checkedCount,1)
 })
 
-test('未来七天从今天起跨月排列，空日保留，事项与日期打开对应页面',async()=>{
+test('月历默认选中今天，待处理和全部安排分开，跨年后事项日期与详情入口正确',async()=>{
  const S=require('../utils/schedule')
  let url
+ const datesRead=[]
  const {page}=load('pages/schedule/week.js',{
-  ...S,today:()=> '2026-12-30',all:async(action,{date,familyId})=>{
+  ...S,today:()=> '2026-12-30',
+  call:async(action,{familyId,month})=>{
+   assert.equal(action,'listMonthPendingDates')
+   assert.equal(familyId,'a')
+   return {dates:month==='2027-01'?['2027-01-01']:[]}
+  },
+  all:async(action,{date,familyId})=>{
    assert.equal(action,'listByDate')
    assert.equal(familyId,'a')
-   return {items:date==='2027-01-01'?[{_id:'event A',title:'聚餐',status:'pending'}]:[]}
+   datesRead.push(date)
+   if(date==='2027-01-01')return {items:[{_id:'event A',title:'聚餐',status:'pending'}]}
+   if(date==='2026-12-31')return {items:[{_id:'done',status:'done'}]}
+   return {items:[]}
   },
  },{wx:{navigateTo:nav=>{url=nav.url}}})
  await page.onShow()
- assert.deepEqual(Array.from(page.data.days,d=>d.date),['2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-04','2027-01-05'])
- assert.equal(page.data.days[2].items[0].statusLabel,'待处理')
+ assert.equal(page.data.monthLabel,'2026年12月')
+ assert.equal(page.data.cells.length,32)
+ assert.equal(page.data.cells[0].date,undefined)
+ assert.equal(page.data.date,'2026-12-30')
+ assert.deepEqual(datesRead,['2026-12-30'])
+ page.share()
+ assert.equal(url,undefined)
+ await page.selectDay({currentTarget:{dataset:{date:'2026-12-31'}}})
+ assert.equal(page.data.pendingItems.length,0)
+ assert.equal(page.data.hasItems,true)
+ page.share()
+ assert.equal(url,'/pages/schedule/share?date=2026-12-31')
+ await page.changeMonth({currentTarget:{dataset:{offset:1}}})
+ assert.equal(page.data.monthLabel,'2027年1月')
+ assert.equal(page.data.pendingItems[0].statusLabel,'待处理')
+ assert.equal(page.data.cells.find(cell=>cell.date==='2027-01-01').pending,true)
+ page.add()
+ assert.equal(url,'/pages/schedule/edit?date=2027-01-01')
+ page.onHide()
+ await page.onShow()
+ assert.equal(page.data.date,'2027-01-01')
  page.openItem({currentTarget:{dataset:{id:'event A'}}})
  assert.equal(url,'/pages/schedule/schedule?scheduleId=event%20A&familyId=a')
- page.openDay({currentTarget:{dataset:{date:'2027-01-01'}}})
+ page.openDay()
  assert.equal(url,'/pages/schedule/schedule?date=2027-01-01&familyId=a')
+ await page.today()
+ assert.equal(page.data.date,'2026-12-30')
+})
+
+test('旧云函数仍能标记闰月待处理日期，慢响应不能盖住后选的日期',async()=>{
+ const S=require('../utils/schedule')
+ const {page}=load('pages/schedule/week.js',{
+  ...S,today:()=> '2028-02-29',
+  call:async()=>{throw Object.assign(Error('未知操作'),{code:'BAD_ACTION'})},
+  all:async(action,{date})=>({items:date==='2028-02-02'?[{_id:'pending',status:'pending'}]:[]}),
+ })
+ await page.onShow()
+ assert.equal(page.data.cells.filter(cell=>cell.date).length,29)
+ assert.equal(page.data.cells.find(cell=>cell.date==='2028-02-02').pending,true)
+ assert.equal(page.data.cells.find(cell=>cell.date==='2028-02-29').pending,false)
+ const resolve={}
+ const {page:fast}=load('pages/schedule/week.js',{
+  ...S,today:()=> '2028-02-29',call:async()=>({dates:[]}),
+  all:async(action,{date})=>new Promise(done=>{resolve[date]=done}),
+ })
+ const first=fast.onShow()
+ const second=fast.selectDay({currentTarget:{dataset:{date:'2028-02-02'}}})
+ resolve['2028-02-02']({items:[{_id:'current',status:'pending'}]})
+ await second
+ resolve['2028-02-29']({items:[{_id:'stale',status:'pending'}]})
+ await first
+ assert.equal(fast.data.date,'2028-02-02')
+ assert.equal(fast.data.pendingItems[0]._id,'current')
 })
 
 test('通知跨家庭直达具体事项，验证成功后才切换家庭',async()=>{

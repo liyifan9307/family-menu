@@ -1,20 +1,23 @@
 .mask { position:fixed; inset:0; z-index:200; background:rgba(16,38,27,.34); display:flex; align-items:flex-end; }
-.sheet { width:100%; box-sizing:border-box; padding:24rpx 40rpx calc(40rpx + env(safe-area-inset-bottom)); background:#fff; border-radius:48rpx 48rpx 0 0; color:#263e32; }
-.handle { width:64rpx; height:8rpx; background:#eaf0e6; border-radius:8rpx; margin:0 auto 36rpx; }
+.sheet { width:100%; box-sizing:border-box; padding:24rpx 40rpx calc(40rpx + env(safe-area-inset-bottom)); background:#fffcf5; border-radius:32rpx 32rpx 0 0; color:#242d25; }
+.handle { width:64rpx; height:8rpx; background:#e4eddb; border-radius:8rpx; margin:0 auto 36rpx; }
 .heading { display:flex; align-items:center; justify-content:space-between; font-size:38rpx; font-weight:500; margin-bottom:28rpx; }
-button { margin:0; font-size:30rpx; line-height:1.5; font-weight:400; } button::after { border:0; }
+.choice,.sheet-action { margin:0; font-size:30rpx; line-height:1.5; font-weight:400; }
+.choice::after,.sheet-action::after { border:0; }
 .choices { max-height:48vh; }
-.sheet button.choice { width:100%; margin-left:0; margin-right:0; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:24rpx; text-align:left; background:#f7f7f2; color:#263e32; padding:28rpx 32rpx; border-radius:28rpx; margin-bottom:20rpx; }
-.sheet button.choice.selected { background:#e1f2ff; color:#224f78; }
+.sheet .choices .choice { width:100%; margin-left:0; margin-right:0; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; gap:24rpx; text-align:left; background:#f5f0e6; color:#242d25; padding:28rpx 32rpx; border-radius:28rpx; margin-bottom:20rpx; }
+.sheet .choices .choice.selected { background:#e4eddb; color:#294632; }
 .info { flex:1; min-width:0; }.name { display:flex; align-items:baseline; gap:16rpx; font-size:32rpx; }
 .name text { min-width:0; overflow-wrap:anywhere; }
-.family-dot { align-self:center; flex:0 0 20rpx; height:20rpx; border-radius:50%; }.role { font-size:24rpx; color:#657368; margin-top:8rpx; }
-.actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20rpx; margin-top:32rpx; }.sheet .actions button { width:100%; min-width:0; min-height:44px; padding:16rpx 12rpx; color:#224f78; background:#f0f7fc; border-radius:24rpx; }.sheet .actions button.primary { color:white; background:#087459; }
+.family-dot { align-self:center; flex:0 0 20rpx; height:20rpx; border-radius:50%; }.role { font-size:24rpx; color:#535c51; margin-top:8rpx; }
+.actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16rpx; margin-top:24rpx; }
+.sheet .actions .sheet-action { width:100%; min-width:0; min-height:44px; padding:16rpx 12rpx; color:#1d3024; background:#f7d9bc; border-radius:20rpx; }
+.sheet .actions .sheet-action.primary { color:white; background:#1d3024; }
 
 @media(max-width:340px) { .sheet { padding-left:32rpx; padding-right:32rpx; } }
 
-/* 底部弹层统一使用 88rpx 的圆形关闭按钮。 */
-.heading button.sheet-close {
+/* 底部弹层统一使用 44px 的圆形关闭按钮。 */
+.sheet .heading .sheet-close {
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -25,10 +28,10 @@ button { margin:0; font-size:30rpx; line-height:1.5; font-weight:400; } button::
   margin: 0 0 0 auto;
   padding: 0;
   border-radius: 50%;
-  background: #eaf0e6;
-  color: #46765a;
+  background: #e4eddb;
+  color: #365640;
   font-size: 40rpx;
   font-weight: 400;
   line-height: 1;
 }
-.heading button.sheet-close::after { border: 0; }
+.sheet .heading .sheet-close::after { border: 0; }

@@ -29,7 +29,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 button[hidden], [hidden] { display: none !important; }
 .app { margin: 0 auto; max-width: 480px; min-height: 100dvh; background: var(--paper); }
 main { padding: 22px 16px 20px; }
-header, .section-head, .panel-head, .week-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+header, .section-head, .panel-head, .day-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 header { margin-bottom: 16px; }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 25px; font-weight: 750; }
@@ -70,14 +70,31 @@ section { margin-top: 20px; }
 .badge.handoff { background: var(--apricot); color: #723c20; }
 .badge.done { background: #d4eac5; color: #31502d; }
 .row-arrow { color: var(--muted); font-size: 20px; }
-.agenda { padding: 12px; background: #fae5d0; border-color: #ead0b6; }
-.week-head { margin-bottom: 8px; }
-.week-label { font-size: 12px; font-weight: 600; color: #654d3d; }
-.week { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 3px; margin-bottom: 10px; }
-.day { min-width: 0; min-height: 46px; border: 0; border-radius: 9px; background: transparent; padding: 4px 0; font-variant-numeric: tabular-nums; }
-.day span { display: block; font-size: 11px; }
-.day strong { font-size: 14px; }
-.day[aria-pressed="true"] { background: var(--forest); color: white; }
+#calendar-screen { margin-top: 0; }
+.month-card { padding: 12px; background: #fae5d0; border-color: #ead0b6; }
+.month-heading { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; gap: 8px; align-items: center; text-align: center; }
+.month-heading h2 { font-size: 18px; font-variant-numeric: tabular-nums; }
+.month-step { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #ead0b6; border-radius: 12px; background: var(--surface); color: var(--forest); font-size: 23px; line-height: 1; }
+.month-step:hover { background: #fff6ea; }
+.month-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 2px; }
+.month-weekdays { margin: 8px 0 4px; text-align: center; color: #654d3d; font-size: 12px; font-weight: 650; }
+.day { display: grid; grid-template-rows: 18px 4px; gap: 4px; place-items: center; align-content: center; min-width: 0; min-height: 44px; border: 1px solid transparent; border-radius: 11px; background: transparent; padding: 4px 0; font-size: 14px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; }
+.day:hover { background: #fff6ea; }
+.day[aria-current="date"] { border-color: #809a6e; color: var(--forest); }
+.day[aria-pressed="true"] { background: var(--forest); border-color: var(--forest); color: white; }
+.month-dot { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #42694a; }
+.day .month-dot { visibility: hidden; }
+.day.has-pending .month-dot { visibility: visible; }
+.day[aria-pressed="true"] .month-dot { background: var(--leaf); }
+.month-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.month-foot p { display: flex; align-items: center; gap: 6px; color: #654d3d; font-size: 12px; }
+.month-foot button.secondary { padding-inline: 8px; border-color: #ead0b6; }
+.day-heading { align-items: end; margin: 16px 0 8px; }
+.day-heading h2 { font-size: 17px; }
+.day-heading .total { flex: none; }
+.day-label { margin-top: 3px; color: var(--muted); font-size: 12px; }
+#agenda-list .empty { padding: 20px 12px; text-align: center; }
+.agenda-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
 .time { flex: 0 0 36px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .empty { padding: 12px 10px; font-size: 13px; color: var(--muted); }
 .dialog { background: var(--paper); border: 0; padding: 16px; border-radius: 20px; width: min(448px, calc(100% - 24px)); max-height: 90dvh; color: var(--ink); }
@@ -111,7 +128,6 @@ form input:not([type="checkbox"]), form select { display: block; width: 100%; mi
 .tab[aria-current="page"] { color:var(--forest); font-weight:750; }
 .secondary { min-height:44px; padding:0 12px; border:1px solid #cfd6c9; border-radius:10px; background:var(--surface); color:var(--forest); font-size:13px; font-weight:650; }
 .secondary:disabled { background:#ede9e0; border-color:#ded9d0; color:#66685f; cursor:default; }
-.toolbar { display:flex; gap:8px; justify-content:space-between; align-items:center; margin:8px 0 12px; flex-wrap:wrap; }
 .account { padding:14px; background:#eadfcf; }
 .account p { font-size:13px; color:var(--muted); margin-top:6px; }
 .account .secondary { margin-top:12px; }
@@ -160,14 +176,28 @@ dialog form .error-copy { color:#873a34; margin:8px 0 0; }
     <div class="card" id="pending-list"></div>
   </section>
   </div>
-  <section id="calendar-screen" aria-labelledby="agenda-heading">
-    <div class="section-head"><h2 id="agenda-heading">家庭日历</h2></div>
-    <div class="card agenda">
-      <div class="week-head"><span class="week-label" id="week-label"></span><span class="week-label" id="day-count"></span></div>
-      <div class="week" id="week" aria-label="未来七天"></div>
-      <div class="card" id="agenda-list"></div>
-      <div class="toolbar"><button class="secondary" id="back-today" type="button">回到今天</button><button class="secondary" id="open-share" type="button">分享图片</button></div>
+  <section id="calendar-screen" aria-labelledby="page-title" hidden>
+    <div class="card month-card">
+      <div class="month-heading">
+        <button class="month-step" id="previous-month" type="button" aria-label="上个月">‹</button>
+        <h2 id="month-label" aria-live="polite"></h2>
+        <button class="month-step" id="next-month" type="button" aria-label="下个月">›</button>
+      </div>
+      <div class="month-grid month-weekdays" aria-hidden="true">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+      </div>
+      <div class="month-grid" id="month-days" role="group" aria-label="选择日期"></div>
+      <div class="month-foot">
+        <p><span class="month-dot" aria-hidden="true"></span>有待处理事项</p>
+        <button class="secondary" id="back-today" type="button">回到今天</button>
+      </div>
     </div>
+    <div class="day-heading" aria-live="polite">
+      <div><h2 id="agenda-heading">当天待处理</h2><p class="day-label" id="day-label"></p></div>
+      <span class="total" id="day-count"></span>
+    </div>
+    <div class="card" id="agenda-list"></div>
+    <div class="agenda-actions"><button class="secondary" id="open-share" type="button">分享图片</button></div>
   </section>
   <section id="profile-screen" aria-labelledby="profile-title" hidden>
     <div class="section-head"><h2 id="profile-title">家庭管理</h2></div>
@@ -206,7 +236,7 @@ dialog form .error-copy { color:#873a34; margin:8px 0 0; }
   <div class="panel-head"><h2 id="add-title">添加事项</h2><form method="dialog"><button class="close" aria-label="关闭">×</button></form></div>
   <form id="add-form">
     <label>事项<input name="title" maxlength="30" required placeholder="例如：给家人订蛋糕"></label>
-    <label>日期<select name="date"></select></label>
+    <label>日期<input name="date" type="date" required></label>
     <label>开始时间（选填）<input name="time" type="time"></label>
     <details><summary class="panel-copy">更多信息</summary><label>结束时间（选填）<input name="timeEnd" type="time"></label><label>备注（选填）<input name="note" maxlength="200"></label></details>
     <label>地点（选填）<input name="place" maxlength="50" placeholder="例如：社区超市"></label>
@@ -238,19 +268,22 @@ dialog form .error-copy { color:#873a34; margin:8px 0 0; }
 </dialog>
 <script>
 const $ = id => document.getElementById(id);
-const dates = ['11月30日','12月1日','12月2日','12月3日','12月4日','12月5日','12月6日'];
-const weekdays = ['一','二','三','四','五','六','日'];
+const demoToday = '2026-11-30';
+const weekdays = ['日','一','二','三','四','五','六'];
 const states = { confirm:'等我确认', handoff:'邀请我接任', owned:'我负责且未完成' };
 const firstFamilyItems = [
-  { id:1, day:0, time:'', title:'周末采购', place:'社区超市', owner:'我', pending:'owned', list:[['牛奶',true],['鸡蛋',true],['纸巾',false]] },
-  { id:2, day:0, time:'16:30', title:'接孩子放学', place:'学校南门', owner:'我', pending:'confirm' },
-  { id:3, day:0, time:'18:30', title:'家庭聚餐', place:'外婆家', owner:'爸爸' },
-  { id:4, day:2, time:'19:00', title:'预订聚餐餐厅', owner:'妈妈', pending:'handoff' }
+  { id:1, date:demoToday, time:'', title:'周末采购', place:'社区超市', owner:'我', pending:'owned', list:[['牛奶',true],['鸡蛋',true],['纸巾',false]] },
+  { id:2, date:demoToday, time:'16:30', title:'接孩子放学', place:'学校南门', owner:'我', pending:'confirm' },
+  { id:3, date:demoToday, time:'18:30', title:'家庭聚餐', place:'外婆家', owner:'爸爸' },
+  { id:4, date:'2026-12-02', time:'19:00', title:'预订聚餐餐厅', owner:'妈妈', pending:'handoff' },
+  { id:5, date:'2026-11-07', time:'10:00', title:'给奶奶送水果', owner:'爸爸' },
+  { id:6, date:'2026-11-18', time:'', title:'补货洗衣液', owner:'妈妈' },
+  { id:7, date:'2026-11-25', time:'18:00', title:'买菜', owner:'爸爸', done:true }
 ];
 const familyList = [
   { name:'我的家', role:'管理员', members:['我','爸爸','妈妈'], items:firstFamilyItems },
   { name:'爷爷奶奶家', role:'成员', members:['我','爷爷','奶奶'], items:[
-    { id:8, day:0, time:'17:00', title:'给奶奶送水果', place:'奶奶家', owner:'我', pending:'owned' }
+    { id:8, date:demoToday, time:'17:00', title:'给奶奶送水果', place:'奶奶家', owner:'我', pending:'owned' }
   ] }
 ];
 familyList[0].code = 'FAM826';
@@ -260,7 +293,8 @@ let nickname = '小林';
 let editingItem = null;
 let nextInvite = 1;
 let activeScreen = 'home';
-let selectedDay = 0;
+let selectedDate = demoToday;
+let renderedMonth = '';
 let nextId = 9;
 function make(tag, css, text) {
   const element = document.createElement(tag);
@@ -273,7 +307,10 @@ function row(item, pending) {
   button.type = 'button';
   if (!pending) button.append(make('span','time',item.time || '当天'));
   const main = make('span','row-main');
-  main.append(make('strong','row-title',item.title),make('span','row-meta',pending ? dates[item.day] + ' · ' + (item.time || '当天') : item.owner || '未指定负责人'));
+  const confirmation = item.confirmed ? '已确认' : item.requiresConfirmation || item.pending === 'confirm' ? '待确认' : '';
+  const summary = pending ? dateLabel(item.date) + ' · ' + (item.time || '当天')
+    : [item.owner || '未指定负责人',confirmation].filter(Boolean).join(' · ');
+  main.append(make('strong','row-title',item.title),make('span','row-meta',summary));
   const state = item.cancelled ? '已取消' : item.done ? '已完成' : '待处理';
   button.append(main,make('span','badge ' + (pending ? item.pending : item.done && !item.cancelled ? 'done' : ''),pending ? states[item.pending] : state));
   const arrow = make('span','row-arrow','›');
@@ -282,21 +319,69 @@ function row(item, pending) {
   button.addEventListener('click',()=>openDetail(item));
   return button;
 }
+function dateLabel(date) {
+  const [,month,day] = date.split('-').map(Number);
+  return month + '月' + day + '日';
+}
+function weekdayLabel(date) {
+  return '星期' + weekdays[new Date(date + 'T00:00:00Z').getUTCDay()];
+}
+function renderCalendar(items) {
+  const month = selectedDate.slice(0,7);
+  const grid = $('month-days');
+  if (month !== renderedMonth) {
+    const [year,monthNumber] = month.split('-').map(Number);
+    const firstWeekday = new Date(month + '-01T00:00:00Z').getUTCDay();
+    const length = new Date(Date.UTC(year,monthNumber,0)).getUTCDate();
+    $('month-label').textContent = year + '年' + monthNumber + '月';
+    const cells = Array.from({length:(firstWeekday + 6) % 7},()=> {
+      const blank = make('span');
+      blank.setAttribute('aria-hidden','true');
+      return blank;
+    });
+    for (let number = 1; number <= length; number++) {
+      const date = month + '-' + String(number).padStart(2,'0');
+      const day = make('button','day',String(number));
+      const dot = make('span','month-dot');
+      dot.setAttribute('aria-hidden','true');
+      day.append(dot);
+      day.type = 'button';
+      day.dataset.date = date;
+      if (date === demoToday) day.setAttribute('aria-current','date');
+      day.addEventListener('click',()=>{ selectedDate = date; render(); });
+      cells.push(day);
+    }
+    grid.replaceChildren(...cells);
+    renderedMonth = month;
+  }
+  const pendingDates = new Set(items.filter(isPending).map(item=>item.date));
+  for (const day of grid.querySelectorAll('button')) {
+    const {date} = day.dataset;
+    const hasPending = pendingDates.has(date);
+    day.setAttribute('aria-pressed',String(date === selectedDate));
+    day.setAttribute('aria-label',dateLabel(date) + ' ' + weekdayLabel(date) + (date === demoToday ? '，今天' : '') + (hasPending ? '，有待处理事项' : ''));
+    day.classList.toggle('has-pending',hasPending);
+  }
+}
+function isPending(item) {
+  return !item.done && !item.cancelled;
+}
 function render() {
   const items = currentFamily.items;
-  const today = items.filter(item=>item.day === 0);
+  const today = items.filter(item=>item.date === demoToday);
   const next = today.filter(item=>!item.done && !item.cancelled && item.time).sort((a,b)=>a.time.localeCompare(b.time))[0];
   $('today-count').textContent = String(today.length).padStart(2,'0');
   $('today-next').textContent = next ? '下一项　' + next.time + ' · ' + next.title : '今天暂无定时待办';
-  const pending = items.filter(item=>item.pending && !item.done && !item.cancelled).sort((a,b)=>Object.keys(states).indexOf(a.pending)-Object.keys(states).indexOf(b.pending));
+  const pending = items.filter(item=>item.pending && isPending(item)).sort((a,b)=>Object.keys(states).indexOf(a.pending)-Object.keys(states).indexOf(b.pending));
   $('pending-count').textContent = pending.length + ' 项';
   $('pending-list').replaceChildren(...(pending.length ? pending.map(item=>row(item,true)) : [make('p','empty','暂无需要你处理的事项')]));
-  $('week-label').textContent = dates[selectedDay] + ' · 星期' + weekdays[selectedDay];
-  for (const [index,button] of [...$('week').children].entries()) button.setAttribute('aria-pressed',String(index === selectedDay));
-  const agenda = items.filter(item=>item.day === selectedDay).sort((a,b)=>a.time.localeCompare(b.time));
-  $('day-count').textContent = agenda.length + ' 条安排';
+  renderCalendar(items);
+  const agenda = selectedItems();
+  const pendingAgenda = agenda.filter(isPending);
+  $('day-label').textContent = dateLabel(selectedDate) + ' · ' + (selectedDate === demoToday ? '今天 · ' : '') + weekdayLabel(selectedDate);
+  $('day-count').textContent = pendingAgenda.length + ' 项';
   $('open-share').disabled = !agenda.length;
-  $('page-title').textContent = {home:currentFamily.name,calendar:'家庭事项',profile:'我的'}[activeScreen];
+  $('page-title').textContent = {home:currentFamily.name,calendar:'家庭日历',profile:'我的'}[activeScreen];
   $('family-name').textContent = currentFamily.name;
   const hasFamily = familyList.includes(currentFamily);
   $('family-role').textContent = hasFamily ? currentFamily.role + ' · ' + currentFamily.members.length + ' 位家人' : '还没有加入家庭';
@@ -306,12 +391,12 @@ function render() {
   }
   $('profile-nickname').textContent = nickname + ' ›';
   $('member-count').textContent = currentFamily.members.length + ' 人 ›';
-  $('agenda-list').replaceChildren(...(agenda.length ? agenda.map(item=>row(item,false)) : [make('p','empty','这一天还没有安排')]));
+  $('agenda-list').replaceChildren(...(pendingAgenda.length ? pendingAgenda.map(item=>row(item,false)) : [make('p','empty','这一天没有待处理事项')]));
 }
 function openDetail(item) {
   $('detail-title').textContent = item.title;
   $('detail-meta').textContent = [
-    dates[item.day],item.time ? item.time + (item.timeEnd ? '—' + item.timeEnd : '') : '当天',item.place,item.owner || '未指定负责人',
+    dateLabel(item.date),item.time ? item.time + (item.timeEnd ? '—' + item.timeEnd : '') : '当天',item.place,item.owner || '未指定负责人',
     item.confirmed ? '已确认负责' : '',item.done ? '已完成' : item.cancelled ? '已取消' : '待处理'
   ].filter(Boolean).join(' · ');
   const content = $('detail-content');
@@ -398,23 +483,12 @@ function openDetail(item) {
   content.append(history);
   if (!$('detail').open) $('detail').showModal();
 }
-for (const [index,date] of dates.entries()) {
-  const day = make('button','day');
-  day.type = 'button';
-  day.setAttribute('aria-label',date + ' 星期' + weekdays[index]);
-  day.append(make('span','',weekdays[index]),make('strong','',date.split('月')[1].slice(0,-1)));
-  day.addEventListener('click',()=>{ selectedDay = index; render(); });
-  $('week').append(day);
-  const option = make('option','',date);
-  option.value = index;
-  $('add-form').elements.date.append(option);
-}
 function openForm(item = null) {
   editingItem = item;
   const form = $('add-form');
   form.reset();
   $('add-title').textContent = item ? '编辑事项' : '添加事项';
-  form.elements.date.value = item ? item.day : selectedDay;
+  form.elements.date.value = item ? item.date : activeScreen === 'calendar' ? selectedDate : demoToday;
   $('form-error').hidden = true;
   $('owner').replaceChildren(...['暂不指定',...currentFamily.members].map((owner,index)=>{
     const option = make('option','',owner);
@@ -442,10 +516,10 @@ $('add-form').addEventListener('submit',event=>{
     $('form-error').hidden = false;
     return;
   }
-  selectedDay = Number(date.value);
+  selectedDate = date.value;
   const confirmed = Boolean(editingItem?.confirmed && editingItem.owner === owner.value);
   const fields = {
-    day:selectedDay,time:time.value,timeEnd:timeEnd.value,title:title.value.trim(),place:place.value.trim(),note:note.value.trim(),
+    date:selectedDate,time:time.value,timeEnd:timeEnd.value,title:title.value.trim(),place:place.value.trim(),note:note.value.trim(),
     owner:owner.value,requiresConfirmation:confirmation.checked,confirmed:confirmed && confirmation.checked,
     pending:owner.value === '我' ? (confirmation.checked && !confirmed ? 'confirm' : 'owned') : '',
   };
@@ -463,7 +537,7 @@ $('add-form').addEventListener('submit',event=>{
 function showScreen(screen) {
   activeScreen = screen;
   $('home-screen').hidden = screen !== 'home';
-  $('calendar-screen').hidden = screen === 'profile';
+  $('calendar-screen').hidden = screen !== 'calendar';
   $('profile-screen').hidden = screen !== 'profile';
   $('open-add').hidden = screen === 'profile' || !familyList.length;
   for (const tab of document.querySelectorAll('.tab')) {
@@ -474,7 +548,15 @@ function showScreen(screen) {
   window.scrollTo(0,0);
 }
 for (const tab of document.querySelectorAll('.tab')) tab.addEventListener('click',()=>showScreen(tab.dataset.screen));
-$('back-today').addEventListener('click',()=>{ selectedDay = 0; render(); });
+function changeMonth(offset) {
+  const [year,month] = selectedDate.split('-').map(Number);
+  const firstDay = new Date(Date.UTC(year,month - 1 + offset,1)).toISOString().slice(0,10);
+  selectedDate = firstDay.slice(0,7) === demoToday.slice(0,7) ? demoToday : firstDay;
+  render();
+}
+$('previous-month').addEventListener('click',()=>changeMonth(-1));
+$('next-month').addEventListener('click',()=>changeMonth(1));
+$('back-today').addEventListener('click',()=>{ selectedDate = demoToday; render(); });
 $('open-families').addEventListener('click',()=>{
   $('family-options').replaceChildren(...familyList.map(family=>{
     const button = make('button','row family-option');
@@ -484,7 +566,7 @@ $('open-families').addEventListener('click',()=>{
     if (currentFamily === family) button.append(make('span','row-arrow','✓'));
     button.addEventListener('click',()=>{
       currentFamily = family;
-      selectedDay = 0;
+      selectedDate = demoToday;
       $('families').close();
       render();
     });
@@ -499,13 +581,13 @@ for (const button of $('families').querySelectorAll('[data-family-entry]')) {
   });
 }
 function selectedItems() {
-  return currentFamily.items.filter(item=>item.day === selectedDay).sort((a,b)=>a.time.localeCompare(b.time));
+  return currentFamily.items.filter(item=>item.date === selectedDate).sort((a,b)=>a.time.localeCompare(b.time));
 }
 $('open-share').addEventListener('click',()=>{
   const items = selectedItems();
   if (!items.length) return;
   const heading = make('div','share-heading');
-  heading.append(make('small','',currentFamily.name),make('h3','','家庭安排'),make('p','',dates[selectedDay]));
+  heading.append(make('small','',currentFamily.name),make('h3','','家庭安排'),make('p','',dateLabel(selectedDate)));
   const rows = items.map(item=>{
     const row = make('div','poster-row');
     const detail = make('div','row-main');
@@ -540,7 +622,7 @@ $('download-poster').addEventListener('click',()=>{
   };
   write(currentFamily.name,36,58,28,'#d8eed0');
   write('家庭安排',36,110,44,'#ffffff');
-  write(dates[selectedDay],36,156,26,'#d8eed0');
+  write(dateLabel(selectedDate),36,156,26,'#d8eed0');
   items.forEach((item,index)=>{
     const y = 225 + index * 128;
     write(item.time || '当天',36,y,24,'#354b3a',80);
@@ -550,7 +632,7 @@ $('download-poster').addEventListener('click',()=>{
   write('仅发给家人 · 安排变更后请重新生成',36,canvas.height-24,24,'#535c51');
   const link = make('a');
   link.href = canvas.toDataURL('image/png');
-  link.download = '家庭安排-' + dates[selectedDay] + '.png';
+  link.download = '家庭安排-' + dateLabel(selectedDate) + '.png';
   link.click();
 });
 
@@ -606,7 +688,7 @@ function openPanel(panel) {
     content.append(makeForm('家庭名称',{max:20,placeholder:'例如：周末之家'},name=>{
       currentFamily = {name,role:'管理员',members:['我'],items:[],code:'FAM' + String(nextInvite++).padStart(3,'0')};
       familyList.push(currentFamily);
-      selectedDay = 0;
+      selectedDate = demoToday;
       finishPanel();
       showScreen('home');
     }));
@@ -621,7 +703,7 @@ function openPanel(panel) {
         familyList.push(joined);
       }
       currentFamily = joined;
-      selectedDay = 0;
+      selectedDate = demoToday;
       finishPanel();
       showScreen('home');
     }));
@@ -687,7 +769,7 @@ function openPanel(panel) {
         if (!window.confirm('解散「' + currentFamily.name + '」？家庭资料将被删除。')) return;
         familyList.splice(familyList.indexOf(currentFamily),1);
         currentFamily = familyList[0] || {name:'我的家',role:'',members:[],items:[]};
-        selectedDay = 0;
+        selectedDate = demoToday;
         finishPanel();
         showScreen(familyList.length ? 'home' : 'profile');
         if (!familyList.length) openPanel('welcome');

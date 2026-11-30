@@ -34,7 +34,7 @@
   min-height: 160rpx;
   margin-bottom: 24rpx;
 }
-.entry-card:active { background: #f7faf8; }
+.entry-card:active { background: #f0ebdf; }
 .entry-icon {
   width: 88rpx;
   height: 88rpx;
@@ -48,7 +48,7 @@
   flex-shrink: 0;
 }
 .entry-icon.create { background: var(--brand); }
-.entry-icon.join { background: #6b90b8; }
+.entry-icon.join { background: var(--apricot); color: #663d29; }
 .entry-body { flex:1; min-width:0; overflow-wrap:anywhere; }
 .entry-title { font-size: 36rpx; font-weight: 600; color: var(--ink); }
 .entry-desc { font-size: 26rpx; color: var(--ink2); line-height: 1.6; margin-top: 8rpx; }

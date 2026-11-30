@@ -8,6 +8,6 @@
         <text wx:if="{{item.familyId === current}}">✓</text>
       </button>
     </scroll-view>
-    <view class="actions"><button class="primary" bindtap="create">＋ 创建家庭</button><button bindtap="join">加入家庭</button></view>
+    <view class="actions"><button class="sheet-action primary" bindtap="create">＋ 创建家庭</button><button class="sheet-action" bindtap="join">加入家庭</button></view>
   </view>
 </view>
