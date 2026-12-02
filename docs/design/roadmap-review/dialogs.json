@@ -1,0 +1,137 @@
+[
+  {
+    "feature": 1,
+    "name": "确认已知晓",
+    "op": "open:ack"
+  },
+  {
+    "feature": 2,
+    "name": "安排负责人",
+    "op": "open:assign"
+  },
+  {
+    "feature": 2,
+    "name": "完成这项安排",
+    "op": "open:complete"
+  },
+  {
+    "feature": 4,
+    "name": "按家人筛选",
+    "op": "open:filter"
+  },
+  {
+    "feature": 5,
+    "name": "放弃复制",
+    "op": "open:discard"
+  },
+  {
+    "feature": 7,
+    "name": "确认修改后续",
+    "op": "open:batch"
+  },
+  {
+    "feature": 10,
+    "name": "删除公告",
+    "op": "open:notice-delete"
+  },
+  {
+    "feature": 13,
+    "name": "地点位置",
+    "op": "open:map"
+  },
+  {
+    "feature": 13,
+    "name": "删除常用地点",
+    "op": "open:location-delete"
+  },
+  {
+    "feature": 15,
+    "name": "添加事项图片",
+    "op": "open:files"
+  },
+  {
+    "feature": 16,
+    "name": "更新接送进度",
+    "op": "open:ride"
+  },
+  {
+    "feature": 16,
+    "name": "更正接送进度",
+    "op": "open:ride-correct"
+  },
+  {
+    "feature": 17,
+    "name": "指定准备项负责人",
+    "op": "open:part"
+  },
+  {
+    "feature": 18,
+    "name": "新建共享清单",
+    "op": "open:list-new"
+  },
+  {
+    "feature": 18,
+    "name": "归档清单",
+    "op": "open:list-archive"
+  },
+  {
+    "feature": 18,
+    "name": "删除最后一项",
+    "op": "open:list-delete"
+  },
+  {
+    "feature": 19,
+    "name": "排入日历",
+    "op": "open:schedule"
+  },
+  {
+    "feature": 22,
+    "name": "使用麦克风",
+    "op": "open:microphone"
+  },
+  {
+    "feature": 22,
+    "name": "放弃本次录音",
+    "op": "open:voice-discard"
+  },
+  {
+    "feature": 23,
+    "name": "删除最后一道菜",
+    "op": "open:dish-delete"
+  },
+  {
+    "feature": 23,
+    "name": "确认采购差异",
+    "op": "open:buy-diff"
+  },
+  {
+    "feature": 6,
+    "name": "删除模板",
+    "op": "open:template-delete"
+  },
+  {
+    "feature": 8,
+    "name": "我来负责这次接送",
+    "op": "open:claim"
+  },
+  {
+    "feature": 9,
+    "name": "仍然保存重叠安排",
+    "op": "open:conflict"
+  },
+  {
+    "feature": 14,
+    "name": "发送图片给家人",
+    "op": "open:share"
+  },
+  {
+    "feature": 15,
+    "name": "删除附件",
+    "op": "open:file-delete"
+  },
+  {
+    "feature": 19,
+    "name": "移回收集箱",
+    "op": "open:unschedule"
+  }
+]

@@ -11,3 +11,9 @@
 - PRD v0.1/v0.2 为历史参考；仓库所引用的总体需求 V3.10、技术设计 v2.1 原件目前未找到。
 
 日程云函数和页面已生成，通过本地自动化检查。分享图片已通过真机保存到相册、家庭群缩略图裁切及打开后清晰度检查。云端配置和各项验证状态见[部署与验收说明](technical/schedule-deployment.md)。
+
+## 后续功能计划（2026-12-02）
+
+- [P0～P4计划表](superpowers/plans/2026-12-02-family-roadmap.md)
+- [完整需求与验收标准](prd/family-roadmap-prd-v1.md)
+- [后续功能UI讨论稿](design/family-roadmap-ui.html)

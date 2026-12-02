@@ -1,0 +1,2318 @@
+[
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看变更"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F01-P1 · 变更待知晓",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:ack",
+        "text": "已知晓"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F01-P2 · 变更详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "ack-version",
+        "text": "模拟地点再次变更"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F01-P3 · 确认结果",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:1",
+        "text": "处理待安排"
+      },
+      {
+        "action": "goto:2",
+        "text": "处理待确认"
+      },
+      {
+        "action": "goto:2",
+        "text": "处理已到时间"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F02-P1 · 首页提醒分组",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:assign",
+        "text": "选择负责人"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F02-P2 · 待安排详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:complete",
+        "text": "标记完成"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F02-P3 · 超时事项详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "week-filter",
+        "text": "更新七天列表"
+      },
+      {
+        "action": "goto:2",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:2",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:2",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:2",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:2",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:2",
+        "text": "查看安排"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 735.9765625
+    },
+    "fields": [
+      "起始日期",
+      "显示状态全部待处理已完成已取消"
+    ],
+    "name": "F03-P1 · 七天列表",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 735.9765625
+    },
+    "fields": [],
+    "name": "F03-P2 · 当天安排",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 735.9765625
+    },
+    "fields": [],
+    "name": "F03-P3 · 事项详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:filter",
+        "text": "选择家人"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看安排"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F04-P1 · 家人筛选后列表",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "filter-reset",
+        "text": "重置筛选"
+      },
+      {
+        "action": "goto:2",
+        "text": "查看成员历史"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F04-P2 · 筛选结果",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F04-P3 · 成员历史安排",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:1",
+        "text": "复制到新日期"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F05-P1 · 原事项详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "copy-save",
+        "text": "创建新安排"
+      },
+      {
+        "action": "open:discard",
+        "text": "放弃复制"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "事项 *",
+      "日期 *",
+      "开始时间",
+      "结束时间",
+      "地点",
+      "负责人爸爸妈妈爷爷未分配",
+      "准备清单"
+    ],
+    "name": "F05-P2 · 复制安排表单",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "泳衣",
+      "泳帽",
+      "毛巾"
+    ],
+    "name": "F05-P3 · 复制成功详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "template-edit:T01",
+        "text": "编辑模板"
+      },
+      {
+        "action": "template-use:T01",
+        "text": "套用模板"
+      },
+      {
+        "action": "open:template-delete",
+        "text": "删除模板"
+      },
+      {
+        "action": "template-new",
+        "text": "新建模板"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F06-P1 · 模板列表",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "template-save",
+        "text": "保存模板"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "模板名称 *",
+      "默认事项 *",
+      "默认时间",
+      "地点",
+      "默认负责人爸爸妈妈爷爷未分配",
+      "准备项，以顿号分隔"
+    ],
+    "name": "F06-P2 · 模板编辑",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "template-create",
+        "text": "按模板创建"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "事项 *",
+      "日期 *",
+      "开始时间",
+      "结束时间",
+      "地点",
+      "负责人爸爸妈妈爷爷未分配"
+    ],
+    "name": "F06-P3 · 套用模板表单",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:1",
+        "text": "修改本次及后续"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F07-P1 · 重复事项详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "batch-preview",
+        "text": "预览影响范围"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "新开始时间",
+      "新结束时间",
+      "新地点",
+      "修改范围仅本次本次及后续"
+    ],
+    "name": "F07-P2 · 改期表单",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:batch",
+        "text": "确认改期"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F07-P3 · 影响范围预览",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F07-P4 · 批量处理结果",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:claim",
+        "text": "已由爸爸负责"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F08-P1 · 无人负责事项",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "claim",
+        "text": "确认我来做"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F08-P2 · 认领确认",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F08-P3 · 认领后详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "conflict-check",
+        "text": "检查时间并保存"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "事项 *",
+      "日期 *",
+      "开始时间",
+      "结束时间",
+      "地点",
+      "负责人爸爸妈妈爷爷未分配"
+    ],
+    "name": "F09-P1 · 填写时间与负责人",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:0",
+        "text": "填写安排"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F09-P2 · 冲突核对",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:0",
+        "text": "填写安排"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F09-P3 · 继续保存结果",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:1",
+        "text": "查看公告"
+      },
+      {
+        "action": "notice-new",
+        "text": "发布公告"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F10-P1 · 公告列表",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "notice-ack",
+        "text": "我已知晓"
+      },
+      {
+        "action": "goto:2",
+        "text": "编辑公告"
+      },
+      {
+        "action": "notice-pin",
+        "text": "取消置顶"
+      },
+      {
+        "action": "open:notice-delete",
+        "text": "删除公告"
+      },
+      {
+        "action": "goto:3",
+        "text": "查看知晓名单"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F10-P2 · 公告详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "notice-save",
+        "text": "发布并更新版本"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "公告标题 *",
+      "公告正文 *周四起在学校东门接小宝，北门施工。",
+      "关联事项不关联接小宝放学"
+    ],
+    "name": "F10-P3 · 发布编辑公告",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F10-P4 · 知晓人员列表",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "events-filter",
+        "text": "应用筛选"
+      },
+      {
+        "action": "event-select:0",
+        "text": "查看前后对照"
+      },
+      {
+        "action": "event-select:1",
+        "text": "查看前后对照"
+      },
+      {
+        "action": "event-select:2",
+        "text": "查看前后对照"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "变更类型全部时间地点负责人状态清单"
+    ],
+    "name": "F11-P1 · 家庭动态列表",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:2",
+        "text": "打开关联事项"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F11-P2 · 变更前后对照",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F11-P3 · 关联事项详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "search",
+        "text": "搜索安排"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "关键词",
+      "起始日期",
+      "截止日期",
+      "负责人全部家人爸爸妈妈爷爷未分配",
+      "状态全部待处理已完成已取消"
+    ],
+    "name": "F12-P1 · 搜索输入",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "search-select:S02",
+        "text": "查看安排"
+      },
+      {
+        "action": "search-select:SW1",
+        "text": "查看安排"
+      },
+      {
+        "action": "search-select:SW2",
+        "text": "查看安排"
+      },
+      {
+        "action": "search-select:SW3",
+        "text": "查看安排"
+      },
+      {
+        "action": "search-select:Smx5u8at6f9i",
+        "text": "查看安排"
+      },
+      {
+        "action": "search-select:O01",
+        "text": "查看安排"
+      },
+      {
+        "action": "search-select:Smx5u8wx2nyx",
+        "text": "查看安排"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F12-P2 · 搜索结果",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F12-P3 · 历史事项详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "location-select:L01",
+        "text": "查看地点"
+      },
+      {
+        "action": "location-new",
+        "text": "添加地点"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F13-P1 · 常用地点列表",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "location-save",
+        "text": "保存地点"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "地点名称 *",
+      "详细地址",
+      "入口备注从东侧停车场进入，上二楼。",
+      "纬度（选填）",
+      "经度（选填）"
+    ],
+    "name": "F13-P2 · 地点编辑",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "location-apply",
+        "text": "用于当前安排"
+      },
+      {
+        "action": "goto:1",
+        "text": "编辑地点"
+      },
+      {
+        "action": "open:map",
+        "text": "查看地图位置"
+      },
+      {
+        "action": "open:location-delete",
+        "text": "删除地点"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F13-P3 · 地点详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "poster-build",
+        "text": "生成单条分享图"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F14-P1 · 单条事项详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "poster-build",
+        "text": "生成图片"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F14-P2 · 单条海报预览",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:1",
+        "text": "返回预览"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F14-P3 · 保存成功",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "file-preview:I01",
+        "text": "预览"
+      },
+      {
+        "action": "file-delete:I01",
+        "text": "删除"
+      },
+      {
+        "action": "file-preview:I02",
+        "text": "预览"
+      },
+      {
+        "action": "file-delete:I02",
+        "text": "删除"
+      },
+      {
+        "action": "open:files",
+        "text": "添加图片"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F15-P1 · 附件网格",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "file-upload:I02",
+        "text": "上传此图"
+      },
+      {
+        "action": "files-upload",
+        "text": "上传全部待上传图片"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F15-P2 · 选择上传进度",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:0",
+        "text": "返回附件"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F15-P3 · 大图预览",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:ride",
+        "text": "确认已出发"
+      },
+      {
+        "action": "open:ride-correct",
+        "text": "更正进度"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F16-P1 · 接送详情待出发",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:ride",
+        "text": "确认已接到"
+      },
+      {
+        "action": "open:ride-correct",
+        "text": "更正进度"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F16-P2 · 已出发进度",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:ride",
+        "text": "确认已送达"
+      },
+      {
+        "action": "open:ride-correct",
+        "text": "更正进度"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F16-P3 · 已接到进度",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:ride-correct",
+        "text": "更正进度"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F16-P4 · 已送达详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "part-select:C01",
+        "text": "分工 · 报名缴费"
+      },
+      {
+        "action": "part-select:C02",
+        "text": "分工 · 泳衣泳帽"
+      },
+      {
+        "action": "part-select:C03",
+        "text": "分工 · 带水与毛巾"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "报名缴费 · 爸爸",
+      "泳衣泳帽 · 妈妈",
+      "带水与毛巾 · 未分配"
+    ],
+    "name": "F17-P1 · 准备清单分工",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:part",
+        "text": "指定负责人"
+      },
+      {
+        "action": "part-clear",
+        "text": "取消分配"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F17-P2 · 子项详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F17-P3 · 我的清单任务",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:list-new",
+        "text": "新建共享清单"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F18-P1 · 共享清单列表",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "list-add",
+        "text": "添加"
+      },
+      {
+        "action": "open:list-archive",
+        "text": "归档清单"
+      },
+      {
+        "action": "open:list-delete",
+        "text": "删除最后一项"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "证件",
+      "充电器",
+      "孩子的水壶",
+      "雨伞",
+      "添加条目"
+    ],
+    "name": "F18-P2 · 清单协作详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "list-restore",
+        "text": "恢复清单"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F18-P3 · 已归档清单",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "inbox-select:B02",
+        "text": "打开待办"
+      },
+      {
+        "action": "inbox-new",
+        "text": "添加待办"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F19-P1 · 无日期收集箱",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "inbox-save",
+        "text": "保存待办"
+      },
+      {
+        "action": "open:schedule",
+        "text": "安排日期"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "待办内容 *",
+      "备注试一下29码",
+      "负责人爸爸妈妈爷爷未分配"
+    ],
+    "name": "F19-P2 · 待办编辑",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:unschedule",
+        "text": "移回收集箱"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F19-P3 · 排入日历结果",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:1",
+        "text": "编辑规则"
+      },
+      {
+        "action": "goto:2",
+        "text": "预览排班"
+      },
+      {
+        "action": "rota-toggle",
+        "text": "暂停轮值"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F20-P1 · 轮值计划列表",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "rota-save",
+        "text": "保存并预览"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "家务名称 *",
+      "第一位爸爸妈妈爷爷",
+      "第二位爸爸妈妈爷爷",
+      "第三位爸爸妈妈爷爷",
+      "周期每周每两周",
+      "开始日期"
+    ],
+    "name": "F20-P2 · 轮值规则编辑",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "rota-generate",
+        "text": "确认生成四次"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F20-P3 · 未来轮值预览",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "ocr-start",
+        "text": "开始识别"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F21-P1 · 拍照上传",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:2",
+        "text": "完成识别"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F21-P2 · 识别中",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "course-check:0",
+        "text": "确认这一节"
+      },
+      {
+        "action": "course-check:1",
+        "text": "确认这一节"
+      },
+      {
+        "action": "courses-import",
+        "text": "导入已核对课程"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "课程",
+      "日期",
+      "开始时间",
+      "结束时间",
+      "地点",
+      "课程",
+      "日期",
+      "开始时间",
+      "结束时间",
+      "地点"
+    ],
+    "name": "F21-P3 · 课表核对编辑",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "goto:2",
+        "text": "返回核对剩余课程"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F21-P4 · 导入结果",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:microphone",
+        "text": "开始录音"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F22-P1 · 语音入口",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "voice-stop",
+        "text": "结束并转写"
+      },
+      {
+        "action": "open:voice-discard",
+        "text": "放弃录音"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F22-P2 · 录音中",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "voice-save",
+        "text": "确认保存安排"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [
+      "录音转写下周五六点妈妈带小宝去体育馆游泳",
+      "事项 *",
+      "日期 *",
+      "开始时间",
+      "结束时间",
+      "地点",
+      "负责人爸爸妈妈爷爷未分配"
+    ],
+    "name": "F22-P3 · 转写核对",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 787.9765625
+    },
+    "fields": [],
+    "name": "F22-P4 · 保存后详情",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "meal-change",
+        "text": "切换餐次"
+      },
+      {
+        "action": "goto:1",
+        "text": "家人提菜"
+      },
+      {
+        "action": "goto:2",
+        "text": "编辑菜谱"
+      },
+      {
+        "action": "goto:3",
+        "text": "确认菜单"
+      },
+      {
+        "action": "goto:4",
+        "text": "打开采购清单"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 839.9765625
+    },
+    "fields": [
+      "用餐日期",
+      "餐次早餐午餐晚餐"
+    ],
+    "name": "F23-P1 · 餐次菜单",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "wish-add",
+        "text": "提交提菜"
+      },
+      {
+        "action": "wish-menu",
+        "text": "加入当前菜单"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 839.9765625
+    },
+    "fields": [
+      "我想吃"
+    ],
+    "name": "F23-P2 · 家人提菜",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "dish-load",
+        "text": "载入菜谱"
+      },
+      {
+        "action": "ingredient-remove:0",
+        "text": "移除此项"
+      },
+      {
+        "action": "ingredient-remove:1",
+        "text": "移除此项"
+      },
+      {
+        "action": "ingredient-add",
+        "text": "添加食材行"
+      },
+      {
+        "action": "dish-save",
+        "text": "保存菜谱"
+      },
+      {
+        "action": "open:dish-delete",
+        "text": "删除当前菜谱"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 839.9765625
+    },
+    "fields": [
+      "选择菜谱番茄炒蛋清蒸鱼新建菜谱",
+      "菜名 *",
+      "食材名称",
+      "数量",
+      "单位个克千克条份",
+      "食材名称",
+      "数量",
+      "单位个克千克条份"
+    ],
+    "name": "F23-P3 · 菜谱编辑与食材",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "menu-confirm",
+        "text": "确认并生成采购"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 839.9765625
+    },
+    "fields": [
+      "谁来做饭爸爸妈妈爷爷"
+    ],
+    "name": "F23-P4 · 确认菜单",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "buy-add",
+        "text": "添加手动采购项"
+      },
+      {
+        "action": "goto:5",
+        "text": "核对菜单变化"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 839.9765625
+    },
+    "fields": [
+      "番茄 2个",
+      "纸巾 1份 · 手动添加",
+      "鸡蛋 3个",
+      "鲈鱼 1条",
+      "手动补充食材",
+      "数量",
+      "单位份个克千克"
+    ],
+    "name": "F23-P5 · 采购清单",
+    "overflow": false
+  },
+  {
+    "actions": [
+      {
+        "action": "back",
+        "text": "‹"
+      },
+      {
+        "action": "open:buy-diff",
+        "text": "确认更新采购清单"
+      },
+      {
+        "action": "back",
+        "text": "返回"
+      }
+    ],
+    "clip": {
+      "height": 670,
+      "width": 390,
+      "x": 31,
+      "y": 839.9765625
+    },
+    "fields": [],
+    "name": "F23-P6 · 菜单变更差异",
+    "overflow": false
+  }
+]
