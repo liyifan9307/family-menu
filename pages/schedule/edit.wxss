@@ -1,6 +1,31 @@
 @import "./common.wxss";
 
-.edit-page .setting-card { padding:16rpx 24rpx; border:1rpx solid #e5dfd3; border-radius:16rpx; background:var(--card); }
-.setting-card .confirmation-setting { min-height:72rpx; }
-.setting-card .confirmation-setting label { margin:0; color:#242d25; font-size:30rpx; font-weight:500; }
-.setting-card .hint { margin-top:8rpx; font-size:26rpx; }
+.edit-page { padding:16px 16px calc(88px + env(safe-area-inset-bottom)); }
+.edit-card { padding:16px; margin-bottom:12px; border:1rpx solid var(--line); border-radius:14px; background:var(--card); }
+.edit-page .field { margin:0; }
+.edit-page .field + .field,.edit-card .edit-option { margin-top:12px; }
+.edit-page .field label { margin-bottom:6px; color:var(--ink); font-size:13px; font-weight:600; line-height:1.45; }
+.required { color:var(--rose-ink); }
+.edit-page .field input,.edit-page .field textarea,.edit-page .picker { border-radius:10px; padding-inline:12px; font-size:15px; }
+.edit-page .field input { height:44px; }
+.edit-page .picker { min-height:44px; }
+.edit-page .field textarea { padding-block:10px; height:92px; }
+.edit-page .placeholder { color:var(--ink2); }
+.time-field { display:flex; align-items:stretch; gap:8px; }
+.time-field picker { flex:1; min-width:0; }
+.edit-page button.edit-inline { display:grid; place-items:center; flex:none; min-width:48px; width:auto; padding:0 8px; font-size:13px; }
+.edit-option { border-radius:10px; background:#edf2e7; padding:4px 12px 8px; }
+.edit-option .confirmation-setting { min-height:44px; gap:8px; }
+.edit-option .confirmation-setting label { margin:0; color:var(--ink); font-weight:600; font-size:14px; line-height:1.4; }
+.edit-option switch { flex:none; }
+.edit-hint { color:var(--ink2); font-size:13px; line-height:1.55; }
+.edit-page .chips,.edit-page .people { gap:8px; }
+.edit-page .chips { margin-top:8px; }
+.edit-page .chips button,.edit-page .people button { display:flex; justify-content:center; align-items:center; max-width:100%; min-height:44px; padding:6px 10px; font-size:13px; line-height:1.4; overflow-wrap:anywhere; white-space:normal; }
+.edit-page .chips button { border:1rpx solid var(--line); }
+.edit-more { padding-block:0; }
+.edit-more .field { margin-bottom:12px; }
+.edit-page button.more-toggle { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; text-align:left; font-size:14px; font-weight:650; line-height:1.4; }
+.more-caption { color:var(--ink2); font-size:12px; text-align:right; font-weight:400; }
+.edit-page .form-footer { padding:12px 16px calc(12px + env(safe-area-inset-bottom)); }
+.edit-page .form-footer button { display:grid; place-items:center; min-height:44px; padding:8px 12px; font-size:15px; }

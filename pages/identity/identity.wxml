@@ -1,8 +1,7 @@
 <view class="page identity">
   <!-- 身份识别中 -->
-  <view wx:if="{{checking}}" class="center-state">
-    <view class="spinner"></view>
-    <text class="h2">正在识别身份…</text>
+  <view wx:if="{{checking}}" class="feedback-card" aria-role="status">
+    <view class="feedback-title">正在识别身份…</view>
   </view>
 
   <!-- 二选一入口 -->

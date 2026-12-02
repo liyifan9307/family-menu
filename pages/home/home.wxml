@@ -1,6 +1,6 @@
 <view class="page home-page">
-  <view wx:if="{{loading}}" class="state">正在加载…</view>
-  <view wx:elif="{{error}}" class="load-error"><view>{{error}}</view><button class="primary-btn" bindtap="reload">重新加载</button></view>
+  <view wx:if="{{loading}}" class="feedback-card" aria-role="status"><view class="feedback-title">正在加载家庭首页…</view></view>
+  <view wx:elif="{{error}}" class="feedback-card feedback-error" aria-role="alert"><view class="feedback-title">暂时无法读取家庭首页</view><view class="feedback-message">{{error}}</view><button class="feedback-action" bindtap="reload">重新加载</button></view>
   <block wx:else>
     <view class="welcome">
       <view class="family-title">{{familyName}}</view>
@@ -17,18 +17,18 @@
       </view>
     </button>
     <view class="section-label pending-heading"><text>我的待处理</text><text wx:if="{{pendingItems.length}}" class="pending-total">{{pendingItems.length}} 项</text></view>
-    <view class="pending-list">
-      <view wx:if="{{pendingLoading}}" class="pending-state">正在读取待处理事项…</view>
-      <view wx:elif="{{pendingError}}" class="pending-state">{{pendingError}}<button class="pending-retry" bindtap="retryPending">重试</button></view>
-      <view wx:elif="{{!pendingItems.length}}" class="pending-state">暂无需要你处理的事项</view>
-      <block wx:else><button wx:for="{{pendingItems}}" wx:key="id" class="pending-row" data-id="{{item.id}}" bindtap="openPending">
+    <view wx:if="{{pendingLoading}}" class="feedback-card" aria-role="status"><view class="feedback-title">正在读取待处理事项…</view></view>
+    <view wx:elif="{{pendingError}}" class="feedback-card feedback-error" aria-role="alert"><view class="feedback-title">暂时无法读取待处理事项</view><view wx:if="{{pendingError !== '暂时无法读取待处理事项'}}" class="feedback-message">{{pendingError}}</view><button class="feedback-action" bindtap="retryPending">重试</button></view>
+    <view wx:elif="{{!pendingItems.length}}" class="feedback-card" aria-role="status"><view class="feedback-title">暂无需要你处理的事项</view></view>
+    <view wx:else class="pending-list">
+      <button wx:for="{{pendingItems}}" wx:key="id" class="pending-row" data-id="{{item.id}}" bindtap="openPending">
         <view class="pending-main">
           <view class="pending-category {{item.group}}">{{item.category}}</view>
           <view class="pending-title">{{item.title}}</view>
           <view class="pending-date {{item.overdue ? 'overdue' : ''}}">{{item.dateLabel}} · {{item.timeStart || '当天'}}{{item.overdue ? ' · 已过日期' : ''}}</view>
         </view>
         <text class="pending-arrow" aria-hidden="true">›</text>
-      </button></block>
+      </button>
     </view>
     <button class="feature" bindtap="gotoDish"><view class="feature-title">今天吃点什么？</view><view class="feature-description">家庭点菜 · 即将开放</view></button>
     <view class="more">更多家庭小工具，正在准备中</view>

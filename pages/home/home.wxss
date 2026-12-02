@@ -25,16 +25,12 @@
 .pending-category.confirm,.pending-date.overdue { color:var(--amber-ink); }
 .pending-category.confirm { background:var(--amber-surface); }
 .pending-category.handoff { background:var(--apricot); color:#663d29; }
-.pending-date,.pending-arrow,.pending-state { color:var(--ink2); }
+.pending-date,.pending-arrow { color:var(--ink2); }
 .pending-date { font-size:24rpx; }
-.pending-state { font-size:28rpx; padding:24rpx 4rpx; }
-.home-page button.pending-retry { width:auto; min-height:44px; margin:12rpx 0 0; color:var(--brand); background:var(--sage-surface); font-size:28rpx; text-align:center; }
 .home-page button.feature { background:var(--apricot); border-radius:28rpx; padding:24rpx 28rpx; margin-top:24rpx; color:var(--ink); }
 .feature-title { font-size:32rpx; font-weight:650; }
 .feature-description { font-size:26rpx; color:var(--ink2); margin-top:8rpx; }
 .more { text-align:center; color:var(--ink2); font-size:24rpx; margin-top:24rpx; }
-.state,.load-error { text-align:center; color:var(--ink2); padding-top:120rpx; line-height:1.7; }
-.home-page .load-error .primary-btn { margin-top:24rpx; text-align:center; }
 @media (max-width:340px) {
   .hero-orb { width:124rpx; height:124rpx; right:20rpx; }
 }

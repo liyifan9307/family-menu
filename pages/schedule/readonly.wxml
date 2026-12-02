@@ -1,10 +1,10 @@
 <view class="schedule-page readonly">
   <view class="readonly-banner">家人分享的家庭安排 · 仅供查看</view>
-  <view wx:if="{{loading}}" class="state">正在更新安排…</view>
-  <view wx:elif="{{error}}" class="state"><view class="state-symbol">!</view>{{error}}<button bindtap="reload">重新查看</button></view>
+  <view wx:if="{{loading}}" class="feedback-card" aria-role="status"><view class="feedback-title">正在更新安排…</view></view>
+  <view wx:elif="{{error}}" class="feedback-card feedback-error" aria-role="alert"><view class="feedback-title">暂时无法查看分享</view><view class="feedback-message">{{error}}</view><button class="feedback-action" bindtap="reload">重新查看</button></view>
   <block wx:else>
     <view class="title">{{familyName}} · {{date}}</view><view class="hint">共 {{items.length}} 条安排</view>
-    <view wx:if="{{!items.length}}" class="state">这一天没有安排</view>
+    <view wx:if="{{!items.length}}" class="feedback-card" aria-role="status"><view class="feedback-title">这一天没有安排</view></view>
     <view wx:for="{{items}}" wx:key="_id" class="schedule-card {{item.status}}">
       <view class="time">{{item.timeStart || '当天'}}{{item.timeEnd ? ' — ' + item.timeEnd : ''}}</view>
       <view class="item-heading"><text class="item-title">{{item.title}}</text><text class="badge">{{item.statusLabel}}</text></view>

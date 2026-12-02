@@ -1,7 +1,7 @@
 <view class="schedule-page">
   <block wx:if="{{direct}}">
-    <view wx:if="{{loading}}" class="state">正在读取事项…</view>
-    <view wx:elif="{{error}}" class="state">{{error}}<button bindtap="openPending">重试</button><button class="text-button" bindtap="close">返回首页</button></view>
+    <view wx:if="{{loading}}" class="feedback-card" aria-role="status"><view class="feedback-title">正在读取事项…</view></view>
+    <view wx:elif="{{error}}" class="feedback-card feedback-error" aria-role="alert"><view class="feedback-title">暂时无法读取事项</view><view class="feedback-message">{{error}}</view><button class="feedback-action" bindtap="openPending">重试</button><button class="feedback-action" bindtap="close">返回</button></view>
   </block>
   <block wx:else>
   <view class="date-nav">
@@ -10,9 +10,9 @@
     <button data-days="1" bindtap="changeDate" aria-label="后一天">›</button>
   </view>
   <view class="list-tools"><button class="text-button" bindtap="today">回到今天</button><navigator class="week-entry" url="/pages/schedule/week" open-type="switchTab">家庭日历 <text aria-hidden="true">›</text></navigator><button class="text-button notice-entry" bindtap="subscribe">变更通知</button></view>
-  <view wx:if="{{loading}}" class="state">正在加载安排…</view>
-  <view wx:elif="{{error}}" class="state">{{error}}<button bindtap="reload">重新加载</button></view>
-  <view wx:elif="{{!items.length}}" class="state"><view class="state-symbol">＋</view><view>这一天还没有安排</view><button class="primary empty-add" bindtap="add">＋ 添加事项</button></view>
+  <view wx:if="{{loading}}" class="feedback-card" aria-role="status"><view class="feedback-title">正在加载安排…</view></view>
+  <view wx:elif="{{error}}" class="feedback-card feedback-error" aria-role="alert"><view class="feedback-title">暂时无法读取安排</view><view class="feedback-message">{{error}}</view><button class="feedback-action" bindtap="reload">重新加载</button></view>
+  <view wx:elif="{{!items.length}}" class="feedback-card" aria-role="status"><view class="feedback-title">这一天还没有安排</view><button class="feedback-action feedback-action-primary" bindtap="add">＋ 添加事项</button></view>
   <view class="day-list">
     <view wx:for="{{items}}" wx:key="_id" class="schedule-card day-item {{item.status}}" data-id="{{item._id}}" bindtap="open">
       <view class="time-col"><view class="time-start">{{item.timeStart || '当天'}}</view><view wx:if="{{item.timeEnd}}" class="time-end">{{item.timeEnd}}</view></view>

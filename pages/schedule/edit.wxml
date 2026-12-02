@@ -1,27 +1,103 @@
-<view class="schedule-page edit-page"><view wx:if="{{loading}}" class="state">正在加载…</view><view wx:elif="{{error}}" class="state">{{error}}<button bindtap="load">重试</button></view><block wx:else>
-<view class="field"><label>事项 *（30字以内）</label><input value="{{form.title}}" maxlength="60" data-field="title" bindinput="input" placeholder="例如：买牛奶和鸡蛋" /></view>
-<view class="form-row"><view class="field"><label>日期 *</label><picker mode="date" value="{{form.date}}" data-field="date" bindchange="input"><view class="picker">{{form.date}}<text class="picker-arrow">›</text></view></picker></view>
-<view class="field"><label>开始时间（选填）</label><picker mode="time" value="{{form.timeStart}}" data-field="timeStart" bindchange="input"><view class="picker">{{form.timeStart || '选择时间'}}<text class="picker-arrow">›</text></view></picker><button wx:if="{{form.timeStart}}" class="text-button" data-field="timeStart" bindtap="clearTime">清除开始时间</button></view>
-</view>
-<view wx:if="{{!editing}}" class="field setting-card">
-  <view class="confirmation-setting"><label>每周重复，共 4 次</label><switch checked="{{repeatWeekly}}" bindchange="toggleRepeat" color="#46765a"/></view>
-  <view wx:if="{{repeatWeekly}}" class="hint">从所选日期起，每周同一天创建一条。每条安排可以单独修改。</view>
-</view>
-
-<view class="field"><label>地点（选填）</label><input value="{{form.place}}" maxlength="100" data-field="place" bindinput="input" placeholder="填写地点"/><view class="chips"><button wx:for="{{places}}" wx:key="*this" data-place="{{item}}" bindtap="place">{{item}}</button></view></view>
-<view class="field"><label>孩子姓名（选填）</label><input value="{{form.childName}}" maxlength="40" data-field="childName" bindinput="input"/></view>
-<view class="field">
-  <label>负责人（选填）</label>
-  <view wx:if="{{ownerLocked}}" class="hint">{{form.ownerName}} · 请在事项详情发起换人</view>
-  <view wx:else class="people">
-    <button class="{{!form.ownerOpenid ? 'selected' : ''}}" data-index="-1" bindtap="selectOwner">暂不指定</button>
-    <button wx:for="{{members}}" wx:key="_id" class="{{form.ownerOpenid === item.openid ? 'selected' : ''}}" data-index="{{index}}" bindtap="selectOwner"><view class="who-dot" style="background:{{item.color}}"></view><text>{{item.name}}</text></button>
+<view class="schedule-page edit-page">
+  <view wx:if="{{loading}}" class="feedback-card" aria-role="status">
+    <view class="feedback-title">正在加载事项…</view>
   </view>
+  <view wx:elif="{{error}}" class="feedback-card feedback-error" aria-role="alert">
+    <view class="feedback-title">暂时无法读取事项</view>
+    <view class="feedback-message">{{error}}</view>
+    <button class="feedback-action" bindtap="load">重新加载</button>
+  </view>
+  <block wx:else>
+    <view class="edit-card">
+      <view class="field">
+        <label>事项 <text class="required">*</text></label>
+        <input aria-label="事项" value="{{form.title}}" maxlength="60" data-field="title" bindinput="input" placeholder="例如：买牛奶和鸡蛋" />
+      </view>
+      <view class="field">
+        <label>日期 <text class="required">*</text></label>
+        <picker mode="date" value="{{form.date}}" data-field="date" bindchange="input">
+          <view class="picker">{{form.date}}<text class="picker-arrow" aria-hidden="true">›</text></view>
+        </picker>
+      </view>
+      <view class="field">
+        <label>开始时间（选填）</label>
+        <view class="time-field">
+          <picker mode="time" value="{{form.timeStart}}" data-field="timeStart" bindchange="input">
+            <view class="picker">{{form.timeStart || '选择时间'}}<text class="picker-arrow" aria-hidden="true">›</text></view>
+          </picker>
+          <button wx:if="{{form.timeStart}}" class="edit-inline" data-field="timeStart" bindtap="clearTime" aria-label="清除开始时间">清除</button>
+        </view>
+      </view>
+      <view wx:if="{{!editing}}" class="edit-option">
+        <view class="confirmation-setting">
+          <label>每周重复，共 4 次</label>
+          <switch checked="{{repeatWeekly}}" bindchange="toggleRepeat" color="#42694a" aria-label="每周重复" />
+        </view>
+        <view wx:if="{{repeatWeekly}}" class="edit-hint">从所选日期起，每周同一天创建一条。每条安排可以单独修改。</view>
+      </view>
+    </view>
+
+    <view class="edit-card">
+      <view class="field">
+        <label>地点（选填）</label>
+        <input aria-label="地点" value="{{form.place}}" maxlength="100" data-field="place" bindinput="input" placeholder="填写地点" />
+        <view wx:if="{{places.length}}" class="chips">
+          <button wx:for="{{places}}" wx:key="*this" data-place="{{item}}" bindtap="place">{{item}}</button>
+        </view>
+      </view>
+      <view class="field">
+        <label>负责人（选填）</label>
+        <view wx:if="{{ownerLocked}}" class="edit-hint">{{form.ownerName}} · 请在事项详情发起换人</view>
+        <view wx:else class="people">
+          <button class="{{!form.ownerOpenid ? 'selected' : ''}}" data-index="-1" bindtap="selectOwner">暂不指定</button>
+          <button wx:for="{{members}}" wx:key="_id" class="{{form.ownerOpenid === item.openid ? 'selected' : ''}}" data-index="{{index}}" bindtap="selectOwner"><view class="who-dot" style="background:{{item.color}}" aria-hidden="true"></view><text>{{item.name}}</text></button>
+        </view>
+      </view>
+      <view class="edit-option">
+        <view class="confirmation-setting">
+          <label>需要负责人确认</label>
+          <switch checked="{{form.requiresConfirmation}}" disabled="{{!!form.handoff || form.status === 'done' || form.status === 'cancelled'}}" bindchange="toggleConfirmation" color="#42694a" aria-label="需要负责人确认" />
+        </view>
+        <view class="edit-hint">开启后由负责人确认，换人需接任人同意。</view>
+      </view>
+    </view>
+
+    <view class="edit-card edit-more">
+      <button class="more-toggle" bindtap="more" aria-expanded="{{more}}">
+        <text>更多信息</text>
+        <text class="more-caption">{{more ? '收起 −' : '结束时间、孩子姓名、备注 ＋'}}</text>
+      </button>
+      <block wx:if="{{more}}">
+        <view wx:if="{{form.timeStart}}" class="field">
+          <label>结束时间（选填）</label>
+          <view class="time-field">
+            <picker mode="time" value="{{form.timeEnd}}" data-field="timeEnd" bindchange="input">
+              <view class="picker">{{form.timeEnd || '选择时间'}}<text class="picker-arrow" aria-hidden="true">›</text></view>
+            </picker>
+            <button wx:if="{{form.timeEnd}}" class="edit-inline" data-field="timeEnd" bindtap="clearTime" aria-label="清除结束时间">清除</button>
+          </view>
+        </view>
+        <view class="field">
+          <label>孩子姓名（选填）</label>
+          <input aria-label="孩子姓名" value="{{form.childName}}" maxlength="40" data-field="childName" bindinput="input" />
+        </view>
+        <view class="field">
+          <label>备注（200 字以内）</label>
+          <textarea aria-label="备注" value="{{form.note}}" maxlength="400" data-field="note" bindinput="input" />
+        </view>
+      </block>
+    </view>
+
+    <view wx:if="{{fieldError || unknown || conflict}}" id="edit-feedback" class="feedback-card feedback-error" aria-role="alert">
+      <view class="feedback-title">{{unknown ? '保存结果待确认' : conflict ? '事项版本已更新' : '事项暂未保存'}}</view>
+      <view wx:if="{{fieldError}}" class="feedback-message">{{fieldError}}</view>
+      <button wx:if="{{unknown}}" class="feedback-action" bindtap="confirmPending" disabled="{{saving}}">确认上次保存结果</button>
+      <button wx:if="{{conflict}}" class="feedback-action" bindtap="latest">查看最新安排并保留草稿</button>
+    </view>
+    <view class="form-footer">
+      <button class="primary {{saving ? 'button-pending' : ''}}" bindtap="save" aria-busy="{{saving}}" disabled="{{saving}}">
+        <text class="button-pending-label">保存事项</text>
+      </button>
+    </view>
+  </block>
 </view>
-<view class="field setting-card">
-  <view class="confirmation-setting"><label>需要负责人确认</label><switch checked="{{form.requiresConfirmation}}" disabled="{{!!form.handoff || form.status === 'done' || form.status === 'cancelled'}}" bindchange="toggleConfirmation" color="#46765a" /></view>
-  <view class="hint">开启后由负责人确认，换人需接任人同意。</view>
-</view>
-<button class="text-button" bindtap="more">{{more ? '收起' : '更多信息：结束时间、备注'}}</button>
-<block wx:if="{{more}}"><view wx:if="{{form.timeStart}}" class="field"><label>结束时间（选填）</label><picker mode="time" value="{{form.timeEnd}}" data-field="timeEnd" bindchange="input"><view class="picker">{{form.timeEnd || '选择时间'}}</view></picker><button wx:if="{{form.timeEnd}}" class="text-button" data-field="timeEnd" bindtap="clearTime">清除结束时间</button></view><view class="field"><label>备注（200字以内）</label><textarea value="{{form.note}}" maxlength="400" data-field="note" bindinput="input"/></view></block>
-<view class="error">{{fieldError}}</view><button wx:if="{{unknown}}" bindtap="confirmPending" disabled="{{saving}}">确认上次保存结果</button><button wx:if="{{conflict}}" bindtap="latest">查看最新安排并保留草稿</button><view class="form-footer"><button class="primary {{saving ? 'button-pending' : ''}}" bindtap="save" aria-busy="{{saving}}" disabled="{{saving}}"><text class="button-pending-label">保存</text></button></view></block></view>

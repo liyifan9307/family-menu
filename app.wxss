@@ -126,6 +126,40 @@ view, text, input, button {
   margin-top: 20rpx;
 }
 
+.feedback-card {
+  margin:12px 0;
+  padding:16px;
+  border:1rpx solid #ead5b7;
+  border-radius:14px;
+  background:#f7e5cb;
+  text-align:left;
+}
+.feedback-card.feedback-error {
+  border-color:#e8cbc1;
+  background:#f9eae3;
+}
+.feedback-title { color:var(--ink); font-size:15px; font-weight:650; line-height:1.45; overflow-wrap:anywhere; }
+.feedback-error .feedback-title { color:var(--rose-ink); }
+.feedback-message { margin-top:4px; color:var(--ink2); font-size:13px; line-height:1.55; overflow-wrap:anywhere; }
+.feedback-card button.feedback-action {
+  display:grid;
+  place-items:center;
+  width:100%;
+  min-height:44px;
+  margin:12px 0 0;
+  padding:6px 12px;
+  border:1rpx solid var(--line);
+  border-radius:10px;
+  background:var(--card);
+  color:var(--forest);
+  font-size:14px;
+  font-weight:600;
+  line-height:1.35;
+  text-align:center;
+}
+.feedback-card button.feedback-action::after { border:0; }
+.feedback-card button.feedback-action-primary { background:var(--forest); color:var(--card); }
+
 .safe-bottom {
   padding-bottom: constant(safe-area-inset-bottom);
   padding-bottom: env(safe-area-inset-bottom);

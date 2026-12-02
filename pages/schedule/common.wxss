@@ -28,9 +28,6 @@
 .done .badge { color:var(--sage-ink); background:var(--sage-surface); }
 .cancelled .badge { color:var(--rose-ink); background:var(--rose-surface); }
 .cancelled .item-title { text-decoration:line-through; color:#535c51; }
-.state { text-align:center; padding:80rpx 20rpx; color:#535c51; line-height:1.8; }
-.state-symbol { width:88rpx; height:88rpx; border-radius:50%; background:#e4eddb; color:var(--brand); line-height:88rpx; margin:0 auto 24rpx; font-size:40rpx; }
-.schedule-page .state button { margin-top:24rpx; }
 .bottom-actions { position:fixed; bottom:0; left:0; right:0; z-index:5; padding:20rpx 40rpx calc(28rpx + env(safe-area-inset-bottom)); background:var(--card); border-top:1rpx solid #e5dfd3; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) 88rpx; gap:16rpx; align-items:stretch; }
 .schedule-page .bottom-actions button { display:grid; place-items:center; min-width:0; padding:12rpx 8rpx; font-size:30rpx; }
 .schedule-page .bottom-actions button[disabled] { opacity:1; background:#eee8df; border-color:#e4d8ca; color:#665f55; }

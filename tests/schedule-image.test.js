@@ -4,14 +4,16 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const schedule = require('../utils/schedule')
 
-function load(items) {
-  let page, exportsCount = 0
-  const text = [], saved = [], calls = []
+function load(items, { shareAvailable = true } = {}) {
+  let page, exportsCount = 0, fontSize = 26
+  const text = [], saved = [], calls = [], shared = [], toasts = [], exports = [], positions = []
   const ctx = {
-    setFillStyle() {}, fillRect() {}, setFontSize() {},
-    measureText: value => ({ width: Array.from(value).length * 15 }),
-    fillText: value => text.push(value), setStrokeStyle() {}, setLineWidth() {},
-    beginPath() {}, moveTo() {}, arc() {}, closePath() {}, fill() {},
+    setFillStyle() {}, fillRect() {}, setFontSize(size) { fontSize = size }, setTextBaseline() {},
+    measureText: value => ({ width: Array.from(value).reduce((width, char) => width + fontSize * (/^[\x00-\x7F]$/.test(char) ? 0.6 : 1), 0) }),
+    fillText(value, x, y) { text.push(value); positions.push({ value, x, y }) },
+    setStrokeStyle() {}, setLineWidth() {}, stroke() {},
+    beginPath() {}, moveTo() {}, arc() {}, arcTo() {}, closePath() {}, fill() {},
+    save() {}, clip() {}, restore() {},
     drawImage() { throw Error('纯图片不能绘制小程序码') },
     draw: (_, done) => done(),
   }
@@ -33,15 +35,19 @@ function load(items) {
       : { getCurrentFamilyId: () => 'family-a' },
     wx: {
       createCanvasContext: () => ctx,
-      canvasToTempFilePath: options => options.success({ tempFilePath: 'poster-' + ++exportsCount }),
+      canvasToTempFilePath: options => {
+        exports.push(options)
+        options.success({ tempFilePath: 'poster-' + ++exportsCount })
+      },
+      showShareImageMenu: shareAvailable ? options => shared.push(options) : undefined,
       saveImageToPhotosAlbum: options => { saved.push(options.filePath); options.success() },
-      showToast() {}, showModal() {},
+      showToast: options => toasts.push(options.title), showModal() {},
     }, Date, console,
   })
   page.setData = values => Object.assign(page.data, values)
   page.familyId = 'family-a'
   page.data.date = '2026-11-26'
-  return { page, text, saved, calls }
+  return { page, text, saved, calls, shared, toasts, exports, positions }
 }
 const item = { title: '接孩子', timeStart: '16:00', place: '幼儿园一号门', childName: '小宝', ownerName: '爸爸', status: 'pending' }
 test('图片直接读取家庭日程，生成无扫码文案的多张图片并可全部保存', async () => {
@@ -83,4 +89,43 @@ test('分享预览可以切换图片，保存仍包含所有分页', async () =>
   assert.equal(page.data.activeImage, 1)
   await page.save()
   assert.deepEqual(saved, ['poster-1', 'poster-2'])
+})
+
+test('发到微信打开当前分页的原生图片菜单，不先写相册或附带小程序入口', async () => {
+  const { page, shared, saved, toasts } = load([item, item, item])
+  await page.build()
+  page.selectImage({ currentTarget: { dataset: { index: 1 } } })
+  page.shareToWeChat()
+  page.shareToWeChat()
+  assert.equal(shared.length, 1)
+  assert.equal(shared[0].path, 'poster-2')
+  assert.equal(shared[0].needShowEntrance, false)
+  assert.deepEqual(saved, [])
+  shared[0].fail({ errMsg: 'showShareImageMenu:fail cancel' })
+  shared[0].complete()
+  assert.deepEqual(toasts, [])
+  page.shareToWeChat()
+  assert.equal(shared.length, 2)
+})
+
+test('图片菜单不可用时提示相册路径，不自动保存', async () => {
+  const { page, saved, toasts } = load([item], { shareAvailable: false })
+  await page.build()
+  page.shareToWeChat()
+  assert.match(toasts[0], /保存到相册/)
+  assert.deepEqual(saved, [])
+})
+
+test('标题和地点完整换行，导出的图片随内容增高', async () => {
+  const title = '家庭事项'.repeat(12)
+  const place = '社区活动中心东门旁'.repeat(10)
+  const { page, text, exports, positions } = load([item, item, { ...item, title, place }])
+  await page.build()
+  const longPoster = exports[1]
+  assert.ok(longPoster.height > exports[0].height)
+  assert.equal(longPoster.destWidth, 1200)
+  assert.equal(longPoster.destHeight, longPoster.height * 2)
+  assert.ok(text.join('').includes(title))
+  assert.ok(text.join('').includes(place))
+  assert.ok(positions.at(-1).y < longPoster.height)
 })

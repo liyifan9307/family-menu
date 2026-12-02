@@ -4,10 +4,11 @@
 .poster-scroll { flex:1; min-height:0; height:0; }
 .poster-content { padding:24rpx 32rpx; }
 
-.poster-image { display:block; width:100%; border-radius:26rpx; overflow:hidden; box-shadow:var(--card-shadow); }
-.poster-pages { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:24rpx; margin-top:16rpx; }
-.share-page .poster-pages button { width:auto; min-width:88rpx; padding:12rpx 16rpx; border-radius:16rpx; background:transparent; color:var(--forest); }
+.poster-image { display:block; width:100%; border:1rpx solid #e3dac9; border-radius:24rpx; overflow:hidden; box-shadow:var(--card-shadow); }
+.poster-pages { display:flex; flex-wrap:wrap; justify-content:center; gap:8rpx 12rpx; margin-bottom:20rpx; }
+.share-page .poster-pages button { width:auto; padding:8rpx 20rpx; border-radius:999rpx; background:transparent; color:var(--forest); font-size:26rpx; }
 .share-page .poster-pages button.selected { background:var(--leaf); font-weight:600; }
-.poster-save { flex:none; padding:20rpx 32rpx calc(32rpx + env(safe-area-inset-bottom)); background:var(--card); border-top:1rpx solid #e5dfd3; }
-.poster-save .hint { margin-bottom:16rpx; font-size:26rpx; text-align:center; }
-.share-page .poster-save button { display:flex; align-items:center; justify-content:center; min-height:44px; }
+.poster-actions { flex:none; padding:18rpx 32rpx calc(8rpx + env(safe-area-inset-bottom)); background:var(--card); border-top:1rpx solid #e5dfd3; }
+.poster-share-note { margin-bottom:12rpx; color:#535c51; font-size:24rpx; line-height:1.4; text-align:center; }
+.share-page .poster-actions button { display:flex; align-items:center; justify-content:center; }
+.share-page .poster-actions .poster-save { width:100%; padding:8rpx 16rpx; font-size:28rpx; }

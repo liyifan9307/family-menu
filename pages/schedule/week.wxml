@@ -37,13 +37,14 @@
     </view>
     <text wx:if="{{!loading && !error}}" class="day-count">{{pendingItems.length}} 项</text>
   </view>
-  <view class="calendar-agenda">
-    <view wx:if="{{loading}}" class="calendar-empty">正在加载当天事项…</view>
-    <view wx:elif="{{error}}" class="calendar-empty">
-      <view>{{error}}</view>
-      <button class="calendar-secondary retry-day" bindtap="retryDay">重新加载</button>
-    </view>
-    <view wx:elif="{{!pendingItems.length}}" class="calendar-empty">这一天没有待处理事项</view>
+  <view wx:if="{{loading}}" class="feedback-card calendar-feedback" aria-role="status"><view class="feedback-title">正在加载当天事项…</view></view>
+  <view wx:elif="{{error}}" class="feedback-card feedback-error calendar-feedback" aria-role="alert">
+    <view class="feedback-title">暂时无法读取当天事项</view>
+    <view wx:if="{{error !== '无法读取当天事项，请重试'}}" class="feedback-message">{{error}}</view>
+    <button class="feedback-action" bindtap="retryDay">重新加载</button>
+  </view>
+  <view wx:elif="{{!pendingItems.length}}" class="feedback-card calendar-feedback" aria-role="status"><view class="feedback-title">这一天没有待处理事项</view></view>
+  <view wx:else class="calendar-agenda">
     <button wx:for="{{pendingItems}}" wx:key="_id" class="calendar-item pending" data-id="{{item._id}}" bindtap="openItem">
       <text class="calendar-time">{{item.timeStart || '当天'}}</text>
       <view class="item-main">
