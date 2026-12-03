@@ -25,10 +25,19 @@
         <view class="pending-main">
           <view class="pending-category {{item.group}}">{{item.category}}</view>
           <view class="pending-title">{{item.title}}</view>
-          <view class="pending-date {{item.overdue ? 'overdue' : ''}}">{{item.dateLabel}} · {{item.timeStart || '当天'}}{{item.overdue ? ' · 已过日期' : ''}}</view>
+          <view class="pending-date {{item.overdue ? 'overdue' : ''}}">{{item.dateLabel}} · {{item.timeStart || '当天'}}{{item.overdue ? ' · 已到时未完成' : ''}}</view>
         </view>
         <text class="pending-arrow" aria-hidden="true">›</text>
       </button>
+    </view>
+    <view wx:if="{{!pendingLoading && !pendingError}}" class="family-attention">
+      <view class="section-label">家庭提醒</view>
+      <view class="attention-note">提醒只提示待处理安排，完成或取消后自动移出。</view>
+      <view wx:for="{{attentionGroups}}" wx:for-item="group" wx:key="key" class="attention-group {{group.key}}">
+        <view class="attention-heading"><text>{{group.title}}</text><text>{{group.items.length}} 项</text></view>
+        <view wx:if="{{!group.items.length}}" class="attention-empty">{{group.key === 'unassigned' ? '每项安排都有人负责' : group.key === 'unconfirmed' ? '暂无等待确认的负责人' : '暂无已到时未完成的安排'}}</view>
+        <button wx:for="{{group.items}}" wx:key="id" class="pending-row" data-id="{{item.id}}" bindtap="openAttention"><view class="pending-main"><view class="pending-title">{{item.title}}</view><view class="pending-date">{{item.date}} · {{item.timeStart || '当天'}}</view></view><text class="pending-arrow">›</text></button>
+      </view>
     </view>
     <button class="feature" bindtap="gotoDish"><view class="feature-title">今天吃点什么？</view><view class="feature-description">家庭点菜 · 即将开放</view></button>
     <view class="more">更多家庭小工具，正在准备中</view>

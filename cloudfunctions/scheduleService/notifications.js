@@ -15,8 +15,24 @@ module.exports=function(cloud,db){
    if(!family||family.status==='dissolving'||!members.data.length||!item)return await update({status:'cancelled'})
    if(!process.env.SCHEDULE_TEMPLATE_ID)return await update({status:'unavailable',lastError:'TEMPLATE_NOT_CONFIGURED'})
    let mapping;try{mapping=JSON.parse(process.env.SCHEDULE_TEMPLATE_FIELDS||'{}')}catch(_){mapping={}}
-   if(!mapping.title||!mapping.time||!mapping.place)return await update({status:'unavailable',lastError:'TEMPLATE_FIELDS_NOT_CONFIGURED'})
-   const kind={create:'新增',update:'变更',setStatus:'状态更新',delete:'删除',confirmOwner:'确认负责',requestHandoff:'邀请接任',acceptHandoff:'确认接任',declineHandoff:'拒绝接任',withdrawHandoff:'撤回邀请'};const data={};data[mapping.title]={value:Array.from((kind[task.kind]||'更新')+'：'+item.title).slice(0,20).join('')};data[mapping.time]={value:item.timeStart?item.date+' '+item.timeStart:item.date};data[mapping.place]={value:Array.from(item.place||'未填写地点').slice(0,20).join('')}
+   const changeTemplate=!!(mapping.reminder||mapping.changedAt)
+   const keys=changeTemplate?[mapping.title,mapping.reminder,mapping.changedAt]:[mapping.title,mapping.time,mapping.place]
+   if(keys.some(k=>typeof k!=='string'||!k)||new Set(keys).size!==3)return await update({status:'unavailable',lastError:'TEMPLATE_FIELDS_NOT_CONFIGURED'})
+   const kind={create:'新增',update:'变更',setStatus:'状态更新',delete:'删除',confirmOwner:'确认负责',requestHandoff:'邀请接任',acceptHandoff:'确认接任',declineHandoff:'拒绝接任',withdrawHandoff:'撤回邀请'}
+   const short=value=>Array.from(value).slice(0,20).join(''),data={}
+   if(changeTemplate){
+    if(!/^thing\d+$/.test(mapping.title)||!/^thing\d+$/.test(mapping.reminder)||!/^time\d+$/.test(mapping.changedAt))return await update({status:'unavailable',lastError:'TEMPLATE_FIELDS_NOT_CONFIGURED'})
+    // 模板 time4 表示变更发生时间，不是未来安排的开始时间。
+    const changedAt=new Date(task.createdAt+8*3600000).toISOString().slice(0,16).replace('T',' ')
+    const reminders={create:'新增家庭安排，请查看并确认知晓',update:'安排有变更，请查看并确认知晓',setStatus:'安排状态已更新，请查看详情',delete:'这项安排已删除，请返回首页查看',confirmOwner:'负责人已确认，请查看最新安排',requestHandoff:'邀请你接任，请查看安排并答复',acceptHandoff:'家人已接任，请查看最新安排',declineHandoff:'接任未成功，请查看安排重新协商',withdrawHandoff:'换人邀请已撤回，请查看最新安排'}
+    data[mapping.title]={value:short(item.title)}
+    data[mapping.reminder]={value:short(reminders[task.kind]||'家庭安排已更新，请查看详情')}
+    data[mapping.changedAt]={value:changedAt}
+   }else{
+    data[mapping.title]={value:short((kind[task.kind]||'更新')+'：'+item.title)}
+    data[mapping.time]={value:item.timeStart?item.date+' '+item.timeStart:item.date}
+    data[mapping.place]={value:short(item.place||'未填写地点')}
+   }
    const page='pages/schedule/schedule?scheduleId='+encodeURIComponent(task.scheduleId)+'&familyId='+encodeURIComponent(task.familyId)
    const r=await cloud.openapi.subscribeMessage.send({touser:task.recipientOpenid,templateId:process.env.SCHEDULE_TEMPLATE_ID,page,data,miniprogramState:process.env.SCHEDULE_MESSAGE_STATE||'formal',lang:'zh_CN'})
    if(r.errCode&&r.errCode!==0)throw Object.assign(Error('send failed'),{errCode:r.errCode})

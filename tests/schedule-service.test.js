@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
-function setup({beforeAdd=()=>{}}={}){
+function setup({beforeAdd=()=>{},clock=Date}={}){
  const data={co_family:{f:{_id:'f',name:'家',ownerOpenid:'a'}},co_member:{a:{_id:'a',familyId:'f',openid:'a',role:'admin',status:'active'},b:{_id:'b',familyId:'f',openid:'b',role:'member',status:'active'}}};let next=0,openid='a'
  function matches(row,query){
   if(query.and)return query.and.every(part=>matches(row,part))
@@ -19,7 +19,7 @@ function setup({beforeAdd=()=>{}}={}){
  };return api}
  const db={collection,command:{and:(...and)=>({and}),gte:value=>({op:'gte',value}),lte:value=>({op:'lte',value}),gt:value=>({op:'gt',value})},async startTransaction(){const before=structuredClone(data);return {collection,commit:async()=>{},rollback:async()=>{for(const k of Object.keys(data))delete data[k];Object.assign(data,before)}}}}
  const cloud={DYNAMIC_CURRENT_ENV:'test',init(){},database:()=>db,getWXContext:()=>({OPENID:openid}),openapi:{security:{msgSecCheck:async()=>({result:{suggest:'pass'}})},subscribeMessage:{send:async()=>({errCode:0})}}}
- const module={exports:{}};vm.runInNewContext(fs.readFileSync('cloudfunctions/scheduleService/index.js','utf8'),{require:n=>n==='wx-server-sdk'?cloud:n==='./rules'?require('../cloudfunctions/scheduleService/rules'):n==='./notifications'?require('../cloudfunctions/scheduleService/notifications'):require(n),exports:module.exports,console,Buffer,process:{env:{}},Date})
+ const module={exports:{}};vm.runInNewContext(fs.readFileSync('cloudfunctions/scheduleService/index.js','utf8'),{require:n=>n==='wx-server-sdk'?cloud:n==='./rules'?require('../cloudfunctions/scheduleService/rules'):n==='./notifications'?require('../cloudfunctions/scheduleService/notifications'):require(n),exports:module.exports,console,Buffer,process:{env:{}},Date:clock})
  return {data,cloud,call:module.exports.main,as:id=>openid=id}
 }
 const fields={date:'2026-11-25',timeStart:'08:00',title:'接娃',ownerOpenid:'a'}
@@ -286,4 +286,131 @@ test('两位家人跨日期确认和接任，清单全部勾选后仍可从待�
  assert.deepEqual(await inbox(),['owned'])
  await change('setStatus',6,{targetStatus:'done'})
  assert.deepEqual(await inbox(),[])
+})
+
+test('知晓确认绑定信息版本，关键变更重新待知晓，清单修改不重置',async()=>{
+ const s=setup()
+ const created=await s.call({action:'create',familyId:'f',requestId:'p0-create',fields:{...fields,ownerOpenid:'b'}})
+ const id=created.item._id
+ s.as('b')
+ let view=await s.call({action:'getDetail',familyId:'f',scheduleId:id})
+ assert.equal(view.item.knowledge.version,1)
+ assert.equal(view.item.knowledge.canAcknowledge,true)
+ assert.equal((await s.call({action:'listMyPending',familyId:'f'})).items[0].group,'acknowledge')
+ const acknowledge={action:'acknowledge',familyId:'f',scheduleId:id,requestId:'p0-ack-001',expectedKnowledgeVersion:1}
+ const ack=await s.call(acknowledge)
+ assert.ok(ack.item,JSON.stringify(ack.error))
+ assert.equal((await s.call(acknowledge)).item.version,ack.item.version)
+ view=await s.call({action:'getDetail',familyId:'f',scheduleId:id})
+ assert.equal(view.item.knowledge.canAcknowledge,false)
+ assert.equal((await s.call({action:'listMyPending',familyId:'f'})).items[0].group,'owned')
+ const checklist=await s.call({action:'addChecklistItem',familyId:'f',scheduleId:id,requestId:'p0-check',expectedVersion:ack.item.version,fields:{name:'水壶'}})
+ assert.equal(checklist.item.knowledgeVersion,1)
+ s.as('a')
+ const changed=await s.call({action:'update',familyId:'f',scheduleId:id,requestId:'p0-update',expectedVersion:checklist.item.version,fields:{place:'学校东门'}})
+ assert.equal(changed.item.knowledgeVersion,2)
+ s.as('b')
+ assert.equal((await s.call({...acknowledge,requestId:'p0-stale',expectedKnowledgeVersion:1})).error.code,'KNOWLEDGE_CHANGED')
+ view=await s.call({action:'getDetail',familyId:'f',scheduleId:id})
+ assert.equal(view.item.knowledge.canAcknowledge,true)
+ assert.equal(view.item.knowledge.changes[0].field,'place')
+ assert.equal(view.item.knowledge.changes[0].after,'学校东门')
+ assert.equal(view.item.knowledge.members.find(m=>m.isSelf).acknowledged,false)
+ s.data.co_member.b.joinedAt=Date.now()+1
+ assert.equal((await s.call({...acknowledge,requestId:'p0-rejoin',expectedKnowledgeVersion:2})).item.knowledgeVersion,2)
+})
+
+test('家庭提醒包含无人负责与已离开负责人，超时按北京时间且完成后移出',async()=>{
+ const s=setup()
+ const create=async(id,extra)=>(await s.call({action:'create',familyId:'f',requestId:id,fields:{title:id,date:'2020-01-01',...extra}})).item
+ const unassigned=await create('p0-unassigned',{})
+ const left=await create('p0-left-owner',{ownerOpenid:'b'})
+ const future=await create('p0-future',{date:'2099-01-01',ownerOpenid:'a'})
+ s.data.co_member.b.status='removed'
+ const result=await s.call({action:'listMyPending',familyId:'f'})
+ assert.equal(result.attention.unassigned.length,2)
+ assert.equal(result.attention.overdue.length,2)
+ assert.equal(result.attention.overdue.some(i=>i.id===future._id),false)
+ assert.ok(result.serverTime)
+ await s.call({action:'setStatus',familyId:'f',scheduleId:unassigned._id,requestId:'p0-done-001',expectedVersion:1,targetStatus:'done'})
+ const next=await s.call({action:'listMyPending',familyId:'f'})
+ assert.equal(next.attention.unassigned.length,1)
+ assert.equal(next.attention.unassigned[0].id,left._id)
+ s.as('outsider')
+ assert.equal((await s.call({action:'listMyPending',familyId:'f'})).error.code,'NOT_MEMBER')
+})
+
+test('旧事项首次关键编辑后启用知晓，退出重入不复用旧确认，访客不见知晓成员',async()=>{
+ const s=setup()
+ s.data.co_schedule={legacy:{_id:'legacy',familyId:'f',createdBy:'a',title:'旧安排',date:fields.date,timeStart:'08:00',ownerOpenid:'b',status:'pending',version:1,deletedAt:null}}
+ s.as('b')
+ assert.equal((await s.call({action:'getDetail',familyId:'f',scheduleId:'legacy'})).item.knowledge.version,0)
+ s.as('a')
+ const changed=await s.call({action:'update',familyId:'f',scheduleId:'legacy',requestId:'p0-legacy-edit',expectedVersion:1,fields:{timeStart:'09:00'}})
+ assert.equal(changed.item.knowledgeVersion,1)
+ s.as('b')
+ await s.call({action:'acknowledge',familyId:'f',scheduleId:'legacy',requestId:'p0-legacy-ack',expectedKnowledgeVersion:1})
+ s.data.co_member.b.joinedAt=Date.now()+100
+ assert.equal((await s.call({action:'getDetail',familyId:'f',scheduleId:'legacy'})).item.knowledge.canAcknowledge,true)
+ const share=await s.call({action:'createShareToken',familyId:'f',date:fields.date})
+ s.as('visitor')
+ const shared=await s.call({action:'getSharedByToken',token:share.token})
+ assert.equal(shared.items[0].knowledge,undefined)
+ assert.equal(shared.items[0].acknowledgements,undefined)
+})
+
+test('离开家庭的旧负责人可以重新安排，新负责人必须重新确认',async()=>{
+ const s=setup()
+ const {item}=await s.call({action:'create',familyId:'f',requestId:'p0-reassign-create',fields:{...fields,ownerOpenid:'b',requiresConfirmation:true}})
+ s.as('b')
+ await s.call({action:'confirmOwner',familyId:'f',scheduleId:item._id,expectedVersion:1,requestId:'p0-reassign-confirm'})
+ s.data.co_member.b.status='removed'
+ s.as('a')
+ const r=await s.call({action:'update',familyId:'f',scheduleId:item._id,expectedVersion:2,requestId:'p0-reassign-update',fields:{ownerOpenid:'a'}})
+ assert.ok(r.item,JSON.stringify(r.error))
+ assert.equal(r.item.ownerOpenid,'a')
+ assert.equal(r.item.ownerConfirmed,false)
+ assert.equal((await s.call({action:'listMyPending',familyId:'f'})).attention.unconfirmed.length,1)
+})
+
+test('知晓不通知家人，非成员不能代确认，过期信息版本不能覆盖',async()=>{
+ const s=setup()
+ const {item}=await s.call({action:'create',familyId:'f',requestId:'p0-safe-create',fields:{...fields,ownerOpenid:'b'}})
+ const before=Object.keys(s.data.co_schedule_notify).length
+ const e={action:'acknowledge',familyId:'f',scheduleId:item._id,expectedKnowledgeVersion:1,requestId:'p0-safe-ack',memberId:'a'}
+ s.as('visitor')
+ assert.equal((await s.call(e)).error.code,'NOT_MEMBER')
+ s.as('b')
+ const r=await s.call(e)
+ assert.equal(r.notificationStatus,'not_needed')
+ assert.equal(Object.keys(s.data.co_schedule_notify).length,before)
+ assert.equal(r.item.acknowledgements.find(a=>a.memberId==='b').version,1)
+ assert.equal((await s.call({action:'getDetail',familyId:'f',scheduleId:item._id})).item.knowledge.members.find(m=>m.isSelf).acknowledged,true)
+})
+
+
+test('北京时间超时边界覆盖当天无时间、刚过开始时间和次日零点',async()=>{
+ let now=Date.parse('2026-12-03T00:01:00Z')
+ class Clock extends Date { static now(){return now} }
+ const s=setup({clock:Clock})
+ const row={familyId:'f',createdBy:'a',ownerOpenid:'a',status:'pending',deletedAt:null,version:1,date:'2026-12-03'}
+ s.data.co_schedule={allDay:{...row,_id:'allDay',title:'当天准备'},past:{...row,_id:'past',title:'早上接送',timeStart:'08:00'},future:{...row,_id:'future',title:'下午取件',timeStart:'15:00'},done:{...row,_id:'done',title:'已完成',timeStart:'07:00',status:'done'}}
+ const list=()=>s.call({action:'listMyPending',familyId:'f'})
+ assert.deepEqual(Array.from((await list()).attention.overdue,r=>r.id),['past'])
+ now=Date.parse('2026-12-03T15:59:00Z')
+ assert.equal((await list()).attention.overdue.length,2)
+ now=Date.parse('2026-12-03T16:00:00Z')
+ assert.equal((await list()).attention.overdue.length,3)
+})
+
+test('升级 P0 后仍可重试升级前已经提交的保存请求',async()=>{
+ const s=setup(),event={action:'create',familyId:'f',requestId:'p0-old-request',fields}
+ const first=await s.call(event)
+ const request=Object.values(s.data.co_schedule_request)[0]
+ const legacyPayload={action:'create',scheduleId:null,expectedVersion:null,fields,targetStatus:null,reason:''}
+ request.payloadHash=require('node:crypto').createHash('sha256').update(JSON.stringify(legacyPayload)).digest('hex')
+ const retry=await s.call(event)
+ assert.ok(retry.item,JSON.stringify(retry.error))
+ assert.equal(retry.item._id,first.item._id)
+ assert.equal(Object.keys(s.data.co_schedule).length,1)
 })

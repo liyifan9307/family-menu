@@ -16,7 +16,7 @@
   <view class="day-list">
     <view wx:for="{{items}}" wx:key="_id" class="schedule-card day-item {{item.status}}" data-id="{{item._id}}" bindtap="open">
       <view class="time-col"><view class="time-start">{{item.timeStart || '当天'}}</view><view wx:if="{{item.timeEnd}}" class="time-end">{{item.timeEnd}}</view></view>
-      <view class="item-main"><view class="item-heading"><view class="who-dot" style="background:{{item.ownerColor}}"></view><text class="item-title">{{item.title}}</text><text class="badge">{{item.statusLabel}}</text></view><view wx:if="{{item.place}}" class="place">{{item.place}}</view><view class="meta">{{item.childName ? item.childName + ' · ' : ''}}{{item.ownerName}}{{item.confirmationLabel ? ' · ' + item.confirmationLabel : ''}}</view><view wx:if="{{item.handoffPending}}" class="hint">等待接任人答复</view></view>
+      <view class="item-main"><view class="item-heading"><view class="who-dot" style="background:{{item.ownerColor}}"></view><text class="item-title">{{item.title}}</text><text class="badge">{{item.statusLabel}}</text></view><view wx:if="{{item.place}}" class="place">{{item.place}}</view><view wx:if="{{item.needsAssignment || item.overdue}}" class="attention-badges"><text wx:if="{{item.needsAssignment}}">待安排</text><text wx:if="{{item.overdue}}">已到时未完成</text></view><view class="meta">{{item.childName ? item.childName + ' · ' : ''}}{{item.ownerName}}{{item.confirmationLabel ? ' · ' + item.confirmationLabel : ''}}</view><view wx:if="{{item.handoffPending}}" class="hint">等待接任人答复</view></view>
     </view>
   </view>
   <view class="bottom-actions {{!loading && !error && !items.length ? 'empty-actions' : ''}}"><button wx:if="{{!shareReady}}" class="ghost {{sharing ? 'button-pending' : ''}}" bindtap="prepareShare" aria-busy="{{sharing}}" disabled="{{loading || error || !items.length || sharing}}"><text class="button-pending-label">分享给家人</text></button><button wx:else class="ghost" open-type="share" disabled="{{loading || error || !items.length}}">点击转发</button><button class="ghost" bindtap="image" disabled="{{loading || error || !items.length}}">转发图片</button><button wx:if="{{loading || error || items.length}}" class="primary add-action" bindtap="add">＋ 添加事项</button></view>
@@ -34,6 +34,24 @@
         <view wx:if="{{detail.place}}" class="detail-row"><view class="detail-label">地点</view><view>{{detail.place}}</view></view>
         <view class="detail-row"><view class="detail-label">{{detail.childName ? '孩子 / 负责人' : '负责人'}}</view><view>{{detail.childName ? detail.childName + ' · ' : ''}}{{detail.ownerName}}</view></view>
         <view wx:if="{{detail.note}}" class="detail-row"><view class="detail-label">备注</view><view class="detail-note">{{detail.note}}</view></view>
+      </view>
+      <view wx:if="{{detail.needsAssignment || detail.overdue}}" class="attention-banner">
+        <view wx:if="{{detail.needsAssignment}}">{{detail.ownerUnavailable ? '负责人已离开，请重新安排' : '还没有负责人，请安排家人负责'}}</view>
+        <view wx:if="{{detail.overdue}}">已到时未完成，请核对实际进度后更新状态。</view>
+        <button wx:if="{{detail.needsAssignment && permissions.edit}}" class="ghost" bindtap="edit" disabled="{{busy}}">安排负责人</button>
+        <view wx:if="{{detail.needsAssignment && !permissions.edit}}" class="hint">请联系创建人或管理员安排负责人。</view>
+      </view>
+      <view wx:if="{{detail.knowledge.version}}" class="knowledge-panel">
+        <view class="knowledge-heading"><text>变更与知晓</text><text>第 {{detail.knowledge.version}} 版</text></view>
+        <view wx:if="{{!detail.knowledge.changes.length}}" class="hint">新增安排，请核对时间、地点与负责人。</view>
+        <view wx:for="{{detail.knowledge.changes}}" wx:key="field" class="knowledge-change"><view>{{item.label}}</view><view class="knowledge-before">{{item.beforeLabel}}</view><view class="knowledge-after">→ {{item.afterLabel}}</view></view>
+        <view class="hint">打开页面不算知晓。关键内容变更后需重新确认。</view>
+        <view wx:for="{{detail.knowledge.members}}" wx:key="index" class="knowledge-member"><text>{{item.name}}{{item.isSelf ? '（我）' : ''}}<text wx:if="{{item.confirmedLabel}}" class="ack-time">{{item.confirmedLabel}}</text></text><text class="{{item.acknowledged ? 'ack-done' : 'ack-wait'}}">{{item.acknowledged ? '已知晓' : '待知晓'}}</text></view>
+        <view wx:if="{{ackError}}" class="knowledge-error" aria-role="alert">{{ackError}}</view>
+        <button wx:if="{{detail.knowledge.canAcknowledge}}" class="primary" bindtap="acknowledge" disabled="{{busy}}">我已知晓当前版本</button>
+        <view wx:else class="ack-done">你已知晓当前版本</view>
+        <button class="text-button" bindtap="subscribe">开启微信变更通知</button>
+        <view class="hint">通知需本人授权，发送结果不代表已阅读。未收到时仍可在首页查看待处理。</view>
       </view>
       <view wx:if="{{detail.requiresConfirmation}}" class="confirmation-panel {{detail.ownerConfirmed ? '' : 'awaiting-confirmation'}}">
         <view><text>负责人确认</text><text class="badge">{{detail.confirmationLabel}}</text></view>

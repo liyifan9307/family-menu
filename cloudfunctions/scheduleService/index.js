@@ -36,12 +36,29 @@ async function pendingHandoff(item,store=db) {
   return target&&joinedAt(target)===invite.joinedAt?{...invite,targetName:target.nickName||'家人'}:null
 }
 
-async function decorate(items) {
+function acknowledged(item,member) {
+  return (item.acknowledgements||[]).some(a=>a.memberId===member._id&&a.joinedAt===joinedAt(member)&&a.version===item.knowledgeVersion)
+}
+async function knowledge(item,member) {
+  const {data:members}=await db.collection('co_member').where({familyId:item.familyId,status:'active'}).limit(100).get()
+  return {version:item.knowledgeVersion||0,changedAt:item.knowledgeUpdatedAt||null,changes:item.knowledgeChanges||[],
+    canAcknowledge:!!item.knowledgeVersion&&!acknowledged(item,member),
+    members:members.map(m=>{const ack=(item.acknowledgements||[]).find(a=>a.memberId===m._id&&a.joinedAt===joinedAt(m)&&a.version===item.knowledgeVersion)
+      return {name:m.nickName||'家人',isSelf:m._id===member._id,acknowledged:!!ack,confirmedAt:ack?.confirmedAt||null}})}
+}
+function attentionState(item,now=Date.now()) {
+  const local=new Date(now+8*3600000).toISOString(), today=local.slice(0,10),time=local.slice(11,16)
+  const pending=item.status==='pending'&&!item.deletedAt
+  return {needsAssignment:pending&&(!item.ownerOpenid||item.ownerUnavailable),
+    overdue:pending&&(item.date<today||item.date===today&&!!item.timeStart&&item.timeStart<time)}
+}
+async function decorate(items,member) {
   return Promise.all(items.map(async item=>{
     const [owner,handoff]=await Promise.all([activeMember(item.familyId,item.ownerOpenid),pendingHandoff(item)])
-    return {...item,handoff,handoffPending:!!handoff,
+    const view={...item,handoff,handoffPending:!!handoff,
       ownerName:owner?(owner.nickName||'家人'):item.ownerOpenid?'负责人已离开，请重新安排':'未指定负责人',
       ownerUnavailable:!!item.ownerOpenid&&!owner,ownerColor:owner?owner.color:'#657368'}
+    return {...view,...attentionState(view),...(member?{knowledge:await knowledge(item,member)}:{})}
   }))
 }
 
@@ -49,30 +66,33 @@ function pendingGroup(item, member) {
   if(item.deletedAt||item.status!=='pending')return ''
   if(item.requiresConfirmation&&item.handoff?.targetOpenid===member.openid&&item.handoff.joinedAt===joinedAt(member))return 'handoff'
   if(item.ownerOpenid!==member.openid)return ''
-  return item.requiresConfirmation&&!item.ownerConfirmed?'confirm':'owned'
+  return item.requiresConfirmation&&!item.ownerConfirmed?'confirm':item.knowledgeVersion&&!acknowledged(item,member)?'acknowledge':'owned'
 }
 
 async function listMyPending(familyId,member) {
   const base={familyId,deletedAt:null,status:'pending'}
-  const matches=await Promise.all([
-    {ownerOpenid:member.openid},
-    {'handoff.targetOpenid':member.openid},
-  ].map(async filter=>{
-    const items=[]
-    let lastId
-    while(true){
-      const where={...base,...filter,...(lastId?{_id:db.command.gt(lastId)}:{})}
-      const r=await db.collection('co_schedule').where(where).orderBy('_id','asc').limit(50).get()
-      items.push(...r.data)
-      if(r.data.length<50)return items
-      lastId=r.data[r.data.length-1]._id
-    }
-  }))
-  const items=[...new Map(matches.flat().map(item=>[item._id,item])).values()]
-    .map(item=>({id:item._id,title:item.title,date:item.date,timeStart:item.timeStart||'',group:pendingGroup(item,member)}))
-    .filter(item=>item.group)
-  items.sort((a,b)=>a.date.localeCompare(b.date)||a.timeStart.localeCompare(b.timeStart)||a.id.localeCompare(b.id))
-  return {items}
+  const rows=[]
+  let lastId
+  while(true){
+    const where={...base,...(lastId?{_id:db.command.gt(lastId)}:{})}
+    const r=await db.collection('co_schedule').where(where).orderBy('_id','asc').limit(50).get()
+    rows.push(...r.data)
+    if(r.data.length<50)break
+    lastId=r.data[r.data.length-1]._id
+  }
+  const serverTime=Date.now(), views=await decorate(rows)
+  const compact=item=>({id:item._id,title:item.title,date:item.date,timeStart:item.timeStart||'',overdue:item.overdue})
+  const sort=(a,b)=>a.date.localeCompare(b.date)||a.timeStart.localeCompare(b.timeStart)||a.id.localeCompare(b.id)
+  const items=views.map(item=>({...compact(item),group:pendingGroup(item,member)})).filter(item=>item.group).sort(sort)
+  const attention={unassigned:[],unconfirmed:[],overdue:[]}
+  for(const item of views){
+    const row=compact(item)
+    if(item.needsAssignment)attention.unassigned.push(row)
+    else if(item.requiresConfirmation&&!item.ownerConfirmed)attention.unconfirmed.push(row)
+    if(item.overdue)attention.overdue.push(row)
+  }
+  Object.values(attention).forEach(rows=>rows.sort(sort))
+  return {items,attention,serverTime}
 }
 
 async function applyOwnership(item,previous,fields,tx) {
@@ -80,7 +100,7 @@ async function applyOwnership(item,previous,fields,tx) {
   if(fields.requiresConfirmation!==undefined&&typeof fields.requiresConfirmation!=='boolean')R.fail('BAD_PARAM','确认设置无效')
   const owner=fields.ownerOpenid??previous?.ownerOpenid??''
   const required=fields.requiresConfirmation??previous?.requiresConfirmation??false
-  if(previous?.requiresConfirmation&&owner!==(previous.ownerOpenid||''))R.fail('HANDOFF_REQUIRED','请在事项详情发起换人')
+  if(previous?.requiresConfirmation&&owner!==(previous.ownerOpenid||'')&&await activeMember(item.familyId,previous.ownerOpenid,tx))R.fail('HANDOFF_REQUIRED','请在事项详情发起换人')
   if(!required&&previous?.requiresConfirmation&&await pendingHandoff(previous,tx))R.fail('HANDOFF_PENDING','请先处理或撤回换人邀请')
   if(required&&!owner)R.fail('BAD_PARAM','开启确认时须指定负责人')
   if(required&&!previous?.requiresConfirmation&&item.status!=='pending')R.fail('BAD_PARAM','请先恢复待处理，再开启确认')
@@ -88,8 +108,8 @@ async function applyOwnership(item,previous,fields,tx) {
       !await activeMember(item.familyId,owner,tx))R.fail('BAD_PARAM','请选择有效负责人')
   item.ownerOpenid=owner
   item.requiresConfirmation=required
-  item.ownerConfirmed=required&&previous?.requiresConfirmation===true&&previous.ownerConfirmed===true
-  if(!required)item.handoff=null
+  item.ownerConfirmed=required&&previous?.requiresConfirmation===true&&previous.ownerConfirmed===true&&owner===previous.ownerOpenid
+  if(!required||owner!==previous?.ownerOpenid)item.handoff=null
 }
 
 async function applyHandoff(e,item,member,permissions,tx) {
@@ -185,6 +205,7 @@ function updateChecklist(action,rows,fields,id) {
 async function mutate(e,openid) {
   if(typeof e.requestId!=='string'||!/^[-\w]{8,100}$/.test(e.requestId))R.fail('BAD_PARAM','请求标识无效')
   const payload={action:e.action,scheduleId:e.scheduleId||null,expectedVersion:e.expectedVersion||null,fields:e.fields||null,targetStatus:e.targetStatus||null,reason:e.reason||'',...(e.targetOpenid?{targetOpenid:e.targetOpenid}:{})}
+  if(e.action==='acknowledge')payload.expectedKnowledgeVersion=e.expectedKnowledgeVersion??null
   if(e.repeatWeekly!==undefined&&typeof e.repeatWeekly!=='boolean')R.fail('BAD_PARAM','重复设置无效')
   if(e.repeatWeekly){
     if(e.action!=='create')R.fail('BAD_PARAM','只能在新增事项时设置重复')
@@ -207,9 +228,10 @@ async function mutate(e,openid) {
       previous=await read(tx,'co_schedule',e.scheduleId)
       if(!previous||previous.familyId!==e.familyId||previous.deletedAt)R.fail('NOT_FOUND','事项不存在')
       const p=R.permissions(member,previous)
-      if(!checklistAction&&!handoffActions.includes(e.action)&&!(e.action==='setStatus'?(e.targetStatus==='done'?p.complete:p.status):p.edit))R.fail('NO_PERMISSION','无权执行此操作')
+      if(e.action!=='acknowledge'&&!checklistAction&&!handoffActions.includes(e.action)&&!(e.action==='setStatus'?(e.targetStatus==='done'?p.complete:p.status):p.edit))R.fail('NO_PERMISSION','无权执行此操作')
       // 拒绝覆盖家人刚保存的新版本，客户端可保留草稿供核对。
-      if(previous.version!==e.expectedVersion)R.fail('VERSION_CONFLICT','家人已更新这条安排，请查看最新内容')
+      if(e.action!=='acknowledge'&&previous.version!==e.expectedVersion)R.fail('VERSION_CONFLICT','家人已更新这条安排，请查看最新内容')
+      if(e.action==='acknowledge'&&(!previous.knowledgeVersion||previous.knowledgeVersion!==e.expectedKnowledgeVersion))R.fail('KNOWLEDGE_CHANGED','安排已更新，请核对最新内容后重新知晓')
       item={...previous,version:previous.version+1}
       // 清单由有效家庭成员共同维护，整件事项仍按原有权限手动完成。
       if(checklistAction){
@@ -238,11 +260,27 @@ async function mutate(e,openid) {
       catch(_) { R.fail('CONTENT_CHECK_UNAVAILABLE','内容检查暂不可用，内容已保留，请重试') }
       if(!checked.result||checked.result.suggest!=='pass')R.fail('TEXT_RISK','内容未通过检查，请修改后重试')
     }
+    const knowledgeFields=['title','date','timeStart','timeEnd','place','childName','ownerOpenid','status']
+    const changes=previous?knowledgeFields.filter(key=>(previous[key]||'')!==(item[key]||'')).map(field=>({field,before:previous[field]||'',after:item[field]||''})):[]
+    for(const change of changes.filter(c=>c.field==='ownerOpenid')){
+      const before=await activeMember(item.familyId,change.before,tx),after=await activeMember(item.familyId,change.after,tx)
+      change.beforeName=change.before?(before?.nickName||'原负责人'):'未指定负责人'
+      change.afterName=change.after?(after?.nickName||'家人'):'未指定负责人'
+    }
+    if(!previous||changes.length){
+      item.knowledgeVersion=(previous?.knowledgeVersion||0)+1
+      item.knowledgeChanges=changes
+      item.knowledgeUpdatedAt=now
+      item.acknowledgements=[]
+    }
+    if(e.action==='acknowledge'||e.action==='confirmOwner'&&!!item.knowledgeVersion||!previous||changes.length){
+      item.acknowledgements=[...(item.acknowledgements||[]).filter(a=>a.memberId!==member._id),{memberId:member._id,joinedAt:joinedAt(member),version:item.knowledgeVersion,confirmedAt:now}]
+    }
     item.updatedAt=now;item.updatedBy=openid
     const reason=typeof e.reason==='string'?e.reason.trim():''
     if(Array.from(reason).length>200)R.fail('BAD_PARAM','原因不超过200字')
     // 通知涉及的负责人、接任人和发起人，排除重复收件人与操作者。
-    const recipients=checklistAction?[]:[...new Set([item.ownerOpenid,previous?.ownerOpenid,item.handoff?.targetOpenid,previous?.handoff?.requestedBy])]
+    const recipients=checklistAction||e.action==='acknowledge'?[]:[...new Set([item.ownerOpenid,previous?.ownerOpenid,item.handoff?.targetOpenid,previous?.handoff?.requestedBy])]
       .filter(id=>id&&id!==openid)
     const dates=[item.date]
     if(e.repeatWeekly){
@@ -291,10 +329,10 @@ exports.main=async(e={})=>{
     }
     const {family,member}=await context(e.familyId,openid)
     if(e.action==='notificationConfig')return {templateId:process.env.SCHEDULE_TEMPLATE_ID||''}
-    if(['create','update','setStatus','delete',...handoffActions,...checklistActions].includes(e.action)){
+    if(['acknowledge','create','update','setStatus','delete',...handoffActions,...checklistActions].includes(e.action)){
       // 先提交日程与通知任务。发送失败仅影响通知结果，不撤销日程。
       const result=await mutate(e,openid)
-      if(checklistActions.includes(e.action))return result
+      if(checklistActions.includes(e.action)||e.action==='acknowledge')return result
       try {
         const ids=result.scheduleIds||[result.item._id]
         let delivered=true
@@ -318,7 +356,7 @@ exports.main=async(e={})=>{
       if(!item||item.familyId!==e.familyId||item.deletedAt)R.fail('NOT_FOUND','事项不存在')
       if(e.action==='getDetail'){
         if(e.pendingGroup&&pendingGroup(item,member)!==e.pendingGroup)R.fail('PENDING_CHANGED','这条事项的待处理状态已更新')
-        const view=(await decorate([item]))[0]
+        const view=(await decorate([item],member))[0]
         return {item:view,permissions:{
           ...R.permissions(member,item),
           replyHandoff:view.handoff?.targetOpenid===openid,

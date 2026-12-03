@@ -266,3 +266,42 @@ test('从其他日期回到今天时重新加载当天事项',async()=>{
  assert.equal(page.data.items[0]._id,'today-item')
  assert.equal(page.data.shareReady,false)
 })
+
+test('首页展示家庭提醒并直达事项，失败时清空旧分组',async()=>{
+ let url,fail=false
+ const {page}=load('pages/home/home.js',{today:()=> '2026-12-03',call:async()=>{if(fail)throw Error('连接失败');return {items:[{id:'k',date:'2026-12-03',group:'acknowledge'}],attention:{unassigned:[{id:'u',title:'接孩子',date:'2026-12-03'}],overdue:[{id:'u'}]}}}}, {wx:{navigateTo:r=>url=r.url}})
+ page.data.currentFamilyId='a';page.sequence=1
+ await page.loadPending('a',1)
+ assert.equal(page.data.pendingItems[0].category,'变更待知晓')
+ assert.equal(page.data.attentionGroups[0].items.length,1)
+ page.openAttention({currentTarget:{dataset:{id:'u'}}})
+ assert.equal(url,'/pages/schedule/schedule?scheduleId=u&familyId=a')
+ fail=true;await page.loadPending('a',1)
+ assert.equal(page.data.attentionGroups.length,0)
+ assert.equal(page.data.pendingError,'连接失败')
+})
+
+test('知晓弹层取消不写入，确认前版本变更要求重新核对',async()=>{
+ let modal,calls=0
+ const {page}=load('pages/schedule/schedule.js',{call:async()=>{calls++}}, {wx:{showModal:r=>modal=r}})
+ page.seq=1;page.data.detail={_id:'i',title:'接孩子',date:'2026-12-03',knowledge:{version:1,canAcknowledge:true}}
+ page.acknowledge();modal.success({confirm:false});assert.equal(calls,0)
+ page.acknowledge();page.data.detail={...page.data.detail,knowledge:{version:2,canAcknowledge:true}}
+ modal.success({confirm:true})
+ assert.equal(calls,0);assert.match(page.data.ackError,/更新/)
+})
+
+test('服务端发现新版本时刷新摘要并保留清单草稿，不冒充已知晓',async()=>{
+ const {page}=load('pages/schedule/schedule.js',{requestId:()=> 'ack-test',lost:()=>false,display:items=>items,call:async action=>{
+  if(action==='acknowledge')throw Object.assign(Error('安排已更新'),{code:'KNOWLEDGE_CHANGED'})
+  if(action==='listEvents')return {events:[]}
+  return {item:{_id:'i',version:3,knowledge:{version:2,canAcknowledge:true,changes:[],members:[]}},permissions:{}}
+ }})
+ page.seq=1;page.data.detail={_id:'i',version:1,knowledge:{version:1,canAcknowledge:true}};page.data.checklistDraft='带水壶'
+ await page.saveAcknowledgement(1)
+ assert.equal(page.data.detail.knowledge.version,2)
+ assert.equal(page.data.detail.knowledge.canAcknowledge,true)
+ assert.equal(page.data.checklistDraft,'带水壶')
+ assert.match(page.data.ackError,/更新/)
+ assert.equal(page.data.busy,false)
+})

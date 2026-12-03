@@ -4,7 +4,7 @@ const api=require('../../utils/api')
 function checklistView(rows=[]) {
  return {checklist:rows,checkedCount:rows.filter(row=>row.checked).length}
 }
-const eventLabels={addChecklistItem:'添加清单子项',setChecklistItem:'更新清单勾选',renameChecklistItem:'修改清单子项名称',deleteChecklistItem:'删除清单子项',create:'新增',update:'修改',setStatus:'状态变更',delete:'删除',confirmOwner:'确认负责',requestHandoff:'发起换人',acceptHandoff:'确认接任',declineHandoff:'拒绝接任',withdrawHandoff:'撤回邀请'}
+const eventLabels={acknowledge:'已知晓当前版本',addChecklistItem:'添加清单子项',setChecklistItem:'更新清单勾选',renameChecklistItem:'修改清单子项名称',deleteChecklistItem:'删除清单子项',create:'新增',update:'修改',setStatus:'状态变更',delete:'删除',confirmOwner:'确认负责',requestHandoff:'发起换人',acceptHandoff:'确认接任',declineHandoff:'拒绝接任',withdrawHandoff:'撤回邀请'}
 function eventDescription(event){
  const actor=event.actorName||'家人',change=event.checklistChange
  if(change){
@@ -19,16 +19,16 @@ function eventDescription(event){
  return [actor,eventLabels[event.action]||'更新安排',event.action.endsWith('ChecklistItem')?'':status,event.reason].filter(Boolean).join(' · ')
 }
 Page({
- data:{checklist:[],checkedCount:0,checklistDraft:'',renameId:'',renameDraft:'',canAddChecklist:false,direct:false,date:'',items:[],loading:true,error:'',detail:null,permissions:{},events:[],eventCursor:null,handoffChoices:[],sharing:false,shareReady:false,busy:false,templateId:''},
+ data:{checklist:[],checkedCount:0,checklistDraft:'',renameId:'',renameDraft:'',canAddChecklist:false,direct:false,date:'',items:[],loading:true,error:'',detail:null,permissions:{},events:[],eventCursor:null,handoffChoices:[],sharing:false,shareReady:false,busy:false,templateId:'',ackError:''},
  onLoad(options={}){
   wx.hideShareMenu()
+  S.call('notificationConfig',{familyId:options.familyId||auth.getCurrentFamilyId()}).then(r=>this.setData({templateId:r.templateId})).catch(()=>{})
   if(options.pendingId||options.scheduleId){
    this.pendingEntry={id:options.pendingId||options.scheduleId,group:options.pendingGroup,familyId:options.familyId,fromLink:!!options.scheduleId}
    this.setData({direct:true})
    return
   }
   this.setData({date:options.familyId===auth.getCurrentFamilyId()&&/^\d{4}-\d{2}-\d{2}$/.test(options.date)?options.date:S.today()})
-  S.call('notificationConfig').then(r=>this.setData({templateId:r.templateId})).catch(()=>{})
  },
  // 由接收人主动点击授权，只使用云函数配置的模板。
  subscribe(){if(!this.data.templateId){wx.showToast({title:'通知服务尚未配置',icon:'none'});return}wx.requestSubscribeMessage({tmplIds:[this.data.templateId],success:r=>wx.showToast({title:r[this.data.templateId]==='accept'?'已授权接收通知':'未开启通知',icon:'none'}),fail:()=>wx.showToast({title:'授权未完成，请重试',icon:'none'})})},
@@ -111,8 +111,46 @@ Page({
  showDetail(result){
   if(this.data.detail?._id!==result.item._id)this.setData({checklistDraft:'',canAddChecklist:false,renameId:'',renameDraft:''})
   this.setData(checklistView(result.item.checklist))
-  this.setData({detail:S.display([result.item])[0],permissions:result.permissions,events:[],eventCursor:null,handoffChoices:[]})
+  const item=result.item
+  const labels={title:'事项',date:'日期',timeStart:'开始时间',timeEnd:'结束时间',place:'地点',childName:'孩子',ownerOpenid:'负责人',status:'状态'}
+  const value=(field,v,before)=>field==='ownerOpenid'?(v?(before?'原负责人':item.ownerName||'家人'):'未指定负责人'):field==='status'?({pending:'待处理',done:'已完成',cancelled:'已取消'})[v]||v:v||'未填写'
+  const detail=S.display([item])[0]
+  if(item.knowledge)detail.knowledge={...item.knowledge,members:item.knowledge.members.map(m=>({...m,confirmedLabel:m.confirmedAt?new Date(m.confirmedAt+8*3600000).toISOString().slice(0,16).replace('T',' '):''})),changes:item.knowledge.changes.map(c=>({...c,label:labels[c.field]||c.field,beforeLabel:c.beforeName||value(c.field,c.before,true),afterLabel:c.afterName||value(c.field,c.after,false)}))}
+  this.setData({ackError:'',detail,permissions:result.permissions,events:[],eventCursor:null,handoffChoices:[]})
   this.moreEvents()
+ },
+ acknowledge(){
+  const item=this.data.detail,seq=this.seq,familyId=auth.getCurrentFamilyId()
+  if(!item?.knowledge?.canAcknowledge||this.data.busy)return
+  wx.showModal({title:'确认已知晓第 '+item.knowledge.version+' 版？',content:item.title+'\n'+item.date+' '+(item.timeStart||'当天')+'\n'+(item.place||'未填写地点')+'\n知晓表示已了解当前内容，负责人确认与完成仍需分别操作。',confirmText:'已知晓',success:r=>{
+   if(!r.confirm)return
+   if(seq!==this.seq||familyId!==auth.getCurrentFamilyId()||this.data.detail?._id!==item._id)return
+   if(this.data.detail.knowledge.version!==item.knowledge.version){this.setData({ackError:'安排已更新，请核对最新内容后重新知晓'});return}
+   this.saveAcknowledgement(item.knowledge.version)
+  }})
+ },
+ async saveAcknowledgement(version){
+  const item=this.data.detail,familyId=auth.getCurrentFamilyId(),seq=this.seq
+  if(!item||this.data.busy)return
+  const current=()=>seq===this.seq&&familyId===auth.getCurrentFamilyId()&&this.data.detail?._id===item._id
+  const key=JSON.stringify([familyId,item._id,version])
+  if(this.ackRequest?.key!==key)this.ackRequest={key,id:S.requestId()}
+  this.setData({busy:true,ackError:''})
+  try{
+   await S.call('acknowledge',{familyId,scheduleId:item._id,expectedKnowledgeVersion:version,requestId:this.ackRequest.id})
+   this.ackRequest=null
+   if(!current())return
+   await this.refreshDetail()
+   wx.showToast({title:'已知晓当前版本',icon:'success'})
+  }catch(error){
+   if(!current())return
+   if(S.lost(error))S.handleLost()
+   else{
+    if(error.code==='KNOWLEDGE_CHANGED')await this.refreshDetail()
+    if(error.code==='NOT_FOUND')await this.refreshDetail()
+    if(current())this.setData({ackError:error.message||'知晓未确认，请重试'})
+   }
+  }finally{this.setData({busy:false})}
  },
  returnHome(message){
   if(message)wx.showToast({title:message,icon:'none'})
@@ -238,7 +276,7 @@ Page({
   try{
    const r=await S.call(action,{...payload,requestId:this.pending.id})
    this.pending=null
-   wx.showToast({title:r.notificationStatus==='unavailable'?'已保存，部分家人未收到通知':'已保存',icon:'none'})
+   wx.showToast({title:r.notificationStatus==='unavailable'?'已保存，通知结果待确认':'已保存',icon:'none'})
    if(this.pendingEntry){
     if(action==='delete')this.returnHome()
     else await this.openPending()

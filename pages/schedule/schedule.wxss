@@ -52,3 +52,7 @@
   .schedule-page .checklist-form button,
   .sheet .checklist-form input { min-height:44px; }
 }
+
+.knowledge-panel,.attention-banner{margin:28rpx 0;padding:26rpx;background:#f2f4ec;border-radius:22rpx}.attention-banner{background:#fbf0df;color:#915a31;line-height:1.7;font-size:26rpx}.knowledge-heading,.knowledge-member{display:flex;justify-content:space-between;gap:20rpx;font-size:26rpx;line-height:1.7}.knowledge-heading{font-weight:600;margin-bottom:18rpx}.knowledge-member{padding:12rpx 0;border-bottom:1rpx solid #e0e5d8;word-break:break-all}.knowledge-member text:last-child{flex-shrink:0}.knowledge-change{font-size:26rpx;margin:18rpx 0;word-break:break-all}.knowledge-before{color:#81877b;text-decoration:line-through}.knowledge-after,.ack-done{color:#426a4f}.ack-wait{color:#9c702f}.knowledge-error{color:#ad4b3a;font-size:26rpx;margin:18rpx 0}.knowledge-panel .primary{margin-top:20rpx}.attention-badges{display:flex;gap:10rpx;flex-wrap:wrap;margin:8rpx 0;color:#9c6334;font-size:22rpx}.attention-badges text{padding:2rpx 12rpx;background:#fbefdb;border-radius:8rpx}
+
+.ack-time{display:block;color:#7c8476;font-size:22rpx;font-weight:400}
