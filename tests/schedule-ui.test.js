@@ -366,3 +366,46 @@ test('恢复提交时离开页面，返回后可用原请求核对结果',async(
  assert.equal(requests[0],requests[1])
  assert.equal(page.data.result.item._id,'item-1')
 })
+
+test('回收站第二页读取失败后重试原页，保留已加载记录',async()=>{
+ const cursors=[]
+ const {page}=load('pages/schedule/trash.js',{
+  lost:()=>false,
+  call:async(action,{cursor})=>{
+   assert.equal(action,'listScheduleTrash')
+   cursors.push(cursor)
+   if(cursors.length===2)throw Error('网络异常')
+   return {items:[{_id:cursor?'b':'a',deletedAt:1000,expiresAt:2000}],nextCursor:cursor?null:'page2'}
+  },
+ })
+ page.onLoad({familyId:'a'})
+ await page.load()
+ await page.more()
+ assert.ok(page.data.error)
+ await page.retry()
+ assert.deepEqual(cursors,[null,'page2','page2'])
+ assert.deepEqual(Array.from(page.data.rows,row=>row._id),['a','b'])
+})
+
+test('接任人读取进行中只请求一次，选择状态随成功和取消更新', async () => {
+  const requests = []
+  const { page } = load('pages/schedule/schedule.js', {}, {
+    api: { getFamily: () => new Promise(resolve => requests.push(resolve)) },
+  })
+  page.setData({ detail: { _id: 'event', version: 1, ownerOpenid: 'owner' }, permissions: { requestHandoff: true } })
+  const pending = page.selectHandoff()
+  page.selectHandoff()
+  assert.equal(requests.length, 1)
+  assert.equal(page.data.handoffLoading, true)
+  requests[0]({ members: [{ openid: 'owner' }, { openid: 'next' }] })
+  await pending
+  assert.equal(page.data.handoffLoading, false)
+  assert.equal(page.data.choosingHandoff, true)
+  assert.deepEqual(page.data.handoffChoices.map(row => row.openid), ['next'])
+  page.setData({ busy: true })
+  page.cancelHandoffSelection()
+  assert.equal(page.data.choosingHandoff, true)
+  page.setData({ busy: false })
+  page.cancelHandoffSelection()
+  assert.equal(page.data.choosingHandoff, false)
+})

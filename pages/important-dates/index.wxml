@@ -100,7 +100,7 @@
     </view>
     <view class="form-footer date-toolbar">
       <button class="ghost" bindtap="cancelForm" disabled="{{busy || unknownSave}}">取消</button>
-      <button class="primary" bindtap="save" loading="{{busy}}" disabled="{{busy || conflict || missing}}">{{unknownSave ? '重试原提交' : '保存日期'}}</button>
+      <button class="primary {{busy ? 'button-pending' : ''}}" bindtap="save" aria-busy="{{busy}}" disabled="{{busy || conflict || missing}}"><text class="button-pending-label">{{unknownSave ? '重试原提交' : '保存日期'}}</text></button>
     </view>
   </block>
   <view wx:if="{{modal && !blocked}}" class="overlay" bindtap="closeModal">
@@ -111,7 +111,7 @@
         <view>{{item.title}} · {{item.date}}</view>
         <view class="hint">删除后会从日期列表、首页和月历移除。</view>
         <view wx:if="{{fieldsError}}" class="error" aria-role="alert">{{fieldsError}}</view>
-        <button class="danger" bindtap="remove" loading="{{busy}}" disabled="{{busy}}">{{unknownDelete ? '重试原删除' : '确认删除'}}</button>
+        <button class="danger {{busy ? 'button-pending' : ''}}" bindtap="remove" aria-busy="{{busy}}" disabled="{{busy}}"><text class="button-pending-label">{{unknownDelete ? '重试原删除' : '确认删除'}}</text></button>
         <button class="ghost" disabled="{{busy || unknownDelete}}" bindtap="closeModal">取消</button>
       </block>
       <block wx:elif="{{modal === 'discard'}}">

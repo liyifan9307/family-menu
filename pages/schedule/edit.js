@@ -2,7 +2,8 @@ const S=require('../../utils/schedule'),api=require('../../utils/api'),auth=requ
 Page({
  data:{editing:false,repeatWeekly:false,loading:true,error:'',form:{date:'',timeStart:'',timeEnd:'',title:'',place:'',childName:'',note:'',ownerOpenid:'',requiresConfirmation:false},members:[],ownerLocked:false,places:[],more:false,saving:false,fieldError:'',conflict:false,unknown:false},
  onLoad(options){this.id=options.id;this.setData({editing:!!this.id});this.familyId=auth.getCurrentFamilyId();this.initialDate=options.date||S.today();this.load()},
- onShow(){if(this.familyId&&this.familyId!==auth.getCurrentFamilyId()){this.setData({form:{},error:'家庭已切换，请返回重新进入'});this.invalid=true}},
+  returnHome() { wx.switchTab({url:'/pages/home/home'}) },
+ onShow(){if(this.familyId&&this.familyId!==auth.getCurrentFamilyId()){this.setData({form:{},loading:false,familyChanged:true,error:'家庭已切换，请返回重新进入'});this.invalid=true}},
  // 每次加载记住家庭和请求序号，切换后丢弃旧响应。
  async load(){const seq=this.seq=(this.seq||0)+1;const valid=()=>seq===this.seq&&!this.invalid&&this.familyId===auth.getCurrentFamilyId();try{const f=await api.getFamily(this.familyId);if(!valid())return;let form={...this.data.form,date:this.initialDate};if(this.id){const r=await S.call('getDetail',{familyId:this.familyId,scheduleId:this.id});if(!r.permissions.edit)throw Error('无权编辑此事项');if(!valid())return;form=r.item;this.version=r.item.version}this.setData({form,members:f.members,ownerLocked:!!form.requiresConfirmation&&!form.ownerUnavailable,more:this.data.more||!!(form.timeEnd||form.childName||form.note),loading:false,error:''});const r=await S.call('listRecentPlaces',{familyId:this.familyId});if(valid())this.setData({places:r.places})}catch(e){if(!valid())return;this.setData({loading:false,error:e.message});if(S.lost(e))S.handleLost()}},
  input(e){this.setData({['form.'+e.currentTarget.dataset.field]:e.detail.value,fieldError:''})},

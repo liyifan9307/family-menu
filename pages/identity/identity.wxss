@@ -61,3 +61,7 @@
   margin-bottom: 24rpx;
 }
 .code-input { letter-spacing: 8rpx; text-transform: uppercase; }
+
+.identity .primary-btn { display:flex; align-items:center; justify-content:center; line-height:1.45; }
+.identity button.primary-btn { padding:8px 12px; }
+.identity button.primary-btn[disabled] { background:var(--brand); color:var(--card); opacity:.65; }

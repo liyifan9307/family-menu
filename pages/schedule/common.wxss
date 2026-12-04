@@ -100,3 +100,16 @@
 
 .schedule-page button.primary.button-pending[disabled] { opacity:1; background:var(--brand); color:#fff; }
 .schedule-page .bottom-actions button.ghost.button-pending[disabled] { background:var(--card); border-color:var(--brand); color:var(--brand); }
+
+/* 文字操作在最小触控高度内居中，包括带原生加载图标的按钮。 */
+.schedule-page button.primary,
+.schedule-page button.ghost,
+.schedule-page button.danger,
+.schedule-page button.text-button,
+.schedule-page .date-nav button,
+.schedule-page button.checklist-action {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}

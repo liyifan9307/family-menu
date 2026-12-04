@@ -154,10 +154,11 @@ Page({
     this.build()
   },
 
+  returnHome() { wx.switchTab({url:'/pages/home/home'}) },
   onShow() {
     if (this.familyId !== auth.getCurrentFamilyId()) {
       this.invalid = true
-      this.setData({ images: [], loading: false, error: '家庭已切换，请返回重新进入' })
+      this.setData({ images: [], loading: false, familyChanged: true, error: '家庭已切换，请返回重新进入' })
     }
   },
 

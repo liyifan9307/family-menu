@@ -184,3 +184,51 @@ test('创建家庭遇到审核错误时保留名称并允许重试', async () =>
   assert.equal(page.data.mode, 'create')
   assert.equal(page.data.submitting, false)
 })
+
+test('刷新邀请码提交中阻止重复请求，失败后允许重试', async () => {
+  const attempts = []
+  const { page } = load('pages/my/my.js', {
+    refreshInvite: id => new Promise((resolve, reject) => attempts.push({ id, resolve, reject })),
+  })
+  Object.assign(page.data, { isAdmin: true, currentFamilyId: 'old', panel: 'invite' })
+  page.reload = async () => {}
+  const first = page.refreshInvite()
+  page.refreshInvite()
+  assert.equal(attempts.length, 1)
+  assert.equal(page.data.settingBusy, true)
+  page.closePanel()
+  assert.equal(page.data.panel, 'invite')
+  attempts[0].reject(Error('网络异常'))
+  await first
+  assert.equal(page.data.settingBusy, false)
+  const retry = page.refreshInvite()
+  assert.equal(attempts[1].id, 'old')
+  attempts[1].resolve()
+  await retry
+  assert.equal(page.data.settingBusy, false)
+})
+
+test('移除成员确认前后均防重复，取消后释放家庭设置操作', async () => {
+  const attempts = []
+  const { page, calls } = load('pages/my/my.js', {
+    removeMember: (family, member) => new Promise(resolve => attempts.push({ family, member, resolve })),
+  })
+  Object.assign(page.data, { isAdmin: true, currentFamilyId: 'old', panel: 'members' })
+  page.reload = async () => {}
+  const event = { currentTarget: { dataset: { openid: 'other' } } }
+  const canceled = page.removeMember(event)
+  page.removeMember(event)
+  assert.equal(calls.filter(([name]) => name === 'showModal').length, 1)
+  calls.at(-1)[1].success({ confirm: false })
+  await canceled
+  assert.equal(page.data.settingBusy, false)
+  const pending = page.removeMember(event)
+  calls.at(-1)[1].success({ confirm: true })
+  await Promise.resolve()
+  page.removeMember(event)
+  assert.equal(calls.filter(([name]) => name === 'showModal').length, 2)
+  assert.deepEqual(attempts.map(({ family, member }) => [family, member]), [['old', 'other']])
+  attempts[0].resolve()
+  await pending
+  assert.equal(page.data.settingBusy, false)
+})

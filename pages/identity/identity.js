@@ -62,7 +62,7 @@ Page({
 
   showCreate() { this.setData({ mode: 'create' }) },
   showJoin() { this.setData({ mode: 'join' }) },
-  backToChoose() { this.setData({ mode: 'choose', familyName: '', inviteCode: '' }) },
+  backToChoose() { if (this.data.submitting) return; this.setData({ mode: 'choose', familyName: '', inviteCode: '' }) },
 
   doCreate() {
     return this.submitFamily('create', (this.data.familyName || '').trim())

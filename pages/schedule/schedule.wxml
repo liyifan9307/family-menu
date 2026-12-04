@@ -56,24 +56,24 @@
           <button class="text-button" bindtap="subscribe">开启微信变更通知</button>
           <view class="hint">通知需本人授权，发送结果不代表已阅读。未收到时仍可在首页查看待处理。</view>
         </view>
-        <button class="ghost" bindtap="openComments">事项留言 · {{detail.commentCount || 0}} 条 ›</button>
+        <button class="ghost detail-comments-entry" bindtap="openComments"><text class="detail-button-label">事项留言 · {{detail.commentCount || 0}} 条 ›</text></button>
         <view wx:if="{{detail.requiresConfirmation}}" class="confirmation-panel {{detail.ownerConfirmed ? '' : 'awaiting-confirmation'}}">
           <view><text>负责人确认</text><text class="badge">{{detail.confirmationLabel}}</text></view>
           <view wx:if="{{detail.handoff}}" class="hint">等待{{detail.handoff.targetName}}答复，当前仍由{{detail.ownerName}}负责。</view>
           <button wx:if="{{permissions.confirmOwner}}" class="primary" data-action="confirmOwner" bindtap="handoffAction" disabled="{{busy}}">确认负责</button>
-          <button wx:if="{{permissions.requestHandoff && !detail.handoff && !handoffChoices.length}}" class="ghost" bindtap="selectHandoff" disabled="{{busy}}">发起换人</button>
-          <view wx:if="{{handoffChoices.length}}" class="handoff-choices">
+          <button wx:if="{{permissions.requestHandoff && !detail.handoff && !choosingHandoff}}" class="ghost" bindtap="selectHandoff" disabled="{{busy || handoffLoading}}" aria-busy="{{handoffLoading}}">发起换人</button>
+          <view wx:if="{{permissions.requestHandoff && choosingHandoff}}" class="handoff-choices">
             <view class="hint">选择接任成员</view>
             <button wx:for="{{handoffChoices}}" wx:key="_id" class="ghost" data-action="requestHandoff" data-openid="{{item.openid}}" data-name="{{item.name}}" bindtap="handoffAction" disabled="{{busy}}">{{item.name}}</button>
-            <button class="text-button" bindtap="cancelHandoffSelection">取消选择</button>
+            <button class="text-button" bindtap="cancelHandoffSelection" disabled="{{busy}}">取消选择</button>
           </view>
           <button wx:if="{{permissions.replyHandoff}}" class="primary" data-action="acceptHandoff" bindtap="handoffAction" disabled="{{busy}}">确认接任</button>
           <button wx:if="{{permissions.replyHandoff}}" class="ghost" data-action="declineHandoff" bindtap="handoffAction" disabled="{{busy}}">无法接任</button>
           <button wx:if="{{permissions.withdrawHandoff}}" class="ghost" data-action="withdrawHandoff" bindtap="handoffAction" disabled="{{busy}}">撤回邀请</button>
         </view>
         <view wx:if="{{permissions.status && (detail.status !== 'pending' || permissions.complete)}}" class="detail-actions">
-          <button wx:if="{{permissions.status && detail.status === 'pending' && permissions.complete}}" class="primary" data-action="setStatus" data-status="done" bindtap="action" disabled="{{busy}}">标记已完成</button>
-          <button wx:if="{{permissions.status && detail.status !== 'pending'}}" class="primary" data-action="setStatus" data-status="pending" bindtap="action" disabled="{{busy}}">恢复待处理</button>
+          <button wx:if="{{permissions.status && detail.status === 'pending' && permissions.complete}}" class="primary" data-action="setStatus" data-status="done" bindtap="action" disabled="{{busy}}"><text class="detail-button-label">标记已完成</text></button>
+          <button wx:if="{{permissions.status && detail.status !== 'pending'}}" class="primary" data-action="setStatus" data-status="pending" bindtap="action" disabled="{{busy}}"><text class="detail-button-label">恢复待处理</text></button>
         </view>
         <view class="checklist-panel">
           <view class="checklist-heading"><text>清单</text><text class="checklist-count">{{checklist.length ? '已完成 ' + checkedCount + '/' + checklist.length : '暂无子项'}}</text></view>

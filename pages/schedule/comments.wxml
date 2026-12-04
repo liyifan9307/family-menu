@@ -44,8 +44,8 @@
     </view>
     <view class="comments-footer">
       <button class="ghost" bindtap="discard" disabled="{{busy || unknownResult}}">取消</button>
-      <button wx:if="{{unknownResult}}" class="primary" bindtap="retrySubmission" disabled="{{busy}}" loading="{{busy}}">重试提交</button>
-      <button wx:else class="primary" bindtap="send" disabled="{{busy}}" loading="{{busy}}">{{editor.mode === 'edit' ? '保存编辑' : '发送留言'}}</button>
+      <button wx:if="{{unknownResult}}" class="primary {{busy ? 'button-pending' : ''}}" bindtap="retrySubmission" disabled="{{busy}}" aria-busy="{{busy}}"><text class="button-pending-label">重试提交</text></button>
+      <button wx:else class="primary {{busy ? 'button-pending' : ''}}" bindtap="send" disabled="{{busy}}" aria-busy="{{busy}}"><text class="button-pending-label">{{editor.mode === 'edit' ? '保存编辑' : '发送留言'}}</text></button>
     </view>
   </block>
   <block wx:else>
@@ -73,7 +73,7 @@
       <view>{{moreError}}</view>
       <button class="feedback-action" bindtap="retry">重新加载</button>
     </view>
-    <button wx:if="{{cursor}}" class="comment-link more-comments" bindtap="loadMore" disabled="{{loadingMore || busy}}" loading="{{loadingMore}}">加载更多</button>
+    <button wx:if="{{cursor}}" class="comment-link more-comments {{loadingMore ? 'button-pending' : ''}}" bindtap="loadMore" disabled="{{loadingMore || busy}}" aria-busy="{{loadingMore}}"><text class="button-pending-label">加载更多</text></button>
     <view wx:if="{{view === 'list'}}" class="comments-footer">
       <button class="ghost" bindtap="openHistory" disabled="{{busy}}">删除记录</button>
       <button class="primary" bindtap="write" disabled="{{busy || !schedule}}">写留言</button>

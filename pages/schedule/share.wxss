@@ -6,7 +6,7 @@
 
 .poster-image { display:block; width:100%; border:1rpx solid #e3dac9; border-radius:24rpx; overflow:hidden; box-shadow:var(--card-shadow); }
 .poster-pages { display:flex; flex-wrap:wrap; justify-content:center; gap:8rpx 12rpx; margin-bottom:20rpx; }
-.share-page .poster-pages button { width:auto; padding:8rpx 20rpx; border-radius:999rpx; background:transparent; color:var(--forest); font-size:26rpx; }
+.share-page .poster-pages button { display:flex; align-items:center; justify-content:center; width:auto; padding:8rpx 20rpx; border-radius:999rpx; background:transparent; color:var(--forest); font-size:26rpx; }
 .share-page .poster-pages button.selected { background:var(--leaf); font-weight:600; }
 .poster-actions { flex:none; padding:18rpx 32rpx calc(8rpx + env(safe-area-inset-bottom)); background:var(--card); border-top:1rpx solid #e5dfd3; }
 .poster-share-note { margin-bottom:12rpx; color:#535c51; font-size:24rpx; line-height:1.4; text-align:center; }

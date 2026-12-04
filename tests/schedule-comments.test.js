@@ -202,3 +202,18 @@ test('小程序从冲突中重新读取当前留言，保留草稿并用最新�
   assert.deepEqual(versions,[1,2])
   assert.equal(page.data.items[0].body,'我写的草稿')
 })
+
+test('留言第二页断网后重试原游标，保留第一页', async () => {
+  const cursors = []
+  const {page} = loadPage(async (_, {cursor}) => {
+    cursors.push(cursor)
+    if (cursors.length === 2) throw Error('连接中断')
+    return {schedule:{id:'task'}, items:[{id:cursor ? 'b' : 'a'}], nextCursor:cursor ? null : 'page2'}
+  })
+  await page.load()
+  await page.loadMore()
+  assert.ok(page.data.moreError)
+  await page.retry()
+  assert.deepEqual(cursors, [null, 'page2', 'page2'])
+  assert.deepEqual(Array.from(page.data.items, item => item.id), ['a', 'b'])
+})

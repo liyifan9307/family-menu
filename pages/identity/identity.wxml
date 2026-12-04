@@ -43,9 +43,9 @@
     </view>
     <view class="card">
       <label class="field-label">家庭名称</label>
-      <input class="field-input" value="{{familyName}}" bindinput="onFamilyNameInput" maxlength="20" placeholder="输入家庭名称" />
+      <input disabled="{{submitting}}" class="field-input" value="{{familyName}}" bindinput="onFamilyNameInput" maxlength="20" placeholder="输入家庭名称" />
     </view>
-    <view class="primary-btn" bindtap="doCreate">创建并成为管理员</view>
+    <button class="primary-btn" bindtap="doCreate" disabled="{{submitting}}" aria-busy="{{submitting}}">{{submitting ? '创建中…' : '创建并成为管理员'}}</button>
   </block>
 
   <!-- 加入家庭表单 -->
@@ -57,9 +57,9 @@
     </view>
     <view class="card">
       <label class="field-label">邀请码</label>
-      <input class="field-input code-input" value="{{inviteCode}}" bindinput="onInviteCodeInput" maxlength="6" placeholder="6 位邀请码" />
+      <input disabled="{{submitting}}" class="field-input code-input" value="{{inviteCode}}" bindinput="onInviteCodeInput" maxlength="6" placeholder="6 位邀请码" />
     </view>
-    <view class="primary-btn" bindtap="doJoin">加入家庭</view>
+    <button class="primary-btn" bindtap="doJoin" disabled="{{submitting}}" aria-busy="{{submitting}}">{{submitting ? '加入中…' : '加入家庭'}}</button>
     <view class="warn-box">邀请码无效或已过期时不会写入任何数据；同一家庭不能重复加入，但可以加入多个不同的家庭。</view>
   </block>
 </view>

@@ -19,7 +19,7 @@ function eventDescription(event){
  return [actor,eventLabels[event.action]||'更新安排',event.action.endsWith('ChecklistItem')?'':status,event.reason].filter(Boolean).join(' · ')
 }
 Page({
- data:{checklist:[],checkedCount:0,checklistDraft:'',renameId:'',renameDraft:'',canAddChecklist:false,direct:false,date:'',items:[],loading:true,error:'',detail:null,permissions:{},events:[],eventCursor:null,handoffChoices:[],sharing:false,shareReady:false,busy:false,templateId:'',ackError:''},
+ data:{checklist:[],checkedCount:0,checklistDraft:'',renameId:'',renameDraft:'',canAddChecklist:false,direct:false,date:'',items:[],loading:true,error:'',detail:null,permissions:{},events:[],eventCursor:null,handoffChoices:[],choosingHandoff:false,handoffLoading:false,sharing:false,shareReady:false,busy:false,templateId:'',ackError:''},
  onLoad(options={}){
   wx.hideShareMenu()
   S.call('notificationConfig',{familyId:options.familyId||auth.getCurrentFamilyId()}).then(r=>this.setData({templateId:r.templateId})).catch(()=>{})
@@ -125,7 +125,7 @@ Page({
   const value=(field,v,before)=>field==='ownerOpenid'?(v?(before?'原负责人':item.ownerName||'家人'):'未指定负责人'):field==='status'?({pending:'待处理',done:'已完成',cancelled:'已取消'})[v]||v:v||'未填写'
   const detail=S.display([item])[0]
   if(item.knowledge)detail.knowledge={...item.knowledge,members:item.knowledge.members.map(m=>({...m,confirmedLabel:m.confirmedAt?new Date(m.confirmedAt+8*3600000).toISOString().slice(0,16).replace('T',' '):''})),changes:item.knowledge.changes.map(c=>({...c,label:labels[c.field]||c.field,beforeLabel:c.beforeName||value(c.field,c.before,true),afterLabel:c.afterName||value(c.field,c.after,false)}))}
-  this.setData({ackError:'',detail,permissions:result.permissions,events:[],eventCursor:null,handoffChoices:[]})
+  this.setData({ackError:'',detail,permissions:result.permissions,events:[],eventCursor:null,handoffChoices:[],choosingHandoff:false})
   this.moreEvents()
  },
  acknowledge(){
@@ -250,19 +250,21 @@ Page({
  action(e){const action=e.currentTarget.dataset.action,targetStatus=e.currentTarget.dataset.status;wx.showModal({title:action==='delete'?'删除这条安排？':'确认修改状态？',content:action==='delete'?'删除后移出日历和待处理，可在 30 天内从事项回收站恢复。':'家人将看到更新后的状态。',confirmText:action==='delete'?'移入回收站':'确认',success:r=>{if(r.confirm)this.mutate(action,targetStatus)}})},
  async selectHandoff(){
   const detail=this.data.detail
-  if(!detail||!this.data.permissions.requestHandoff||this.data.busy)return
+  if(!detail||!this.data.permissions.requestHandoff||this.data.busy||this.data.handoffLoading||this.data.choosingHandoff)return
   const familyId=auth.getCurrentFamilyId()
   const seq=this.seq
+  this.setData({handoffLoading:true})
   try{
    const {members}=await api.getFamily(familyId)
    const current=this.data.detail
-   if(this.seq!==seq||current?._id!==detail._id||current.version!==detail.version||familyId!==auth.getCurrentFamilyId())return
+   if(this.seq!==seq||current?._id!==detail._id||current.version!==detail.version||familyId!==auth.getCurrentFamilyId()||!this.data.permissions.requestHandoff||this.data.busy)return
    const handoffChoices=members.filter(member=>member.openid!==detail.ownerOpenid)
    if(!handoffChoices.length){wx.showToast({title:'暂无可接任的家庭成员',icon:'none'});return}
-   this.setData({handoffChoices})
+   this.setData({handoffChoices,choosingHandoff:true})
   }catch(e){wx.showToast({title:e.message,icon:'none'})}
+  finally{this.setData({handoffLoading:false})}
  },
- cancelHandoffSelection(){this.setData({handoffChoices:[]})},
+ cancelHandoffSelection(){if(!this.data.busy)this.setData({handoffChoices:[],choosingHandoff:false})},
  handoffAction(e){
   const {action,openid,name}=e.currentTarget.dataset
   if(this.data.busy||!this.data.detail)return

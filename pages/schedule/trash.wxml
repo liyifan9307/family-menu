@@ -2,16 +2,16 @@
   <view wx:if="{{loading}}" class="card" aria-role="status">正在读取回收站…</view>
   <view wx:elif="{{error}}" class="card p1-error" aria-role="alert">
     <view class="p1-title">{{error}}</view>
-    <button wx:if="{{errorCode === 'ALREADY_RESTORED'}}" bindtap="openRestored">查看已恢复事项</button>
-    <button wx:elif="{{errorCode !== 'TRASH_EXPIRED' && errorCode !== 'NOT_FOUND'}}" bindtap="retry" disabled="{{saving}}">{{errorCode === 'NOT_MEMBER' ? '返回家庭' : '重新核对或重试'}}</button>
-    <button wx:if="{{errorCode !== 'NOT_MEMBER'}}" bindtap="backToList" disabled="{{saving || unknownRestore}}">返回回收站</button>
+    <button class="trash-action" wx:if="{{errorCode === 'ALREADY_RESTORED'}}" bindtap="openRestored">查看已恢复事项</button>
+    <button class="trash-action" wx:elif="{{errorCode !== 'TRASH_EXPIRED' && errorCode !== 'NOT_FOUND'}}" bindtap="retry" disabled="{{saving}}">{{errorCode === 'NOT_MEMBER' ? '返回家庭' : '重新核对或重试'}}</button>
+    <button class="trash-action" wx:if="{{errorCode !== 'NOT_MEMBER'}}" bindtap="backToList" disabled="{{saving || unknownRestore}}">返回回收站</button>
   </view>
   <block wx:elif="{{result || snapshot}}">
     <view wx:if="{{result}}" class="card"><view class="p1-title">已恢复到原日期</view><text>{{result.item.date}}</text></view>
     <template is="restoreDetails" data="{{entry: result || snapshot, snapshot, result}}" />
-    <button class="primary" wx:if="{{result}}" bindtap="openRestored">打开原事项</button>
-    <button class="primary" wx:else bindtap="confirm" loading="{{saving}}" disabled="{{saving}}">恢复这条事项</button>
-    <button bindtap="backToList" disabled="{{saving}}">返回回收站</button>
+    <button class="primary trash-action" wx:if="{{result}}" bindtap="openRestored">打开原事项</button>
+    <button class="primary trash-action {{saving ? 'button-pending' : ''}}" wx:else bindtap="confirm" aria-busy="{{saving}}" disabled="{{saving}}"><text class="button-pending-label">恢复这条事项</text></button>
+    <button class="trash-action" bindtap="backToList" disabled="{{saving}}">返回回收站</button>
   </block>
   <block wx:else>
     <view class="card"><view class="p1-title">事项回收站</view><text>删除后 30 天内可恢复，恢复后沿用原日期和状态。</text></view>
@@ -21,7 +21,7 @@
       <view>原日期 {{item.date}} · {{item.deletedByName}} 删除</view>
       <view>删除于 {{item.deletedLabel}}</view><view>保留至 {{item.expiryLabel}}</view>
     </button>
-    <button wx:if="{{nextCursor}}" bindtap="more">加载更多</button>
+    <button class="trash-action" wx:if="{{nextCursor}}" bindtap="more">加载更多</button>
     <navigator open-type="switchTab" url="/pages/my/my" class="p1-link">返回我的</navigator>
   </block>
 </view>

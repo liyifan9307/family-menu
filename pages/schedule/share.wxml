@@ -1,6 +1,6 @@
 <view class="schedule-page share-page {{images.length ? 'has-poster' : ''}}">
   <view wx:if="{{loading}}" class="feedback-card" aria-role="status"><view class="feedback-title">正在生成分享图片…</view></view>
-  <view wx:elif="{{error}}" class="feedback-card feedback-error" aria-role="alert"><view class="feedback-title">图片生成未完成</view><view class="feedback-message">{{error}}</view><button class="feedback-action" bindtap="build">重新生成</button></view>
+  <view wx:elif="{{error}}" class="feedback-card feedback-error" aria-role="alert"><view class="feedback-title">图片生成未完成</view><view class="feedback-message">{{error}}</view><button wx:if="{{familyChanged}}" class="feedback-action" bindtap="returnHome">返回家庭首页</button><button wx:else class="feedback-action" bindtap="build">重新生成</button></view>
   <view wx:elif="{{empty}}" class="feedback-card" aria-role="status"><view class="feedback-title">当天没有可分享的安排</view><view class="feedback-message">返回家庭事项，添加事项后再分享。</view></view>
   <block wx:elif="{{images.length}}">
     <scroll-view class="poster-scroll" scroll-y>

@@ -29,6 +29,7 @@ Page({
     profileSaving: false,
     // V3.10 解散家庭
     dissolving: false,
+    settingBusy: false,
     otherMemberCount: 0,   // 除自己外的 active 成员数，>0 时前端拦截解散并提示先移除
   },
 
@@ -112,6 +113,7 @@ Page({
     if (!this.data.panel && !this.data.showProfile) wx.showTabBar({ animation: false })
   },
   openPanel(e) {
+    if (this.data.settingBusy) return
     const panel = e.currentTarget.dataset.panel
     if (!['members', 'invite', 'settings', 'transfer'].includes(panel)) return
     this.setData({ panel, inviteVisible: false })
@@ -122,7 +124,7 @@ Page({
     return next > Date.now() ? new Date(next + 8 * 3600000).toISOString().slice(0, 16).replace('T', ' ') : ''
   },
   async renameFamily() {
-    if (!this.data.isAdmin || this.settingBusy) return
+    if (!this.data.isAdmin || this.data.settingBusy) return
     const { currentFamilyId, family } = this.data
     if (!family) return
     const available = this.getRenameAvailableLabel(family)
@@ -144,7 +146,7 @@ Page({
     }, '家庭名称已更新')
   },
   async transferAdmin(e) {
-    if (!this.data.isAdmin || this.settingBusy) return
+    if (!this.data.isAdmin || this.data.settingBusy) return
     const { currentFamilyId, members } = this.data
     const target = members.find(m => m._id === e.currentTarget.dataset.id && !m.isMe)
     if (!target) return
@@ -153,7 +155,7 @@ Page({
     }, () => api.transferAdmin(currentFamilyId, target._id), '管理员已移交')
   },
   async confirmSetting(options, save, successTitle) {
-    this.settingBusy = true
+    this.setData({ settingBusy: true })
     try {
       const result = await new Promise((resolve, reject) => wx.showModal({ ...options, success: resolve, fail: reject }))
       if (!result.confirm) return
@@ -164,15 +166,16 @@ Page({
     } catch (err) {
       wx.showToast({ title: err.message || '操作失败，请重试', icon: 'none' })
     } finally {
-      this.settingBusy = false
+      this.setData({ settingBusy: false })
     }
   },
   closePanel() {
-    if (this.data.dissolving) return
+    if (this.data.settingBusy || this.data.dissolving) return
     this.setData({ panel: '' })
     wx.showTabBar({ animation: false })
   },
   toggleSwitcher() {
+    if (this.data.settingBusy) return
     if (this.data.showSwitcher) {
       this.closeSwitcher()
       return
@@ -182,6 +185,7 @@ Page({
   },
 
   async switchFamily(e) {
+    if (this.data.settingBusy) return
     const familyId = e.detail.familyId
     if (!familyId || familyId === this.data.currentFamilyId) {
       this.closeSwitcher()
@@ -201,20 +205,24 @@ Page({
   },
 
   async refreshInvite() {
-    if (!this.data.isAdmin) return
-    wx.showLoading({ title: '刷新中' })
+    if (!this.data.isAdmin || this.data.settingBusy) return
+    this.setData({ settingBusy: true })
+    wx.showLoading({ title: '刷新中', mask: true })
     try {
-      const r = await api.refreshInvite(this.data.currentFamilyId)
+      await api.refreshInvite(this.data.currentFamilyId)
       await this.reload()
       wx.hideLoading()
       wx.showToast({ title: '邀请码已刷新，旧码失效', icon: 'success' })
     } catch (err) {
       wx.hideLoading()
       wx.showToast({ title: err.message || '刷新失败', icon: 'none' })
+    } finally {
+      this.setData({ settingBusy: false })
     }
   },
 
   copyInvite() {
+    if (this.data.settingBusy) return
     const code = this.data.family && this.data.family.inviteCode
     if (!code) return
     wx.setClipboardData({
@@ -224,21 +232,21 @@ Page({
   },
 
   async removeMember(e) {
-    if (!this.data.isAdmin) return
+    if (!this.data.isAdmin || this.data.settingBusy) return
     const target = e.currentTarget.dataset
     const targetOpenid = target.openid
     const name = target.name || '该成员'
-    const res = await new Promise(resolve => {
-      wx.showModal({
+    this.setData({ settingBusy: true })
+    try {
+      const res = await new Promise((resolve, reject) => wx.showModal({
         title: '移除成员',
         content: '确定移除「' + name + '」吗？移除后旧邀请码和日程分享链接会失效。对方需要新邀请码才能重新加入。',
         confirmColor: '#c0392b',
         success: resolve,
-      })
-    })
-    if (!res.confirm) return
-    wx.showLoading({ title: '处理中' })
-    try {
+        fail: reject,
+      }))
+      if (!res.confirm) return
+      wx.showLoading({ title: '处理中', mask: true })
       await api.removeMember(this.data.currentFamilyId, targetOpenid)
       wx.hideLoading()
       wx.showToast({ title: '已移除，邀请码已更新', icon: 'success' })
@@ -246,12 +254,14 @@ Page({
     } catch (err) {
       wx.hideLoading()
       wx.showToast({ title: err.message || '移除失败', icon: 'none' })
+    } finally {
+      this.setData({ settingBusy: false })
     }
   },
 
   // ——— V3.10 解散家庭（仅 admin 且仅剩自己时可解散）———
   async dissolveFamily() {
-    if (!this.data.isAdmin || this.data.dissolving) return
+    if (!this.data.isAdmin || this.data.settingBusy || this.data.dissolving) return
     // 前端软拦截：有其他成员先提示移除（与云端强校验一致，体验更早反馈）
     if (this.data.otherMemberCount > 0) {
       wx.showToast({
@@ -262,42 +272,36 @@ Page({
       return
     }
     const familyName = (this.data.family && this.data.family.name) || '该家庭'
-    const res = await new Promise(resolve => {
-      wx.showModal({
+    this.setData({ settingBusy: true })
+    try {
+      const res = await new Promise((resolve, reject) => wx.showModal({
         title: '解散家庭',
         content: '确定解散「' + familyName + '」吗？家庭、成员关系、邀请码和日程将被永久删除，无法恢复。',
         confirmText: '确认解散',
         confirmColor: '#c0392b',
         success: resolve,
-      })
-    })
-    if (!res.confirm || this.data.dissolving) return
-    this.setData({ dissolving: true })
-    wx.showLoading({ title: '解散中' })
-    let result, failure
-    try {
-      result = await api.dissolveFamily(this.data.currentFamilyId)
-    } catch (err) {
-      failure = err
-    } finally {
+        fail: reject,
+      }))
+      if (!res.confirm) return
+      this.setData({ dissolving: true })
+      wx.showLoading({ title: '解散中', mask: true })
+      const result = await api.dissolveFamily(this.data.currentFamilyId)
       wx.hideLoading()
-      this.setData({ dissolving: false })
+      this.setData({ dissolving: false, panel: '', family: null, members: [], previewMembers: [] })
+      wx.showTabBar({ animation: false })
+      if (result.processing) {
+        wx.showToast({ title: '家庭已关闭，数据正在后台清理', icon: 'none', duration: 2500 })
+      } else {
+        wx.showToast({ title: '家庭已解散', icon: 'success' })
+      }
+      await this.reload()
+    } catch (err) {
+      if (this.data.dissolving) wx.hideLoading()
+      console.error('[my] 解散家庭失败', err)
+      wx.showToast({ title: err.message || '解散失败', icon: 'none', duration: 2500 })
+    } finally {
+      this.setData({ settingBusy: false, dissolving: false })
     }
-
-    if (failure) {
-      console.error('[my] 解散家庭失败', failure)
-      wx.showToast({ title: failure.message || '解散失败', icon: 'none', duration: 2500 })
-      return
-    }
-    this.setData({ panel: '', family: null, members: [], previewMembers: [] })
-    wx.showTabBar({ animation: false })
-    if (result.processing) {
-      wx.showToast({ title: '家庭已关闭，数据正在后台清理', icon: 'none', duration: 2500 })
-    } else {
-      wx.showToast({ title: '家庭已解散', icon: 'success' })
-    }
-    // 重新识别可用家庭，避免旧家庭仍被选中。
-    await this.reload()
   },
 
   // ——— V3.9 编辑我的资料（头像 + 昵称一起填，浮层内本地暂存、保存时一起提交）———

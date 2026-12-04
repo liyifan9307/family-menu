@@ -30,6 +30,7 @@ Page({
   },
   async load(append=false) {
     if(this.familyId!==auth.getCurrentFamilyId())return this.invalidate()
+    this.retryAppend=append
     const seq=this.seq=(this.seq||0)+1
     this.setData({loading:true,error:'',errorCode:'',snapshot:null,result:null,...(append?{}:{rows:[],nextCursor:null})})
     try {
@@ -56,7 +57,7 @@ Page({
     if(this.data.errorCode==='NOT_MEMBER')return S.handleLost()
     if(this.pending)return this.restore()
     if(this.target)return this.inspectId(this.target)
-    return this.load()
+    return this.load(!!this.retryAppend)
   },
   confirm(){
     if(!this.data.snapshot||this.data.saving)return

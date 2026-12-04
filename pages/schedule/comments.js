@@ -59,6 +59,7 @@ Page({
     if (!this.validFamily()) return this.invalidate('家庭已切换，请从当前家庭重新打开事项')
     if (!this.scheduleId) return this.invalidate('缺少事项，请返回日历重新打开')
     if (more && (!this.data.cursor || this.data.loadingMore || this.data.loading || this.data.refreshing)) return
+    this.retryMore = false
     const sequence = this.sequence = (this.sequence || 0) + 1
     if (more) this.setData({ loadingMore: true, moreError: '' })
     else this.setData({
@@ -92,13 +93,14 @@ Page({
         await this.load()
         return
       }
+      this.retryMore = more
       if (more || keep) this.setData({ moreError: error.message || '留言暂时无法加载，请重试' })
       else this.setData({ error: error.message || '留言暂时无法加载，请重试' })
     } finally {
       if (sequence === this.sequence) this.setData({ loading: false, loadingMore: false, refreshing: false })
     }
   },
-  retry() { return this.load(false, !!this.data.schedule) },
+  retry() { return this.retryMore ? this.loadMore() : this.load(false, !!this.data.schedule) },
   loadMore() { if (!this.data.editor && !this.data.busy) return this.load(true) },
   onReachBottom() { return this.loadMore() },
   switchView(view, parentId = null) {

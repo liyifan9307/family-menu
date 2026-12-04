@@ -5,7 +5,7 @@
   <view wx:elif="{{error}}" class="feedback-card feedback-error" aria-role="alert">
     <view class="feedback-title">暂时无法读取事项</view>
     <view class="feedback-message">{{error}}</view>
-    <button class="feedback-action" bindtap="load">重新加载</button>
+    <button wx:if="{{familyChanged}}" class="feedback-action" bindtap="returnHome">返回家庭首页</button><button wx:else class="feedback-action" bindtap="load">重新加载</button>
   </view>
   <block wx:else>
     <view class="edit-card">
