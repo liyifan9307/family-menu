@@ -15,21 +15,37 @@
     </view>
     <view class="month-grid" aria-label="选择日期">
       <block wx:for="{{cells}}" wx:key="key">
-        <button wx:if="{{item.date}}" class="month-day {{item.today ? 'is-today' : ''}} {{item.date === date ? 'selected' : ''}}" aria-label="{{item.date}}{{item.today ? '，今天' : ''}}{{item.pending ? '，有待处理事项' : ''}}" aria-pressed="{{item.date === date}}" data-date="{{item.date}}" bindtap="selectDay">
+        <button wx:if="{{item.date}}" class="month-day {{item.today ? 'is-today' : ''}} {{item.date === date ? 'selected' : ''}}" aria-label="{{item.date}}{{item.today ? '，今天' : ''}}{{item.pending ? '，有待处理事项' : ''}}{{dateMarkers[item.date] ? '，有重要日期' : ''}}" aria-pressed="{{item.date === date}}" data-date="{{item.date}}" bindtap="selectDay">
           <text>{{item.day}}</text>
-          <view class="month-dot {{item.pending ? 'visible' : ''}}" aria-hidden="true"></view>
+          <view class="month-indicators"><view class="month-dot {{item.pending ? 'visible' : ''}}" aria-hidden="true"></view><view wx:if="{{dateMarkers[item.date]}}" class="important-dot" aria-hidden="true"></view></view>
         </button>
         <view wx:else aria-hidden="true"></view>
       </block>
     </view>
     <view class="month-foot">
-      <button wx:if="{{monthError}}" class="marker-retry" bindtap="loadMarkers">{{monthError}} · 重试</button>
-      <view wx:elif="{{monthLoading}}" class="month-legend">正在加载日期标记…</view>
-      <view wx:else class="month-legend"><view class="month-dot visible" aria-hidden="true"></view><text>有待处理事项</text></view>
+      <view class="month-legends">
+        <button wx:if="{{monthError}}" class="marker-retry" bindtap="loadMarkers">{{monthError}} · 重试</button>
+        <view wx:elif="{{monthLoading}}" class="month-legend">正在加载日期标记…</view>
+        <view wx:else class="month-legend"><view class="month-dot visible" aria-hidden="true"></view><text>有待处理事项</text></view>
+        <view class="month-legend"><view class="important-dot" aria-hidden="true"></view><text>有重要日期</text></view>
+      </view>
       <button class="calendar-secondary" bindtap="today">回到今天</button>
     </view>
   </view>
 
+  <view class="important-calendar">
+    <view class="day-title">重要日期</view>
+    <view wx:if="{{dateLoading}}" class="important-day-message" aria-role="status">正在读取重要日期…</view>
+    <button wx:elif="{{dateError}}" class="calendar-secondary" bindtap="loadImportantDates">重要日期暂未加载 · 重试</button>
+    <view wx:elif="{{!dateMarkers[date]}}" class="important-day-message" aria-role="status">这一天没有重要日期</view>
+    <block wx:else>
+      <button wx:for="{{importantDates}}" wx:key="id" wx:if="{{item.date === date}}" class="calendar-item" data-id="{{item.id}}" bindtap="openImportantDate">
+        <view class="item-main"><view class="item-title">{{item.title}}</view><view class="item-caption">{{item.days > 0 ? '还有 ' + item.days + ' 天' : item.days < 0 ? '已过 ' + (0 - item.days) + ' 天' : '就是今天'}}</view></view>
+        <text class="item-arrow" aria-hidden="true">›</text>
+      </button>
+    </block>
+    <button class="calendar-secondary" bindtap="openImportantDate">管理重要日期</button>
+  </view>
   <view class="day-heading">
     <view>
       <view class="day-title">当天待处理</view>

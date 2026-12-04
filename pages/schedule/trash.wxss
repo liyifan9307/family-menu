@@ -1,0 +1,7 @@
+@import "./common.wxss";
+.p1-title{font-size:34rpx;font-weight:700;margin-bottom:12rpx;overflow-wrap:anywhere}
+.p1-row{display:block;text-align:left;background:#fffcf5;border:1px solid #e5dfd3;border-radius:26rpx;padding:24rpx;margin:18rpx 0;line-height:1.55;color:#242d25;white-space:normal}
+.p1-row::after{border:0}
+.p1-error{background:#f5dcd3;color:#873a34}
+.p1-hint{background:#ffe4a4;color:#65411b;padding:12rpx;border-radius:14rpx}
+.p1-link{text-align:center;padding:22rpx;color:#42694a}

@@ -1,0 +1,25 @@
+@import "../schedule/common.wxss";
+
+.important-dates { padding:16px 16px calc(108px + env(safe-area-inset-bottom)); }
+.important-dates .date-toolbar { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+.important-dates .form-footer.date-toolbar { margin-bottom:0; }
+.important-dates button.date-entry { padding:14px; text-align:left; border:1rpx solid var(--line); }
+.date-card-meta,.date-details view { display:flex; justify-content:space-between; gap:12px; font-size:15px; line-height:1.55; }
+.date-card-meta { margin-top:8px; color:var(--ink2); }
+.date-hero { background:var(--forest); color:var(--card); border-radius:18px; padding:18px; margin-bottom:12px; }
+.date-hero-title { font-size:24px; font-weight:650; margin:4px 0; overflow-wrap:anywhere; }
+.date-details view { padding:8px 0; border-bottom:1rpx solid var(--line); }
+.date-details view:last-child { border:0; }
+.date-details view > text:first-child { color:var(--ink2); flex-shrink:0; }
+.date-details view > text:last-child { text-align:right; white-space:pre-wrap; overflow-wrap:anywhere; min-width:0; }
+.date-inline-actions { display:grid; gap:8px; margin-top:12px; }
+.important-dates .date-form .field { margin:10px 0 0; }
+.date-form .field label { margin-bottom:6px; font-size:14px; }
+.important-dates .date-form input,.important-dates .date-form picker,.important-dates .date-form textarea { font-size:15px; }
+.important-dates .date-form textarea { height:100px; }
+.important-dates .form-footer { padding:10px 16px calc(10px + env(safe-area-inset-bottom)); }
+.important-dates .form-footer button { padding:8px; }
+.important-dates .date-sheet { padding-inline:16px; }
+.important-dates .date-sheet button { margin-top:8px; }
+.required { color:var(--rose-ink); }
+.date-counter { text-align:right; }

@@ -37,4 +37,7 @@
 
 .attention-note,.attention-empty{font-size:24rpx;color:#778178;line-height:1.6}.attention-note{margin-bottom:20rpx}.attention-group{background:#fffdf8;border:1rpx solid #e1e5db;border-radius:24rpx;margin-bottom:20rpx;overflow:hidden}.attention-heading{display:flex;justify-content:space-between;font-size:27rpx;font-weight:600;padding:24rpx 26rpx;color:#375b45}.attention-group.overdue .attention-heading{color:#a45e32}.attention-empty{padding:0 26rpx 24rpx}.attention-group .pending-row{border-radius:0;margin:0;border-top:1rpx solid #eceee7}.pending-category.acknowledge{background:#f7edd5;color:#8d652a}
 
-.attention-group .pending-row{padding:22rpx 26rpx;box-sizing:border-box}
+.home-page .attention-group .pending-row { box-sizing:border-box; padding:22rpx 26rpx; }
+
+.important-home{margin-top:20rpx}.important-home .attention-heading{align-items:center;gap:16rpx;padding-top:8rpx;padding-bottom:8rpx}.important-home .attention-heading text{flex:none;white-space:nowrap}
+.home-page .important-home button.dates-link{display:flex;align-items:center;flex:none;width:auto;background:transparent;min-height:44px;font-size:26rpx;color:#42694a;margin:0;padding:0 12rpx}.dates-link::after{border:0}

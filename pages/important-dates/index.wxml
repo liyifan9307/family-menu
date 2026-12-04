@@ -1,0 +1,139 @@
+<view class="schedule-page important-dates">
+  <block wx:if="{{loading}}">
+    <view class="feedback-card" aria-role="status"><view class="feedback-title">正在读取重要日期</view></view>
+  </block>
+  <view wx:elif="{{blocked || issue}}" class="feedback-card feedback-error" aria-role="alert">
+    <view class="feedback-title">{{blocked ? '家庭访问已失效' : '暂时无法读取重要日期'}}</view>
+    <view class="feedback-message">{{issue}}</view>
+    <button wx:if="{{blocked}}" class="feedback-action" bindtap="familyEntry">返回家庭入口</button>
+    <block wx:else>
+      <button class="feedback-action" bindtap="onShow">重新读取</button>
+      <button wx:if="{{mode === 'detail'}}" class="feedback-action" bindtap="backToList">返回日期列表</button>
+    </block>
+  </view>
+  <block wx:elif="{{mode === 'list'}}">
+    <view class="date-toolbar" aria-role="group" aria-label="重要日期分组">
+      <button class="{{group === 'upcoming' ? 'primary' : 'ghost'}}" data-group="upcoming" bindtap="setGroup">即将到来</button>
+      <button class="{{group === 'past' ? 'primary' : 'ghost'}}" data-group="past" bindtap="setGroup">已过去</button>
+    </view>
+    <view class="day-list">
+      <block wx:for="{{group === 'past' ? past : upcoming}}" wx:key="id">
+        <button class="date-entry schedule-card" data-id="{{item.id}}" bindtap="open">
+          <view class="detail-title-row"><text class="item-title">{{item.title}}</text><text class="badge">{{item.kindLabel}}</text></view>
+          <view class="date-card-meta"><text>{{item.nextDate || item.date}}</text><text>{{item.countdown}}</text></view>
+        </button>
+      </block>
+      <view wx:if="{{group === 'past' ? !past.length : !upcoming.length}}" class="feedback-card">
+        <view class="feedback-title">{{group === 'past' ? '暂无已过去的日期' : '还没有即将到来的重要日期'}}</view>
+        <view class="feedback-message">{{group === 'past' ? '已经过去的单次日期会出现在这里。' : '记录生日、纪念日或证件到期日。'}}</view>
+      </view>
+    </view>
+    <view class="form-footer"><button class="primary" bindtap="add">添加重要日期</button></view>
+  </block>
+  <block wx:elif="{{mode === 'detail' && item}}">
+    <view class="date-hero">
+      <text>{{item.kindLabel}}</text>
+      <view class="date-hero-title">{{item.title}}</view>
+      <view>{{item.countdown}}</view>
+    </view>
+    <view class="schedule-card">
+      <view class="date-details">
+        <view><text>设定日期</text><text>{{item.date}}</text></view>
+        <view><text>{{item.repeat === 'year' ? '下一次日期' : '发生日期'}}</text><text>{{item.nextDate || item.date}}</text></view>
+        <view><text>重复</text><text>{{item.repeatLabel}}</text></view>
+        <view><text>首页提醒</text><text>{{item.reminderLabel}}</text></view>
+        <view><text>备注</text><text class="date-note">{{item.note || '未填写'}}</text></view>
+      </view>
+    </view>
+    <view class="date-inline-actions">
+      <button wx:if="{{permissions.edit}}" class="primary" disabled="{{busy || unknownDelete}}" bindtap="edit">编辑日期</button>
+      <button wx:if="{{permissions.delete}}" class="danger" disabled="{{busy || unknownDelete}}" bindtap="askDelete">删除日期</button>
+      <button class="ghost" disabled="{{busy || unknownDelete}}" bindtap="backToList">日期列表</button>
+    </view>
+  </block>
+  <block wx:elif="{{mode === 'editor'}}">
+    <view class="schedule-card date-form">
+      <view class="title">{{isEditing ? '编辑重要日期' : '新建重要日期'}}</view>
+      <view id="date-title" class="field">
+        <label for="date-name">名称 <text class="required">*</text></label>
+        <input id="date-name" data-key="title" value="{{form.title}}" placeholder="例如：爷爷生日" maxlength="60" disabled="{{busy || unknownSave}}" focus="{{focusField === 'title'}}" bindinput="input"/>
+        <view wx:if="{{focusField === 'title'}}" class="error" aria-role="alert">{{fieldsError}}</view>
+      </view>
+      <view class="field">
+        <label>类别</label>
+        <picker mode="selector" range="{{options.kind}}" value="{{formKind}}" data-key="kind" disabled="{{busy || unknownSave}}" bindchange="optionChange">
+          <view class="picker">{{options.kind[formKind]}}<text class="picker-arrow">›</text></view>
+        </picker>
+      </view>
+      <view id="date-value" class="field">
+        <label>公历日期 <text class="required">*</text></label>
+        <picker mode="date" value="{{form.date}}" start="0001-01-01" end="9999-12-31" disabled="{{busy || unknownSave}}" bindchange="dateChange">
+          <view class="picker">{{form.date}}<text class="picker-arrow">›</text></view>
+        </picker>
+        <view wx:if="{{focusField === 'date'}}" class="error" aria-role="alert">{{fieldsError}}</view>
+      </view>
+      <view class="field">
+        <label>重复</label>
+        <picker mode="selector" range="{{options.repeat}}" value="{{formRepeat}}" data-key="repeat" disabled="{{busy || unknownSave}}" bindchange="optionChange">
+          <view class="picker">{{options.repeat[formRepeat]}}<text class="picker-arrow">›</text></view>
+        </picker>
+      </view>
+      <view class="field">
+        <label>首页提醒</label>
+        <picker mode="selector" range="{{options.leadDays}}" value="{{formLead}}" data-key="leadDays" disabled="{{busy || unknownSave}}" bindchange="optionChange">
+          <view class="picker">{{options.leadDays[formLead]}}<text class="picker-arrow">›</text></view>
+        </picker>
+        <view class="hint">提醒显示在小程序首页。</view>
+      </view>
+      <view id="date-note" class="field">
+        <label for="date-editor-note">备注（选填）</label>
+        <textarea id="date-editor-note" data-key="note" value="{{form.note}}" maxlength="240" disabled="{{busy || unknownSave}}" focus="{{focusField === 'note'}}" bindinput="input"/>
+        <view class="hint date-counter">{{noteLength}} / 120 字</view>
+        <view wx:if="{{focusField === 'note'}}" class="error" aria-role="alert">{{fieldsError}}</view>
+      </view>
+      <view wx:if="{{leapAnniversary}}" class="hint">非闰年会在 2 月 28 日记这一天。</view>
+    </view>
+    <view wx:if="{{fieldsError && !modal && !focusField}}" id="important-date-error" class="feedback-card feedback-error" aria-role="alert">
+      <view class="feedback-message">{{fieldsError}}</view>
+      <button wx:if="{{conflict}}" class="feedback-action" bindtap="latest" disabled="{{busy}}">核对最新版</button>
+      <button wx:if="{{missing}}" class="feedback-action" bindtap="copyDraft">复制草稿</button>
+    </view>
+    <view class="form-footer date-toolbar">
+      <button class="ghost" bindtap="cancelForm" disabled="{{busy || unknownSave}}">取消</button>
+      <button class="primary" bindtap="save" loading="{{busy}}" disabled="{{busy || conflict || missing}}">{{unknownSave ? '重试原提交' : '保存日期'}}</button>
+    </view>
+  </block>
+  <view wx:if="{{modal && !blocked}}" class="overlay" bindtap="closeModal">
+    <view class="sheet date-sheet" catchtap="noop" aria-role="dialog">
+      <view class="sheet-handle"></view>
+      <block wx:if="{{modal === 'delete'}}">
+        <view class="title">删除这条重要日期？</view>
+        <view>{{item.title}} · {{item.date}}</view>
+        <view class="hint">删除后会从日期列表、首页和月历移除。</view>
+        <view wx:if="{{fieldsError}}" class="error" aria-role="alert">{{fieldsError}}</view>
+        <button class="danger" bindtap="remove" loading="{{busy}}" disabled="{{busy}}">{{unknownDelete ? '重试原删除' : '确认删除'}}</button>
+        <button class="ghost" disabled="{{busy || unknownDelete}}" bindtap="closeModal">取消</button>
+      </block>
+      <block wx:elif="{{modal === 'discard'}}">
+        <view class="title">放弃未保存内容？</view>
+        <view class="hint">放弃后，本次表单修改会丢弃。</view>
+        <button class="primary" bindtap="closeModal">继续编辑</button>
+        <button class="danger" bindtap="discard">放弃</button>
+      </block>
+      <block wx:elif="{{modal === 'latest'}}">
+        <view class="title">家人已更新这条日期</view>
+        <view class="date-details">
+          <view><text>名称</text><text>{{latest.title}}</text></view>
+          <view><text>公历日期</text><text>{{latest.date}}</text></view>
+          <view><text>类别</text><text>{{latest.kindLabel}}</text></view>
+          <view><text>重复</text><text>{{latest.repeatLabel}}</text></view>
+          <view><text>首页提醒</text><text>{{latest.reminderLabel}}</text></view>
+          <view><text>备注</text><text>{{latest.note || '未填写'}}</text></view>
+        </view>
+        <view class="hint">继续使用草稿后，请核对修改再保存。</view>
+        <button class="primary" bindtap="keepDraft">继续使用草稿</button>
+        <button class="ghost" bindtap="closeModal">取消</button>
+      </block>
+    </view>
+  </view>
+</view>

@@ -305,3 +305,64 @@ test('服务端发现新版本时刷新摘要并保留清单草稿，不冒充�
  assert.match(page.data.ackError,/更新/)
  assert.equal(page.data.busy,false)
 })
+
+
+test('通知授权拒绝或失败只提示结果，保留当前事项和清单草稿',()=>{
+ for(const outcome of ['reject','fail']){
+  let toast,requests=0
+  const {page}=load('pages/schedule/schedule.js',{call:()=>assert.fail('授权不应提交事项')},{wx:{
+   showToast:({title})=>toast=title,
+   requestSubscribeMessage:options=>{requests++;assert.deepEqual(Array.from(options.tmplIds),['real-template']);if(outcome==='reject')options.success({'real-template':'reject'});else options.fail({errMsg:'cancel'})},
+  }})
+  const detail={_id:'draft',version:3}
+  page.setData({templateId:'real-template',detail,checklistDraft:'买牛奶'})
+  page.subscribe()
+  assert.equal(requests,1)
+  assert.equal(toast,outcome==='reject'?'未开启通知':'授权未完成，请重试')
+  assert.equal(page.data.detail,detail)
+  assert.equal(page.data.checklistDraft,'买牛奶')
+  assert.notEqual(page.data.busy,true)
+ }
+})
+
+test('已删除事项的旧通知明确提示且无返回栈时回首页，不切换家庭',async()=>{
+ let toast,home
+ const {page}=load('pages/schedule/schedule.js',{
+  call:async action=>{if(action==='notificationConfig')return {};assert.equal(action,'getDetail');throw Object.assign(Error('事项不存在或已删除'),{code:'NOT_FOUND'})},
+ },{api:{getFamilySession:()=>assert.fail('失效事项不应切换家庭')},wx:{
+  showToast:({title})=>toast=title,
+  navigateBack:options=>options.fail(),
+  switchTab:({url})=>home=url,
+ }})
+ page.onLoad({scheduleId:'deleted',familyId:'other-family'})
+ await page.onShow()
+ assert.equal(toast,'事项不存在或已删除')
+ assert.equal(home,'/pages/home/home')
+ assert.equal(page.data.detail,null)
+})
+
+test('恢复提交时离开页面，返回后可用原请求核对结果',async()=>{
+ let finish
+ const requests=[]
+ const restored={item:{_id:'item-1',status:'pending'}}
+ const {page}=load('pages/schedule/trash.js',{
+  requestId:()=> 'original-request',display:items=>items,lost:()=>false,
+  call:async(action,payload)=>{
+   assert.equal(action,'restoreSchedule')
+   requests.push(payload)
+   return requests.length===1 ? new Promise(resolve=>{finish=resolve}) : restored
+  },
+ })
+ page.onLoad({familyId:'a'})
+ page.setData({loading:false,snapshot:{item:{_id:'item-1'},expectedVersion:2,previewToken:'token'}})
+ const first=page.restore()
+ page.onHide()
+ finish(restored)
+ await first
+ page.onShow()
+ assert.equal(page.data.saving,false)
+ assert.equal(page.data.errorCode,'UNKNOWN')
+ await page.retry()
+ assert.equal(requests[0],requests[1])
+ assert.equal(page.data.result.item._id,'item-1')
+})

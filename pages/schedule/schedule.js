@@ -4,7 +4,7 @@ const api=require('../../utils/api')
 function checklistView(rows=[]) {
  return {checklist:rows,checkedCount:rows.filter(row=>row.checked).length}
 }
-const eventLabels={acknowledge:'已知晓当前版本',addChecklistItem:'添加清单子项',setChecklistItem:'更新清单勾选',renameChecklistItem:'修改清单子项名称',deleteChecklistItem:'删除清单子项',create:'新增',update:'修改',setStatus:'状态变更',delete:'删除',confirmOwner:'确认负责',requestHandoff:'发起换人',acceptHandoff:'确认接任',declineHandoff:'拒绝接任',withdrawHandoff:'撤回邀请'}
+const eventLabels={acknowledge:'已知晓当前版本',addChecklistItem:'添加清单子项',setChecklistItem:'更新清单勾选',renameChecklistItem:'修改清单子项名称',deleteChecklistItem:'删除清单子项',create:'新增',update:'修改',setStatus:'状态变更',delete:'删除',restore:'从回收站恢复',confirmOwner:'确认负责',requestHandoff:'发起换人',acceptHandoff:'确认接任',declineHandoff:'拒绝接任',withdrawHandoff:'撤回邀请'}
 function eventDescription(event){
  const actor=event.actorName||'家人',change=event.checklistChange
  if(change){
@@ -32,7 +32,16 @@ Page({
  },
  // 由接收人主动点击授权，只使用云函数配置的模板。
  subscribe(){if(!this.data.templateId){wx.showToast({title:'通知服务尚未配置',icon:'none'});return}wx.requestSubscribeMessage({tmplIds:[this.data.templateId],success:r=>wx.showToast({title:r[this.data.templateId]==='accept'?'已授权接收通知':'未开启通知',icon:'none'}),fail:()=>wx.showToast({title:'授权未完成，请重试',icon:'none'})})},
- onShow(){return this.pendingEntry?this.openPending():this.reload()},
+ onShow(){
+  if(this.returningFromComments){this.returningFromComments=false;if(this.data.detail&&!this.pendingEntry)return this.refreshDetail()}
+  return this.pendingEntry?this.openPending():this.reload()
+ },
+ openComments(){
+  const id=this.data.detail?._id
+  if(!id)return
+  this.returningFromComments=true
+  wx.navigateTo({url:'/pages/schedule/comments?scheduleId='+encodeURIComponent(id)+'&familyId='+encodeURIComponent(auth.getCurrentFamilyId()),fail:()=>{this.returningFromComments=false}})
+ },
  onHide(){this.seq=(this.seq||0)+1},
  // 切换日期或家庭后清空旧列表和分享状态，丢弃迟到的请求结果。
  async reload(){
@@ -238,7 +247,7 @@ Page({
    this.setData({events:this.data.events.concat(events),eventCursor:r.nextCursor})
   }catch(e){wx.showToast({title:e.message,icon:'none'})}
  },
- action(e){const action=e.currentTarget.dataset.action,targetStatus=e.currentTarget.dataset.status;wx.showModal({title:action==='delete'?'删除这条安排？':'确认修改状态？',content:action==='delete'?'删除后不再显示，无法在页面恢复。':'家人将看到更新后的状态。',success:r=>{if(r.confirm)this.mutate(action,targetStatus)}})},
+ action(e){const action=e.currentTarget.dataset.action,targetStatus=e.currentTarget.dataset.status;wx.showModal({title:action==='delete'?'删除这条安排？':'确认修改状态？',content:action==='delete'?'删除后移出日历和待处理，可在 30 天内从事项回收站恢复。':'家人将看到更新后的状态。',confirmText:action==='delete'?'移入回收站':'确认',success:r=>{if(r.confirm)this.mutate(action,targetStatus)}})},
  async selectHandoff(){
   const detail=this.data.detail
   if(!detail||!this.data.permissions.requestHandoff||this.data.busy)return
@@ -276,7 +285,7 @@ Page({
   try{
    const r=await S.call(action,{...payload,requestId:this.pending.id})
    this.pending=null
-   wx.showToast({title:r.notificationStatus==='unavailable'?'已保存，通知结果待确认':'已保存',icon:'none'})
+   wx.showToast({title:action==='delete'?'已移入事项回收站':r.notificationStatus==='unavailable'?'已保存，通知结果待确认':'已保存',icon:'none'})
    if(this.pendingEntry){
     if(action==='delete')this.returnHome()
     else await this.openPending()

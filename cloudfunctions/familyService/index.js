@@ -424,7 +424,7 @@ async function updateProfile(openid, nickName) {
 
 // 解散家庭：仅剩管理员本人时可以关闭。关闭后分批清理，定时任务负责续跑。
 async function cleanupFamily(familyId) {
-  const tables = ['co_schedule','co_schedule_event','co_schedule_share','co_schedule_notify','co_schedule_request']
+  const tables = ['co_family_date','co_schedule_comment','co_schedule','co_schedule_event','co_schedule_share','co_schedule_notify','co_schedule_request']
   for (const table of tables) {
     const rows = await db.collection(table).where({familyId}).limit(50).get()
     for (const row of rows.data) await db.collection(table).doc(row._id).remove()

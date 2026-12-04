@@ -10,7 +10,7 @@ const pendingLabels = {
 }
 
 Page({
-  data: { loading: true, familyName: '', error: '', families: [], currentFamilyId: '', showSwitcher: false, scheduleLoading: false, scheduleSummary: '', scheduleError: '', todayLabel: '', scheduleCount: 0, scheduleCountLabel: '', nextSchedule: null, pendingItems: [], pendingLoading: true, pendingError: '', attentionGroups: [] },
+  data: { loading: true, familyName: '', error: '', families: [], currentFamilyId: '', showSwitcher: false, scheduleLoading: false, scheduleSummary: '', scheduleError: '', todayLabel: '', scheduleCount: 0, scheduleCountLabel: '', nextSchedule: null, pendingItems: [], pendingLoading: true, pendingError: '', attentionGroups: [], importantDates: [], datesLoading: false, datesError: false },
   onShow() { return this.reload() },
   onHide() { this.closeSwitcher() },
   toggleSwitcher() { this.setData({ showSwitcher: true }) },
@@ -24,7 +24,7 @@ Page({
   },
   async reload() {
     const sequence = this.sequence = (this.sequence || 0) + 1
-    this.setData({ loading: true, error: '', familyName: '' })
+    this.setData({ loading: true, error: '', familyName: '', importantDates: [] })
     try {
       const session = await api.login(true)
       if (sequence !== this.sequence) return
@@ -42,6 +42,7 @@ Page({
       return Promise.all([
         this.loadSchedule(session.currentFamilyId, sequence),
         this.loadPending(session.currentFamilyId, sequence),
+        this.loadImportantDates(session.currentFamilyId, sequence),
       ])
     } catch (err) {
       if (sequence !== this.sequence) return
@@ -88,6 +89,23 @@ Page({
       if (sequence !== this.sequence || familyId !== this.data.currentFamilyId) return
       this.setData({ pendingLoading: false, pendingError: error.message || '暂时无法读取待处理事项' })
     }
+  },
+  async loadImportantDates(familyId=this.data.currentFamilyId,sequence=this.sequence) {
+    const date=schedule.today()
+    this.setData({datesLoading:true,datesError:false,importantDates:[]})
+    try {
+      const r=await schedule.call('listImportantDateOccurrences',{familyId,from:date,to:schedule.shift(date,7)})
+      if(sequence!==this.sequence||familyId!==this.data.currentFamilyId)return
+      const importantDates=r.items.filter(item=>item.leadDays!=null&&item.days>=0&&item.days<=item.leadDays)
+      this.setData({importantDates,datesLoading:false})
+    }catch(error){
+      if(sequence===this.sequence)this.setData({datesLoading:false,datesError:error.code!=='BAD_ACTION'})
+    }
+  },
+  retryImportantDates(){return this.loadImportantDates()},
+  openImportantDate(event){
+    const id=event.currentTarget.dataset.id
+    wx.navigateTo({url:'/pages/important-dates/index?familyId='+encodeURIComponent(this.data.currentFamilyId)+(id?'&id='+encodeURIComponent(id):'')})
   },
   retryPending() {
     return this.loadPending(this.data.currentFamilyId, this.sequence)

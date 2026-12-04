@@ -29,9 +29,22 @@
 .detail-secondary { display:grid; grid-template-columns:repeat(auto-fit,minmax(74px,1fr)); gap:12rpx; }
 .schedule-page .detail-secondary button { display:grid; place-items:center; width:100%; min-width:0; font-size:26rpx; padding:8rpx 4rpx; }
 
-.schedule-page .sheet { padding-top:16rpx; }
-.sheet .sheet-handle { margin-bottom:8rpx; }
-.sheet .sheet-top { position:sticky; top:0; z-index:2; background:var(--card); }
+.schedule-page .detail-sheet {
+  --detail-sheet-inset:40rpx;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:0;
+}
+.detail-sheet-header { flex:none; padding:16rpx var(--detail-sheet-inset) 0; }
+.detail-sheet-header .sheet-handle { margin-bottom:8rpx; }
+.detail-sheet-body {
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:0 var(--detail-sheet-inset) calc(40rpx + env(safe-area-inset-bottom));
+}
+.schedule-page .detail-sheet-body > button { margin-top:16rpx; }
 .sheet .sheet-top .section { font-size:32rpx; }
 .sheet .detail-title-row { margin-top:16rpx; }
 .sheet .detail-data { margin:12rpx 0 24rpx; }
@@ -39,7 +52,7 @@
 .sheet .detail-label { margin-bottom:0; }
 .schedule-page .checklist-form button[disabled] { opacity:1; color:#535c51; border-color:#dce4dc; background:#eee8df; }
 @media (max-width:375px) {
-  .schedule-page .sheet { padding-inline:32rpx; }
+  .schedule-page .detail-sheet { --detail-sheet-inset:32rpx; }
   .schedule-page .bottom-actions { padding-inline:32rpx; }
 }
 

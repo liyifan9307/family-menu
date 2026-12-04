@@ -25,6 +25,7 @@
 .month-dot.visible { background:#42694a; }
 .selected .month-dot.visible { background:var(--leaf); }
 .month-foot { display:flex; justify-content:space-between; align-items:center; gap:8rpx; margin-top:16rpx; }
+.month-legends { min-width:0; display:flex; flex-direction:column; gap:6rpx; }
 .month-legend { display:flex; gap:12rpx; align-items:center; color:#654d3d; font-size:24rpx; }
 .monthly button.calendar-secondary { padding:0 20rpx; border:1rpx solid var(--line); color:var(--forest); font-size:26rpx; font-weight:650; }
 .month-foot button.calendar-secondary { border-color:#ead0b6; }
@@ -45,3 +46,10 @@
 .calendar-tools { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16rpx; margin-top:16rpx; }
 .monthly .calendar-tools .calendar-secondary { width:100%; min-width:0; }
 .monthly .calendar-tools .calendar-secondary.unavailable { opacity:1; border-color:#ded9d0; background:#ede9e0; color:#66685f; }
+
+.month-indicators { display:flex; gap:5rpx; justify-content:center; align-items:center; }
+.important-dot { width:9rpx; height:9rpx; flex:none; background:#9f5526; transform:rotate(45deg); }
+.month-day.selected .important-dot { background:#ffce9e; }
+.important-calendar { padding:22rpx; margin:20rpx 0; background:#fffcf5; border:1px solid #e5dfd3; border-radius:22rpx; }
+.important-day-message { margin:10rpx 0 16rpx; color:var(--ink2); font-size:26rpx; }
+.monthly .important-calendar button.calendar-secondary { margin-top:10rpx; }

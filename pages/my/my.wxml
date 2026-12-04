@@ -25,6 +25,7 @@
     <view class="menu-list">
       <button class="menu-row" data-panel="members" bindtap="openPanel"><image class="menu-icon" src="/assets/ui/members.png" /><text>家庭成员</text><text class="menu-end">{{members.length}} 人 ›</text></button>
       <button class="menu-row" data-panel="invite" bindtap="openPanel"><image class="menu-icon" src="/assets/ui/invite.png" /><text>邀请家人</text><text class="menu-end">›</text></button>
+      <navigator class="menu-row" url="/pages/schedule/trash?familyId={{currentFamilyId}}"><view class="menu-icon trash-menu-icon" aria-hidden="true"><view class="trash-menu-bin" /></view><text>事项回收站</text><text class="menu-end">›</text></navigator>
       <button class="menu-row" data-panel="settings" bindtap="openPanel"><image class="menu-icon" src="/assets/ui/settings.png" /><text>家庭设置</text><text class="menu-end">›</text></button>
     </view>
   </block>

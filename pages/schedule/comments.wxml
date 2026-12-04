@@ -1,0 +1,85 @@
+<template name="commentRow">
+  <view class="card comment-row" id="comment-{{row.id}}">
+    <view class="comment-meta">
+      <text class="comment-author">{{row.authorName || '家人'}}</text>
+      <text>{{row.createdLabel}}{{row.editedAt && !row.deletedAt ? ' · 已编辑' : ''}}</text>
+    </view>
+    <view wx:if="{{row.deletedAt}}" class="comment-tombstone">此留言已删除</view>
+    <text wx:else class="comment-body" selectable>{{row.body}}</text>
+    <view class="comment-actions" wx:if="{{!history}}">
+      <button wx:if="{{!row.parentId && row.replyCount && !showingThread}}" class="comment-link" data-id="{{row.id}}" bindtap="openThread">查看 {{row.replyCount}} 条回复</button>
+      <button wx:if="{{!row.parentId && !row.deletedAt}}" class="comment-link" data-id="{{row.id}}" disabled="{{busy}}" bindtap="reply">回复</button>
+      <button wx:if="{{row.canEdit}}" class="comment-link" data-id="{{row.id}}" disabled="{{busy}}" bindtap="edit">编辑</button>
+      <button wx:if="{{row.canDelete}}" class="comment-link danger" data-id="{{row.id}}" disabled="{{busy}}" bindtap="deleteComment">删除</button>
+    </view>
+    <view wx:if="{{history}}" class="comment-meta">{{row.deletedLabel}} · {{row.deletedByName || '家人'}}删除</view>
+  </view>
+</template>
+
+<view class="schedule-page comments-page">
+  <view wx:if="{{unavailable}}" class="feedback-card feedback-error" aria-role="alert">
+    <view class="feedback-title">留言已无法查看</view>
+    <view class="feedback-message">{{error}}</view>
+    <button class="feedback-action" bindtap="goBack">返回</button>
+  </view>
+  <view wx:elif="{{loading}}" class="feedback-card" aria-role="status">
+    <view class="feedback-title">正在读取留言…</view>
+  </view>
+  <view wx:elif="{{error}}" class="feedback-card feedback-error" aria-role="alert">
+    <view class="feedback-title">留言暂时无法加载</view>
+    <view class="feedback-message">{{error}}</view>
+    <button class="feedback-action" bindtap="retry">重新加载</button>
+  </view>
+  <block wx:elif="{{editor}}">
+    <view class="card comment-context" wx:if="{{editor.context}}">
+      <view class="comment-author">{{editor.mode === 'reply' ? '回复 ' + editor.context.authorName : '最新留言'}}</view>
+      <text class="comment-body">{{editor.context.body}}</text>
+    </view>
+    <view class="card">
+      <label class="comment-author" for="comment-content">留言内容</label>
+      <textarea id="comment-content" class="comment-input" aria-label="留言内容" value="{{body}}" maxlength="-1" focus="{{focusBody}}" disabled="{{busy || unknownResult}}" bindinput="inputBody" placeholder="写下想和家人说的话" />
+      <view class="comment-meta">{{length}} / 300 字 · 仅家庭成员可见</view>
+      <view wx:if="{{composerError}}" class="comment-error" aria-role="alert">{{composerError}}</view>
+      <button wx:if="{{recoverable}}" class="comment-link" disabled="{{busy}}" bindtap="reloadEditor">核对最新留言</button>
+    </view>
+    <view class="comments-footer">
+      <button class="ghost" bindtap="discard" disabled="{{busy || unknownResult}}">取消</button>
+      <button wx:if="{{unknownResult}}" class="primary" bindtap="retrySubmission" disabled="{{busy}}" loading="{{busy}}">重试提交</button>
+      <button wx:else class="primary" bindtap="send" disabled="{{busy}}" loading="{{busy}}">{{editor.mode === 'edit' ? '保存编辑' : '发送留言'}}</button>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="comment-hero">
+      <view class="comment-title">{{schedule.title}}</view>
+      <view class="comment-hero-meta">{{schedule.date}} · {{visibleCount}} 条留言</view>
+    </view>
+    <view wx:if="{{message}}" class="feedback-card" aria-role="status">
+      <view>{{message}}</view>
+      <button wx:if="{{unknownResult}}" class="feedback-action" bindtap="retrySubmission" disabled="{{busy}}">重试提交</button>
+    </view>
+    <view wx:if="{{view !== 'list'}}" class="comment-actions"><button class="comment-link" bindtap="openList">返回留言列表</button></view>
+    <template wx:if="{{parent}}" is="commentRow" data="{{row:parent, showingThread:true, busy:busy}}" />
+    <view wx:if="{{submitted && !refreshing}}" class="comment-context">
+      <view class="comment-author">本次提交 · {{submitted.authorName}}</view>
+      <text class="comment-body" selectable>{{submitted.body}}</text>
+      <view class="comment-meta">{{submitted.createdLabel}}</view>
+    </view>
+    <view wx:if="{{items.length === 0 && !moreError}}" class="feedback-card">
+      <view class="feedback-title">{{view === 'history' ? '暂无可查看的删除记录' : view === 'thread' ? '还没有回复' : '还没有留言'}}</view>
+      <view class="feedback-message">{{view === 'history' ? '已删除的正文不会显示。' : '可以补充接送、随身物品或其他细节。'}}</view>
+    </view>
+    <view wx:for="{{items}}" wx:key="id" class="{{view === 'thread' ? 'comment-reply' : ''}}"><template is="commentRow" data="{{row:item, history:view === 'history', busy:busy}}" /></view>
+    <view wx:if="{{moreError}}" class="feedback-card feedback-error" aria-role="alert">
+      <view>{{moreError}}</view>
+      <button class="feedback-action" bindtap="retry">重新加载</button>
+    </view>
+    <button wx:if="{{cursor}}" class="comment-link more-comments" bindtap="loadMore" disabled="{{loadingMore || busy}}" loading="{{loadingMore}}">加载更多</button>
+    <view wx:if="{{view === 'list'}}" class="comments-footer">
+      <button class="ghost" bindtap="openHistory" disabled="{{busy}}">删除记录</button>
+      <button class="primary" bindtap="write" disabled="{{busy || !schedule}}">写留言</button>
+    </view>
+    <view wx:if="{{view === 'thread' && parent && !parent.deletedAt}}" class="comments-footer">
+      <button class="primary" bindtap="reply" data-id="{{parent.id}}" disabled="{{busy}}">回复这条留言</button>
+    </view>
+  </block>
+</view>

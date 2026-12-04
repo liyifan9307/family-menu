@@ -1,0 +1,45 @@
+<view class="schedule-page">
+  <view wx:if="{{loading}}" class="card" aria-role="status">正在读取回收站…</view>
+  <view wx:elif="{{error}}" class="card p1-error" aria-role="alert">
+    <view class="p1-title">{{error}}</view>
+    <button wx:if="{{errorCode === 'ALREADY_RESTORED'}}" bindtap="openRestored">查看已恢复事项</button>
+    <button wx:elif="{{errorCode !== 'TRASH_EXPIRED' && errorCode !== 'NOT_FOUND'}}" bindtap="retry" disabled="{{saving}}">{{errorCode === 'NOT_MEMBER' ? '返回家庭' : '重新核对或重试'}}</button>
+    <button wx:if="{{errorCode !== 'NOT_MEMBER'}}" bindtap="backToList" disabled="{{saving || unknownRestore}}">返回回收站</button>
+  </view>
+  <block wx:elif="{{result || snapshot}}">
+    <view wx:if="{{result}}" class="card"><view class="p1-title">已恢复到原日期</view><text>{{result.item.date}}</text></view>
+    <template is="restoreDetails" data="{{entry: result || snapshot, snapshot, result}}" />
+    <button class="primary" wx:if="{{result}}" bindtap="openRestored">打开原事项</button>
+    <button class="primary" wx:else bindtap="confirm" loading="{{saving}}" disabled="{{saving}}">恢复这条事项</button>
+    <button bindtap="backToList" disabled="{{saving}}">返回回收站</button>
+  </block>
+  <block wx:else>
+    <view class="card"><view class="p1-title">事项回收站</view><text>删除后 30 天内可恢复，恢复后沿用原日期和状态。</text></view>
+    <view wx:if="{{!rows.length}}" class="card">暂无可恢复事项</view>
+    <button wx:for="{{rows}}" wx:key="_id" class="p1-row" bindtap="inspect" data-id="{{item._id}}">
+      <view class="p1-title">{{item.title}}</view>
+      <view>原日期 {{item.date}} · {{item.deletedByName}} 删除</view>
+      <view>删除于 {{item.deletedLabel}}</view><view>保留至 {{item.expiryLabel}}</view>
+    </button>
+    <button wx:if="{{nextCursor}}" bindtap="more">加载更多</button>
+    <navigator open-type="switchTab" url="/pages/my/my" class="p1-link">返回我的</navigator>
+  </block>
+</view>
+
+<template name="restoreDetails">
+    <view class="card">
+      <view class="p1-title">{{entry.item.title}}</view>
+      <view>原安排　{{entry.item.date}} {{entry.item.timeStart || '当天'}}</view>
+      <view>地点　{{entry.item.place || '未填写'}}</view>
+      <view>负责人　{{entry.item.ownerName}}</view>
+      <view>原状态　{{entry.item.statusLabel}}</view>
+      <view wx:if="{{snapshot}}">保留至　{{snapshot.expiryLabel}}</view>
+      <view wx:if="{{entry.ownerUnavailable}}" class="p1-hint">{{result ? '原负责人已离开，已移入待安排' : '原负责人已离开，恢复后待分配'}}</view>
+      <view wx:if="{{entry.needsAssignment}}">家庭提醒 · 待安排</view>
+      <view wx:if="{{entry.overdue}}">家庭提醒 · 已到时未完成</view>
+    </view>
+    <view wx:if="{{entry.item.checklist.length}}" class="card">
+      <view class="p1-title">原准备清单</view>
+      <view wx:for="{{entry.item.checklist}}" wx:key="index">{{item.checked ? '已完成' : '待准备'}} · {{item.name}}</view>
+    </view>
+</template>

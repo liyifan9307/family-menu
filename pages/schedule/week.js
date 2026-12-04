@@ -19,7 +19,7 @@ function monthCells(month, today) {
 Page({
   data: {
     cells: [], monthLabel: '', date: '', dayLabel: '', pendingItems: [], hasItems: false,
-    loading: true, error: '', monthLoading: false, monthError: '',
+    importantDates: [], dateMarkers: {}, dateLoading: true, dateError: false, loading: true, error: '', monthLoading: false, monthError: '',
   },
 
   onShow() {
@@ -37,6 +37,7 @@ Page({
   onHide() {
     this.monthRequest = (this.monthRequest || 0) + 1
     this.dayRequest = (this.dayRequest || 0) + 1
+    this.importantRequest = (this.importantRequest || 0) + 1
   },
 
   onUnload() { this.onHide() },
@@ -50,10 +51,29 @@ Page({
     const [year, monthNumber] = month.split('-').map(Number)
     const cells = monthCells(month, S.today())
     this.month = month
-    this.setData({ cells, monthLabel: year + '年' + monthNumber + '月' })
-    return Promise.all([this.loadDay(date), this.loadMarkers()])
+    this.setData({ cells, dateMarkers: {}, importantDates: [], dateError:false, monthLabel: year + '年' + monthNumber + '月' })
+    return Promise.all([this.loadDay(date), this.loadMarkers(), this.loadImportantDates()])
   },
 
+  async loadImportantDates() {
+    const request=this.importantRequest=(this.importantRequest||0)+1
+    const {familyId}=this
+    const cells=this.data.cells.filter(cell=>cell.date)
+    if(!cells.length)return
+    this.setData({dateLoading:true,dateError:false})
+    try {
+      const r=await S.call('listImportantDateOccurrences',{familyId,from:cells[0].date,to:cells[cells.length-1].date})
+      if(request!==this.importantRequest||familyId!==auth.getCurrentFamilyId())return
+      const dateMarkers=Object.fromEntries(r.items.map(item=>[item.date,true]))
+      this.setData({importantDates:r.items,dateMarkers,dateLoading:false})
+    }catch(error){
+      if(request===this.importantRequest&&familyId===auth.getCurrentFamilyId())this.setData({dateLoading:false,dateError:error.code!=='BAD_ACTION'})
+    }
+  },
+  openImportantDate(event){
+    const id=event.currentTarget.dataset.id
+    wx.navigateTo({url:'/pages/important-dates/index?familyId='+encodeURIComponent(this.familyId)+(id?'&id='+encodeURIComponent(id):'')})
+  },
   async loadMarkers() {
     const request = this.monthRequest = (this.monthRequest || 0) + 1
     const { familyId, month } = this

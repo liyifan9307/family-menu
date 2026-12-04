@@ -312,6 +312,12 @@ async function mutate(e,openid) {
   } catch(err){try{await tx.rollback()}catch(_){}throw err}
   return result
 }
+async function checkText(content,openid) {
+  let checked
+  try { checked=await cloud.openapi.security.msgSecCheck({openid,scene:2,version:2,content}) }
+  catch(_) { R.fail('CONTENT_CHECK_UNAVAILABLE','内容检查暂不可用，内容已保留，请重试') }
+  if(!checked?.result||checked.result.suggest!=='pass')R.fail('TEXT_RISK','内容未通过检查，请修改后重试')
+}
 exports.main=async(e={})=>{
   try {
     const openid=cloud.getWXContext().OPENID
@@ -328,6 +334,12 @@ exports.main=async(e={})=>{
       return {...result,items:result.items.map(R.publicItem),familyName:family.name,date:share.date,expiresAt:share.expiresAt}
     }
     const {family,member}=await context(e.familyId,openid)
+    if(['listImportantDates','getImportantDate','listImportantDateOccurrences','saveImportantDate','deleteImportantDate'].includes(e.action))
+      return await require('./important-dates')({db,R,read,context,hash,checkText})(e,openid,member)
+    if(['listScheduleComments','createScheduleComment','updateScheduleComment','deleteScheduleComment'].includes(e.action))
+      return await require('./schedule-comments')({db,R,read,context,hash,checkText})(e,openid,member)
+    if(['listScheduleTrash','getScheduleRestorePreview','restoreSchedule'].includes(e.action))
+      return await require('./schedule-trash')({db,R,read,context,hash,activeMember,attentionState})(e,openid,member)
     if(e.action==='notificationConfig')return {templateId:process.env.SCHEDULE_TEMPLATE_ID||''}
     if(['acknowledge','create','update','setStatus','delete',...handoffActions,...checklistActions].includes(e.action)){
       // 先提交日程与通知任务。发送失败仅影响通知结果，不撤销日程。

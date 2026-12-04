@@ -7,7 +7,10 @@
     "pages/schedule/edit",
     "pages/schedule/week",
     "pages/schedule/readonly",
-    "pages/schedule/share"
+    "pages/schedule/share",
+    "pages/important-dates/index",
+    "pages/schedule/comments",
+    "pages/schedule/trash"
   ],
   "window": {
     "navigationBarTitleText": "我的家",

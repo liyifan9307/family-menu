@@ -4,9 +4,9 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const schedule = require('../utils/schedule')
 
-function load(items, { shareAvailable = true } = {}) {
+function load(items, { shareAvailable = true, saveFailureAt = 0 } = {}) {
   let page, exportsCount = 0, fontSize = 26
-  const text = [], saved = [], calls = [], shared = [], toasts = [], exports = [], positions = []
+  const text = [], saved = [], calls = [], shared = [], toasts = [], exports = [], positions = [], modals = []
   const ctx = {
     setFillStyle() {}, fillRect() {}, setFontSize(size) { fontSize = size }, setTextBaseline() {},
     measureText: value => ({ width: Array.from(value).reduce((width, char) => width + fontSize * (/^[\x00-\x7F]$/.test(char) ? 0.6 : 1), 0) }),
@@ -40,14 +40,14 @@ function load(items, { shareAvailable = true } = {}) {
         options.success({ tempFilePath: 'poster-' + ++exportsCount })
       },
       showShareImageMenu: shareAvailable ? options => shared.push(options) : undefined,
-      saveImageToPhotosAlbum: options => { saved.push(options.filePath); options.success() },
-      showToast: options => toasts.push(options.title), showModal() {},
+      saveImageToPhotosAlbum: options => { saved.push(options.filePath); if (saved.length === saveFailureAt) options.fail({errMsg:"saveImageToPhotosAlbum:fail auth deny"}); else options.success() },
+      showToast: options => toasts.push(options.title), showModal: options => modals.push(options), openSetting() {},
     }, Date, console,
   })
   page.setData = values => Object.assign(page.data, values)
   page.familyId = 'family-a'
   page.data.date = '2026-11-26'
-  return { page, text, saved, calls, shared, toasts, exports, positions }
+  return { page, text, saved, calls, shared, toasts, exports, positions, modals }
 }
 const item = { title: '接孩子', timeStart: '16:00', place: '幼儿园一号门', childName: '小宝', ownerName: '爸爸', status: 'pending' }
 test('图片直接读取家庭日程，生成无扫码文案的多张图片并可全部保存', async () => {
@@ -128,4 +128,27 @@ test('标题和地点完整换行，导出的图片随内容增高', async () =>
   assert.ok(text.join('').includes(title))
   assert.ok(text.join('').includes(place))
   assert.ok(positions.at(-1).y < longPoster.height)
+})
+
+
+test('多图保存首张或中途权限失败时停止且保留全部预览，取消设置后可重试',async()=>{
+ for(const saveFailureAt of [1,2]){
+  const {page,saved,modals,toasts}=load([item,item,item,item,item],{saveFailureAt})
+  await page.build()
+  const images=Array.from(page.data.images)
+  assert.equal(images.length,3)
+  await page.save()
+  assert.equal(saved.length,saveFailureAt)
+  assert.equal(page.data.saving,false)
+  assert.deepEqual(Array.from(page.data.images),images)
+  assert.equal(toasts.some(t=>t.includes('已保存')),false)
+  assert.equal(modals[0].title,'图片未全部保存')
+  modals[0].success({confirm:false})
+  page.selectImage({currentTarget:{dataset:{index:2}}})
+  assert.equal(page.data.activeImage,2)
+  await page.save()
+  assert.equal(saved.length,saveFailureAt+3)
+  assert.equal(page.data.saving,false)
+  assert.ok(toasts.some(t=>t.includes('已保存')))
+ }
 })

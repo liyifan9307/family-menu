@@ -16,6 +16,15 @@
         <view class="hero-link">查看家庭事项 <text aria-hidden="true">›</text></view>
       </view>
     </button>
+    <view class="attention-group important-home">
+      <view class="attention-heading"><text>重要日期</text><button class="dates-link" bindtap="openImportantDate">管理日期 ›</button></view>
+      <view wx:if="{{datesLoading}}" class="attention-empty">正在读取重要日期…</view>
+      <button wx:elif="{{datesError}}" class="dates-link" bindtap="retryImportantDates">重要日期暂未加载 · 重试</button>
+      <view wx:elif="{{!importantDates.length}}" class="attention-empty">近期没有重要日期提醒</view>
+      <block wx:else><button wx:for="{{importantDates}}" wx:key="id" class="pending-row" data-id="{{item.id}}" bindtap="openImportantDate">
+        <view class="pending-main"><view class="pending-title">{{item.title}}</view><view class="pending-date">{{item.date}} · {{item.days ? '还有 ' + item.days + ' 天' : '就是今天'}}</view></view><text class="pending-arrow">›</text>
+      </button></block>
+    </view>
     <view class="section-label pending-heading"><text>我的待处理</text><text wx:if="{{pendingItems.length}}" class="pending-total">{{pendingItems.length}} 项</text></view>
     <view wx:if="{{pendingLoading}}" class="feedback-card" aria-role="status"><view class="feedback-title">正在读取待处理事项…</view></view>
     <view wx:elif="{{pendingError}}" class="feedback-card feedback-error" aria-role="alert"><view class="feedback-title">暂时无法读取待处理事项</view><view wx:if="{{pendingError !== '暂时无法读取待处理事项'}}" class="feedback-message">{{pendingError}}</view><button class="feedback-action" bindtap="retryPending">重试</button></view>

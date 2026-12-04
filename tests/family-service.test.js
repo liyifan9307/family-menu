@@ -111,13 +111,15 @@ test('首批数据清理失败后仍确认家庭已关闭，定时任务可以�
   const result = await s.call({ action: 'dissolveFamily', familyId: 'f' })
   assert.equal(result.processing, true)
   assert.equal(s.data.co_family.f.status, 'dissolving')
-  for (const name of ['co_schedule', 'co_schedule_event', 'co_schedule_share', 'co_schedule_notify', 'co_schedule_request']) {
+  for (const name of ['co_family_date', 'co_schedule_comment', 'co_schedule', 'co_schedule_event', 'co_schedule_share', 'co_schedule_notify', 'co_schedule_request']) {
     s.data[name] = {}
   }
   for (let index = 0; index < 51; index++) {
     const id = 'schedule-' + index
     s.data.co_schedule[id] = { _id: id, familyId: 'f' }
   }
+  s.data.co_family_date.date = { _id: 'date', familyId: 'f' }
+  s.data.co_schedule_comment.comment = { _id: 'comment', familyId: 'f' }
   s.as(null)
   await s.call({ Type: 'Timer', TriggerName: 'familyCleanup' })
   assert.equal(s.data.co_family.f.status, 'dissolving')
@@ -125,6 +127,8 @@ test('首批数据清理失败后仍确认家庭已关闭，定时任务可以�
   await s.call({ Type: 'Timer', TriggerName: 'familyCleanup' })
   assert.equal(s.data.co_family.f, undefined)
   assert.equal(Object.keys(s.data.co_member).length, 0)
+  assert.equal(Object.keys(s.data.co_family_date).length, 0)
+  assert.equal(Object.keys(s.data.co_schedule_comment).length, 0)
 })
 
 test('移交后只有接任管理员能修改名称，原管理员保留成员身份', async () => {

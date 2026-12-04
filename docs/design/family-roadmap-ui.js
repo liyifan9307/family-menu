@@ -108,9 +108,44 @@ const dialogs={
  'dish-delete':['删除当前菜谱',()=>hint((model.menu.dishes.find(x=>x.id===model.selectedDishId)||model.menu.dishes[0])?.name||'菜单为空')+hint('采购清单先保留，请核对差异后更新。'),'dish-delete'],
  'buy-diff':['确认采购差异',()=>hint('合并同名同单位食材，保留已买和手动项。'),'buy-diff']
 }
-function renderFault(){const f=getFeature();const common={loading:['正在读取最新数据','完成加载'],empty:['当前范围没有内容','返回正常数据'],network:['网络连接失败，草稿已保留','重新加载'],permission:['你已无法访问此家庭','选择其他家庭']};const info=common[fault]||[f.errors[Number(fault)],f.recover[Number(fault)]];return `<div class="state error"><strong>${e(info[0])}</strong><p>${e(common[fault]?'可以重试或返回，未提交内容保留。':f.edge)}</p>${btn(info[1],'recover',true)}${btn('返回','fault-close')}</div>`}
-function render(){const f=getFeature();const screen=f.screens[pageIndex];document.getElementById('tools').innerHTML=['all','0','1','2','3','4'].map(x=>btn(x==='all'?'全部23项':'P'+x,'phase:'+x,x===phase)).join('')+btn('重置本项表单','reset');document.getElementById('sidebar').innerHTML=roadmap.filter(x=>phase==='all'||String(x.phase)===phase).map(x=>btn(String(x.id).padStart(2,'0')+' '+x.name,'feature:'+x.id,x.id===current)).join('');let layer='';if(modal){const [title,body,action]=dialogs[modal];layer=`<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-label="${e(title)}"><div class="handle"></div><h3>${e(title)}</h3>${body()}${message?`<p class="inline-error" role="alert">${e(message)}</p>`:''}<div class="modal-actions">${btn('取消','close')}${btn(action==='close'?'知道了':'确认',action,true)}</div></section></div>`}
- document.getElementById('workspace').innerHTML=`<h2>${f.id} · P${f.phase} ${e(f.name)}</h2><p class="caption">入口 ${e(f.entry)}</p><div class="diagram">${f.screens.map((x,i)=>btn(x.id+' '+x.name,'page:'+i,i===pageIndex)).join('')}</div><div class="screen-grid"><div><p class="screen-label">${screen.id} · ${e(screen.name)}</p><div class="phone"><div class="status"><span>9:41</span><span>微信 ▰</span></div><div class="nav">${btn('‹','back')}<span>${e(screen.name)}</span><span>•••</span></div><div class="body">${message&&!modal?`<p class="inline-error" role="status">${e(message)}</p>`:''}${fault?renderFault():pageRenderers[current-1](pageIndex)}</div><div class="foot">${btn('返回','back')}<span class="caption">${model.tasks.length}项家庭安排</span></div>${layer}</div></div><aside><h3>页面交互</h3><p>${e(f.flow)}</p><h3>异常状态</h3><div class="state-selector">${f.errors.map((x,i)=>btn(x,'fault:'+i)).join('')}${['loading','empty','network','permission'].map((x,i)=>btn(['加载','空态','网络失败','权限失效'][i],'fault:'+x)).join('')}</div><h3>业务规则</h3><p>${e(f.rule)}</p><p>${e(f.edge)}</p><p class="caption">页面内所有业务按钮均修改本地数据模型。平台授权、识别、地图与选群在明确的交接页演示。</p></aside></div>`
+const additions = {...roadmapP1Additions, ...roadmapP2Additions, ...roadmapP3Additions}
+for (const [key, addition] of Object.entries(additions)) {
+  const id = Number(key)
+  roadmap.push({...addition,id,addition,screens:addition.screens.map((screen,i)=>({...screen,id:'F'+id+'-P'+(i+1)}))})
+}
+roadmap.sort((a,b)=>a.phase-b.phase || ((a.id>=24)!==(b.id>=24) && a.phase===1 ? (a.id>=24 ? -1 : 1) : a.id-b.id))
+const commonFaults = {
+  loading:{title:'正在读取最新数据',body:'请稍候。正在读取当前家庭的数据。',label:'演示加载完成'},
+  empty:{title:'当前范围没有内容',body:'先确认筛选和日期，或从正常入口添加记录。',label:'返回当前页面'},
+  network:{title:'暂时无法连接',body:'你填写的内容已保留。网络恢复后可以重试。',label:'重试'},
+  permission:{title:'你已无法访问此家庭',body:'已隐藏此家庭的内容。请从家庭选择入口返回有权限的家庭。',label:'返回家庭入口'},
+}
+let problem = false
+function getDialog(feature, key) {
+  if (feature.addition) return feature.addition.dialogs[key]
+  const def = dialogs[key]
+  return def && {title:def[0],body:def[1],action:def[2],confirm:def[2]==='close'?'知道了':'确认'}
+}
+function renderFault(feature) {
+  const info = commonFaults[fault] || (feature.addition?feature.addition.faults[Number(fault)]:{
+    title:feature.errors[Number(fault)],body:feature.edge,label:feature.recover[Number(fault)],
+  })
+  const normal = fault==='empty'||fault==='loading'
+  return `<section class="state ${normal?'':'error'}" role="${normal?'status':'alert'}"><strong>${e(info.title)}</strong><p>${e(info.body)}</p>${btn(info.label,'recover',true)}${fault==='permission'?'':btn('退出异常预览','fault-close')}</section>`
+}
+function render() {
+  const f=getFeature(), screen=f.screens[pageIndex]
+  document.getElementById('tools').innerHTML=['all','0','1','2','3','4'].map(x=>btn(x==='all'?'全部 '+roadmap.length+' 项':'P'+x,'phase:'+x,x===phase)).join('')+btn('重置本项表单','reset')
+  document.getElementById('sidebar').innerHTML=roadmap.filter(x=>phase==='all'||String(x.phase)===phase).map(x=>btn(String(x.id).padStart(2,'0')+' '+x.name,'feature:'+x.id,x.id===current)).join('')
+  const dialog = modal && !fault && getDialog(f,modal)
+  const layer = dialog ? `<div class="scrim"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="handle"></div><h3 id="sheet-title" tabindex="-1">${e(dialog.title)}</h3>${dialog.body()}${message?`<p class="inline-error" role="alert">${e(message)}</p>`:''}<div class="modal-actions">${btn('取消','close')}${btn(dialog.confirm,dialog.action,true)}</div></section></div>` : ''
+  const content = fault ? renderFault(f) : (f.addition ? screen.render() : pageRenderers[current-1](pageIndex))
+  const faultButtons = f.addition ? f.addition.faults.map((x,i)=>btn(x.title,'fault:'+i)) : f.errors.map((x,i)=>btn(x,'fault:'+i))
+  const faultLabels = {loading:'加载',empty:'空态',network:'网络失败',permission:'权限失效'}
+  const modalPreview = f.addition ? `<h3>弹层预览</h3><div class="state-selector">${Object.entries(f.addition.dialogs).map(([key,def])=>btn(def.title,'inspect-modal:'+key)).join('')}</div>` : ''
+  const feedback = message&&!dialog ? `<p class="${problem||!f.addition?'inline-error':'notice'}" role="${problem?'alert':'status'}">${e(message)}</p>` : ''
+  document.getElementById('workspace').innerHTML=`<h2>${f.id} · P${f.phase} ${e(f.name)}</h2><p class="caption">入口 ${e(f.entry)}</p><div class="diagram">${f.screens.map((x,i)=>btn(x.id+' '+x.name,'page:'+i,i===pageIndex)).join('')}</div><div class="screen-grid"><div><p class="screen-label">${screen.id} · ${e(screen.name)}</p><div class="phone" data-screen="${screen.id}"><div class="status"><span>9:41</span><span>微信 ▰</span></div><div class="nav">${btn('‹','back')}<span>${e(screen.name)}</span><span>•••</span></div><div class="body" ${dialog?'inert':''}>${feedback}${content}</div><div class="foot" ${dialog?'inert':''}>${btn('返回','back')}${f.addition?'':`<span class="caption">${model.tasks.length}项家庭安排</span>`}</div>${layer}</div></div><aside><h3>页面交互</h3><p>${e(f.flow)}</p>${modalPreview}<h3>异常状态</h3><div class="state-selector">${faultButtons.join('')}${Object.entries(faultLabels).map(([key,label])=>btn(label,'fault:'+key)).join('')}</div><h3>业务规则</h3><p>${e(f.rule)}</p><p>${e(f.edge)}</p><p class="caption">表单和确认操作会更新此处的演示数据，刷新可重新开始。</p></aside></div>`
+  if(dialog) document.getElementById('sheet-title').focus({preventScroll:true})
 }
 function required(value,label,max=200){if(!String(value||'').trim())throw Error('请填写'+label);if([...value].length>max)throw Error(label+'最多'+max+'字')}
 function saveTask(t){const error=validateTask(t);if(error)throw Error(error);model.tasks.push({...t,id:uid('S'),status:'待处理'});return model.tasks.at(-1)}
@@ -204,7 +239,87 @@ function commit(action,arg){
  default:throw Error('未定义操作 '+action)
  }
 }
-document.addEventListener('input',event=>{if(event.target.name&&event.target.type!=='file')draft[event.target.name]=event.target.value})
+document.addEventListener('input',event=>{
+  const field=event.target
+  if(!field.name||field.type==='file')return
+  draft[field.name]=field.value
+  for(const counter of document.querySelectorAll('[data-count-for]')){
+    if(counter.dataset.countFor===field.name)counter.textContent=[...field.value].length+' / '+counter.dataset.countMax+' 字'
+  }
+})
 document.addEventListener('change',event=>{if(event.target.type==='file'){const files=[...event.target.files];if(event.target.name==='attachments')model.pendingFiles=files.map(x=>({name:x.name,size:x.size}));else model.ocrFile=files[0]?.name;return}const toggle=event.target.dataset.toggle;if(!toggle)return;const separator=toggle.indexOf(':');const scope=toggle.slice(0,separator),id=toggle.slice(separator+1);const collection=scope==='parts'?model.parts:scope==='list'?activeList().items:scope==='buy'?model.menu.shopping:model.tasks.find(t=>t.id===model.copyId)?.items;const item=collection?.find(x=>x.id===id);if(item)item.done=event.target.checked;render()})
-document.addEventListener('click',event=>{const b=event.target.closest('[data-action]');if(!b)return;const [action,arg]=b.dataset.action.split(':');try{message='';if(action==='feature'){current=Number(arg);go(0)}else if(action==='phase'){phase=arg;current=roadmap.find(x=>arg==='all'||String(x.phase)===arg).id;go(0)}else if(action==='page'||action==='goto'){go(Number(arg));if(action==='page'&&current===16){model.ride.step=pageIndex;task().status=pageIndex===3?'已完成':'待处理'}if(action==='page'&&current===22&&pageIndex===1)model.voice.recording=true;}else if(action==='back')go(Math.max(0,pageIndex-1));else if(action==='open'){modalSnapshot={...draft};modal=arg}else if(action==='close'){draft=modalSnapshot||draft;modal=null}else if(action==='fault')fault=arg;else if(action==='fault-close')fault=null;else if(action==='recover'){const was=fault;fault=null;if(was==='permission'){go(0);message='已选择仍可访问的家庭 · 我的家'}else if(current===8&&was==='0'){model.tasks[2].owner='妈妈';go(2)}else if(current===15){model.files.filter(x=>x.status!=='已上传').forEach(x=>x.status='已上传');go(1)}else if(current===21)go(2);else if(current===22)go(2);else if(current===23)go(5);else message='已重新获取当前对象，请核对后继续'}else if(action==='reset'){draft={};message='当前表单已重置'}else{if(action==='file-delete'&&arg){model.selectedFile=arg;modal='file-delete'}else {commit(action,arg);if(action!=='share'&&action!=='template-delete-open')modal=null}}}catch(error){message=error.message}render()})
+function recoverFault(f) {
+  const was=fault
+  fault=null
+  if (was==='permission') {
+    go(0)
+    message='已返回演示家庭 · 我的家'
+  } else if (f.addition) {
+    const special=f.addition.faults[Number(was)]
+    if(special)f.addition.act(special.action)
+    else if(f.addition.recoverCommon)f.addition.recoverCommon(was)
+    else if(was==='network')message='已重新连接，可以继续操作'
+  } else if(current===8&&was==='0'){
+    model.tasks[2].owner='妈妈'; go(2)
+  } else if(current===15){
+    model.files.filter(x=>x.status!=='已上传').forEach(x=>x.status='已上传'); go(1)
+  } else if(current===21)go(2)
+  else if(current===22)go(2)
+  else if(current===23)go(5)
+  else message='已重新获取当前对象，请核对后继续'
+}
+function closeSheet() {
+  draft=modalSnapshot||draft
+  modal=null
+  modalSnapshot=null
+}
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&modal){closeSheet();message='';render()}
+})
+document.addEventListener('click',event=>{
+  const b=event.target.closest('[data-action]')
+  if(!b||b.disabled)return
+  const separator=b.dataset.action.indexOf(':')
+  const action=separator<0?b.dataset.action:b.dataset.action.slice(0,separator)
+  const arg=separator<0?undefined:b.dataset.action.slice(separator+1)
+  const f=getFeature()
+  message='';problem=false
+  try{
+    if(action==='feature'){current=Number(arg);go(0)}
+    else if(action==='phase'){phase=arg;current=roadmap.find(x=>arg==='all'||String(x.phase)===arg).id;go(0)}
+    else if(action==='page'||action==='goto'){
+      go(Number(arg))
+      if(action==='page'&&current===16){model.ride.step=pageIndex;task().status=pageIndex===3?'已完成':'待处理'}
+      if(action==='page'&&current===22&&pageIndex===1)model.voice.recording=true
+    }
+    else if(action==='back'){
+      if(modal)closeSheet()
+      else if(fault==='permission')recoverFault(f)
+      else if(fault)fault=null
+      else if(f.addition?.back)f.addition.back()
+      else go(Math.max(0,pageIndex-1))
+    }
+    else if(action==='open'||action==='inspect-modal'){
+      const def=getDialog(f,arg)
+      if(!def)throw Error('这个弹层未定义')
+      fault=null
+      modalSnapshot={...draft}
+      if(action==='inspect-modal')def.prepare?.()
+      modal=arg
+    }
+    else if(action==='close')closeSheet()
+    else if(action==='fault'){if(modal)closeSheet();fault=arg}
+    else if(action==='fault-close')fault=null
+    else if(action==='recover')recoverFault(f)
+    else if(action==='reset'){draft={};message='当前表单已重置'}
+    else if(f.addition){
+      const active=modal
+      f.addition.act(action,arg)
+      if(active&&modal===active&&getDialog(f,active)?.action===action){modal=null;modalSnapshot=null}
+    }
+    else if(action==='file-delete'&&arg){model.selectedFile=arg;modal='file-delete'}
+    else{commit(action,arg);if(action!=='share'&&action!=='template-delete-open')modal=null}
+  }catch(error){message=error.message;problem=true}
+  render()
+})
 render()

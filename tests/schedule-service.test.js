@@ -3,11 +3,13 @@ function setup({beforeAdd=()=>{},clock=Date}={}){
  const data={co_family:{f:{_id:'f',name:'家',ownerOpenid:'a'}},co_member:{a:{_id:'a',familyId:'f',openid:'a',role:'admin',status:'active'},b:{_id:'b',familyId:'f',openid:'b',role:'member',status:'active'}}};let next=0,openid='a'
  function matches(row,query){
   if(query.and)return query.and.every(part=>matches(row,part))
+  if(query.or)return query.or.some(part=>matches(row,part))
   return Object.entries(query).every(([key,value])=>{
    const actual=key.split('.').reduce((object,field)=>object?.[field],row)
    if(value?.op==='lte')return actual<=value.value
    if(value?.op==='gte')return actual>=value.value
    if(value?.op==='gt')return actual>value.value
+   if(value?.op==='lt')return actual<value.value
    return actual===value
   })
  }
@@ -17,9 +19,9 @@ function setup({beforeAdd=()=>{},clock=Date}={}){
   async get(){let rows=Object.values(data[name]).filter(r=>matches(r,query));rows.sort((a,b)=>{for(const [k,d]of sort){if(a[k]!==b[k])return(a[k]<b[k]?-1:1)*(d==='desc'?-1:1)}return 0});return {data:structuredClone(rows.slice(offset,offset+limit))}},
   async add({data:d}){beforeAdd(name,d);const id='id'+ ++next;data[name][id]={...structuredClone(d),_id:id};return {_id:id}}
  };return api}
- const db={collection,command:{and:(...and)=>({and}),gte:value=>({op:'gte',value}),lte:value=>({op:'lte',value}),gt:value=>({op:'gt',value})},async startTransaction(){const before=structuredClone(data);return {collection,commit:async()=>{},rollback:async()=>{for(const k of Object.keys(data))delete data[k];Object.assign(data,before)}}}}
+ const db={collection,command:{and:(...and)=>({and}),or:or=>({or}),lt:value=>({op:'lt',value}),gte:value=>({op:'gte',value}),lte:value=>({op:'lte',value}),gt:value=>({op:'gt',value})},async startTransaction(){const before=structuredClone(data);return {collection,commit:async()=>{},rollback:async()=>{for(const k of Object.keys(data))delete data[k];Object.assign(data,before)}}}}
  const cloud={DYNAMIC_CURRENT_ENV:'test',init(){},database:()=>db,getWXContext:()=>({OPENID:openid}),openapi:{security:{msgSecCheck:async()=>({result:{suggest:'pass'}})},subscribeMessage:{send:async()=>({errCode:0})}}}
- const module={exports:{}};vm.runInNewContext(fs.readFileSync('cloudfunctions/scheduleService/index.js','utf8'),{require:n=>n==='wx-server-sdk'?cloud:n==='./rules'?require('../cloudfunctions/scheduleService/rules'):n==='./notifications'?require('../cloudfunctions/scheduleService/notifications'):require(n),exports:module.exports,console,Buffer,process:{env:{}},Date:clock})
+ const module={exports:{}};vm.runInNewContext(fs.readFileSync('cloudfunctions/scheduleService/index.js','utf8'),{require:n=>n==='wx-server-sdk'?cloud:n==='./rules'?require('../cloudfunctions/scheduleService/rules'):n==='./notifications'?require('../cloudfunctions/scheduleService/notifications'):n==='./schedule-trash'?require('../cloudfunctions/scheduleService/schedule-trash'):require(n),exports:module.exports,console,Buffer,process:{env:{}},Date:clock})
  return {data,cloud,call:module.exports.main,as:id=>openid=id}
 }
 const fields={date:'2026-11-25',timeStart:'08:00',title:'接娃',ownerOpenid:'a'}
@@ -413,4 +415,72 @@ test('升级 P0 后仍可重试升级前已经提交的保存请求',async()=>{
  assert.ok(retry.item,JSON.stringify(retry.error))
  assert.equal(retry.item._id,first.item._id)
  assert.equal(Object.keys(s.data.co_schedule).length,1)
+})
+
+
+test('指定负责人后移出待安排，取消后移出超时和本人待处理，删除后旧入口不可读取',async()=>{
+ const s=setup()
+ const created=await s.call({action:'create',familyId:'f',requestId:'single-accept-create',fields:{title:'单机提醒验收',date:'2020-01-01'}})
+ assert.ok(created.item,JSON.stringify(created.error))
+ const id=created.item._id,list=()=>s.call({action:'listMyPending',familyId:'f'})
+ assert.ok((await list()).attention.unassigned.some(row=>row.id===id))
+ const assigned=await s.call({action:'update',familyId:'f',scheduleId:id,requestId:'single-accept-assign',expectedVersion:created.item.version,fields:{ownerOpenid:'a'}})
+ assert.ok(assigned.item,JSON.stringify(assigned.error))
+ let result=await list()
+ assert.equal(result.attention.unassigned.some(row=>row.id===id),false)
+ assert.ok(result.attention.overdue.some(row=>row.id===id))
+ const cancelled=await s.call({action:'setStatus',familyId:'f',scheduleId:id,requestId:'single-accept-cancel',expectedVersion:assigned.item.version,targetStatus:'cancelled'})
+ assert.ok(cancelled.item,JSON.stringify(cancelled.error))
+ result=await list()
+ assert.equal(result.attention.overdue.some(row=>row.id===id),false)
+ assert.equal(result.items.some(row=>row.id===id),false)
+ const removed=await s.call({action:'delete',familyId:'f',scheduleId:id,requestId:'single-accept-delete',expectedVersion:cancelled.item.version})
+ assert.equal(removed.error,undefined)
+ assert.equal((await s.call({action:'getDetail',familyId:'f',scheduleId:id})).error.code,'NOT_FOUND')
+})
+
+
+test('回收站恢复原事项，重新计算提醒与离任负责人，重复恢复不发通知或产生重复事件',async()=>{
+ const s=setup(),item={_id:'item',familyId:'f',title:'旧计划',date:'2020-01-01',timeStart:'08:00',createdBy:'b',ownerOpenid:'b',status:'pending',deletedAt:Date.now()-5000,deletedBy:'a',version:4,knowledgeVersion:3,requiresConfirmation:true,ownerConfirmed:true,handoff:{targetOpenid:'a'},checklist:[{name:'带水',checked:true}]}
+ s.data.co_schedule={item};s.data.co_member.b.status='removed'
+ const common={familyId:'f',scheduleId:'item'}
+ assert.equal((await s.call({action:'listScheduleTrash',familyId:'f'})).items[0]._id,'item')
+ const preview=await s.call({...common,action:'getScheduleRestorePreview'})
+ assert.equal(preview.ownerUnavailable,true)
+ assert.equal(preview.overdue,true)
+ const event={...common,action:'restoreSchedule',requestId:'restore-item-001',expectedVersion:preview.expectedVersion,previewToken:preview.previewToken}
+ s.data.co_member.b.status='active'
+ assert.equal((await s.call(event)).error.code,'RESTORE_PREVIEW_CHANGED')
+ s.data.co_member.b.status='removed'
+ const result=await s.call(event)
+ assert.equal(result.item._id,'item')
+ assert.equal(result.needsAssignment,true)
+ assert.equal(result.overdue,true)
+ assert.equal(s.data.co_schedule.item.checklist[0].checked,true)
+ assert.equal(s.data.co_schedule.item.knowledgeVersion,4)
+ assert.equal(s.data.co_schedule.item.handoff,null)
+ assert.deepEqual(await s.call(event),result)
+ assert.equal((await s.call({...event,requestId:'restore-item-002'})).error.code,'ALREADY_RESTORED')
+ assert.equal((await s.call({action:'listScheduleTrash',familyId:'f'})).items.length,0)
+ assert.equal(Object.values(s.data.co_schedule_event).filter(e=>e.action==='restore').length,1)
+ assert.equal(Object.keys(s.data.co_schedule_notify||{}).length,0)
+})
+
+test('回收站限制跨成员读取，30 天边界过期，完成事项恢复仍为完成',async()=>{
+ const s=setup(),row={familyId:'f',title:'旧事',date:'2020-01-01',createdBy:'a',ownerOpenid:'a',status:'done',version:2}
+ s.data.co_schedule={
+   recent:{...row,_id:'recent',deletedAt:Date.now()-5000},
+   expired:{...row,_id:'expired',deletedAt:Date.now()-30*86400000},
+ }
+ const preview=id=>s.call({action:'getScheduleRestorePreview',familyId:'f',scheduleId:id})
+ s.as('b')
+ assert.equal((await s.call({action:'listScheduleTrash',familyId:'f'})).items.length,0)
+ assert.equal((await preview('recent')).error.code,'NOT_FOUND')
+ s.as('a')
+ assert.equal((await preview('expired')).error.code,'TRASH_EXPIRED')
+ const p=await preview('recent')
+ const restored=await s.call({action:'restoreSchedule',familyId:'f',scheduleId:'recent',requestId:'restore-done-001',expectedVersion:p.expectedVersion,previewToken:p.previewToken})
+ assert.equal(restored.item.status,'done')
+ assert.equal(restored.overdue,false)
+ assert.equal(restored.needsAssignment,false)
 })
